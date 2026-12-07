@@ -39,11 +39,13 @@ payment happens.
 
 ## 2. What the user sees
 
-1. **Day 0** — installs NavMap free from the Connect IQ Store. The trial clock starts on the first launch and is
-   stored in application storage, so it survives restarts and app updates.
-2. **Days 1–7** — everything works. Garmin's own trial notifications tell the user how many days are left.
+1. **Day 0** — installs NavMap free from the Connect IQ Store. The trial clock starts on the **first navigation**, not
+   the first launch, and is stored in application storage, so setup days and unopened days don't burn it.
+2. **Days 1–7** — everything works. Garmin's own trial notices show the days left, and NavBridge shows a trial card
+   with the same countdown and sends reminders at 2 days and 1 day with a link to the store.
 3. **Day 8** — `getTrialDaysRemaining()` returns 0 and **the platform refuses to start NavMap.** This is enforced by
-   the operating system, not by a screen, so there is nothing in the app to get round.
+   the operating system, not by a screen. NavBridge explains what happened and opens the store, so the user doesn't
+   just see an app that stopped opening.
 4. **Unlock** — the user taps Unlock in the Connect IQ Store, gets sent to your payment page, pays US$1.99 (or ₹199
    in India), and Garmin marks the app unlocked for their account.
 5. **Turns, arrows and distances never stop.** After the Garmin unlock there is no second paywall anywhere: NavBridge

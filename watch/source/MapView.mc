@@ -346,6 +346,7 @@ class MapView extends WatchUi.View {
                 _backoff = 0;
                 _retryAt = 0;
                 _mapErr = null;
+                getApp().mapErr = null;
             } catch (e) {
                 stepDown();
                 retryLater();
@@ -356,6 +357,7 @@ class MapView extends WatchUi.View {
             }
         } else {
             _mapErr = code;
+            getApp().mapErr = code;
             // Too large for the transfer or memory: step down to a smaller image.
             if (code == -402 || code == -403 || code == -1006) {
                 stepDown();
@@ -425,7 +427,8 @@ class MapView extends WatchUi.View {
             if (img == null && !_m.navActive) {
                 var err = _mapErr;
                 if (Keys.mapsKey() != null) {
-                    drawPill(dc, SCREEN * 160 / 390, err == null ? "Loading map" : "No map: error " + err, Graphics.FONT_XTINY);
+                    var msg = err == null ? "Loading map" : ((err == 401 || err == 403) ? "Map key issue — open NavBridge" : "Map unavailable (" + err + ")");
+                    drawPill(dc, SCREEN * 160 / 390, msg, Graphics.FONT_XTINY);
                 } else if (getApp().link.refused) {
                     drawPill(dc, SCREEN * 160 / 390, "Open NavBridge to pair", Graphics.FONT_XTINY);
                 }
@@ -901,6 +904,13 @@ class MapView extends WatchUi.View {
         dc.setColor(bg, bg);
         var bh = SCREEN * 128 / 390;
         dc.fillRectangle(0, 0, SCREEN, bh);
+        // A quiet reminder that this is a trial; the phone card carries the price and the unlock link.
+        var trial = getApp().trialLabel();
+        if (trial.length() > 0) {
+            dc.setColor(0x9fe0b0, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(SCREEN * 14 / 390, SCREEN * 14 / 390, Graphics.FONT_XTINY, trial,
+                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
         // Google's own maneuver arrow (48x48 bitmap) drawn at 1.5x.
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         drawArrow(dc, SCREEN * 84 / 390, SCREEN * 26 / 390);

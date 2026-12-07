@@ -16,13 +16,54 @@ import androidx.core.app.NotificationManagerCompat
 /** Phone notifications for when the watch needs the user: NavMap not opened, or not installed. */
 object Alerts {
     private const val CHANNEL = "watch"
+    private const val TRIAL_CHANNEL = "trial"
     private const val ID = 1
+    private const val TRIAL_ID = 2
 
     fun createChannel(context: Context) {
+        val nm = context.getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(CHANNEL, "Watch reminders", NotificationManager.IMPORTANCE_HIGH)
         channel.description = "When NavMap on your watch needs a button press"
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        nm.createNotificationChannel(channel)
+        val trial = NotificationChannel(TRIAL_CHANNEL, "NavMap trial", NotificationManager.IMPORTANCE_DEFAULT)
+        trial.description = "Two days before the NavMap trial ends, one day before, and when it has ended"
+        nm.createNotificationChannel(trial)
     }
+
+    /** The 2-day, 1-day and ended reminder. Tapping opens NavBridge; the action opens the store. */
+    fun trialReminder(context: Context, kind: String): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        val (title, text) = when (kind) {
+            "2d" -> "2 days left in your NavMap trial" to "Unlock once for ₹199 / $1.99 and keep it for good. No subscription."
+            "ended" -> "Your NavMap trial has ended" to "Unlock NavMap in the Connect IQ Store, then reopen it."
+            else -> "Last day of your NavMap trial" to "Unlock once for ₹199 / $1.99 and keep it for good."
+        }
+        val open = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val unlock = PendingIntent.getActivity(
+            context, 2, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(StoreLinks.APP_URL))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val builder = NotificationCompat.Builder(context, TRIAL_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_nav)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .addAction(0, "Unlock NavMap", unlock)
+        NotificationManagerCompat.from(context).notify(TRIAL_ID, builder.build())
+        return true
+    }
+
+    fun clearTrial(context: Context) = NotificationManagerCompat.from(context).cancel(TRIAL_ID)
 
     fun openOnWatch(context: Context) = post(
         context,

@@ -22,7 +22,12 @@
     <string name="maps_key_hint">Google Maps API key (AIza...)</string>
     <string name="maps_key_setup_detail">Required for map pictures and route lines on your watch.</string>
     <string name="how_to_get_key">How to get a key</string>
-    <string name="get_free_key">Open Google Cloud Console</string>
+    <string name="hd_maps_help">HD maps &amp; test</string>
+    <string name="test_key">Test key</string>
+    <string name="unlock_navmap">Unlock NavMap</string>
+    <string name="how_to_unlock">How to unlock</string>
+    <string name="already_paid">Already paid?</string>
+    <string name="get_free_key">Get a key</string>
     <string name="save_key">Save key</string>
     <string name="last_notification">Last Google Maps notification</string>
     <string name="privacy">Privacy and terms</string>

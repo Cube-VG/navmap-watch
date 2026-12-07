@@ -18,6 +18,7 @@ import kotlin.concurrent.thread
 class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NavBridgeService.start(this)
         val shared = ShareParser.fromShareText(intent.getStringExtra(Intent.EXTRA_TEXT), intent.getStringExtra(Intent.EXTRA_SUBJECT))
         if (shared.url == null && shared.lines.isEmpty()) {
             done("Nothing to navigate to")

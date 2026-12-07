@@ -385,6 +385,7 @@ object NavSession : CiqBridge.Listener {
                     "Hello from NavMap v${message.version} on ${device.friendlyName}" +
                         (if (message.glance) ", opened from the glance list" else "") + if (message.roads) ", wants roads" else "",
                 )
+                TrialState.update(context, message.trialEndsAt, message.trialDaysLeft)
                 if (NavServer.pairing.offer(message.token)) {
                     DebugLog.log("This NavMap isn't the one paired before. It pairs when it next asks, if NavBridge was open in the last 10 min.")
                 }
@@ -518,6 +519,8 @@ object NavSession : CiqBridge.Listener {
             if (active && latest != null && !shown) onShowing()
             poll.position?.let(::onWatchPosition)
             poll.crashedRun?.let(::onUnclosedRun)
+            TrialState.update(context, poll.trialEndsAt, poll.trialDaysLeft)
+            poll.mapError?.let { MapIssue.update(context, it) }
         }
         val info = latest
         val reply = when {

@@ -9,6 +9,7 @@ import Toybox.WatchUi;
 
 const TRIAL_DAYS = 7;
 const SECONDS_PER_DAY = 86400;
+const TRIAL_START_KEY = "trial_start";
 
 // NavMap does one thing: while Google Maps navigates on the phone, it shows the map with the next turn,
 // and closes when the navigation ends. A plain watch app (no activity session): nothing is recorded,
@@ -18,6 +19,12 @@ class NavMapApp extends Application.AppBase {
     var link as NavLink;
     var exitRequested as Boolean = false;
     var closeWhy as String? = null;   // set as NavMap closes itself: "u" Exit chosen, "e" the navigation ended
+    // The last map download error (HTTP or Connect IQ code), or null after a good picture. Sent to NavBridge so it
+    // can explain a rejected Google Maps key on the phone instead of leaving "error 403" on the watch.
+    var mapErr as Number? = null;
+    // The badge text is drawn every frame; read storage at most once a minute instead.
+    private var _trialLabel as String = "";
+    private var _trialLabelAt as Number = -1000000;
     private var _drawAt as Number = -100000;   // System.getTimer() when the last frame was asked for
     private var _gpsAt as Number = -100000;    // and of the last GPS event
     private var _helloAt as Number = -100000;
@@ -37,21 +44,85 @@ class NavMapApp extends Application.AppBase {
      * it refuse, so this function is the whole gate: no screen has to police it, and there is nothing in the app for
      * the user to get round.
      *
-     * The clock starts at the first launch and is kept in application storage, so it survives restarts and updates
-     * but not uninstalling, which clears storage. Garmin's own unlock state is what decides afterwards, not this.
+     * The clock starts on the first navigation, not the first launch: setup days and days the app sat unopened don't
+     * burn the trial. Before that, this returns the full TRIAL_DAYS. The start is kept in application storage, so it
+     * survives restarts and updates but not uninstalling, which clears storage. Garmin's own unlock state is what
+     * decides afterwards, not this.
      */
     function getTrialDaysRemaining() as Number or Null {
-        var start = Application.Storage.getValue("trial_start");
+        if (!isTrial()) {
+            return null;   // bought: Garmin doesn't ask, and NavBridge shows no trial card
+        }
+        return trialDaysLeft();
+    }
+
+    /** Starts the trial clock, once, when the first navigation reaches the watch. */
+    function startTrialIfNeeded() as Void {
+        if (!isTrial()) {
+            return;
+        }
+        if (Application.Storage.getValue(TRIAL_START_KEY) instanceof Number) {
+            return;
+        }
+        try {
+            Application.Storage.setValue(TRIAL_START_KEY, Time.now().value());
+            _trialLabelAt = -1000000;
+            System.println("trial started");
+        } catch (e) {
+            // Storage full: the trial still counts down, it just can't remember when it began, so it restarts
+            // next launch rather than locking someone out early. The store keeps the real unlock state.
+        }
+    }
+
+    /** When the trial ends (Unix seconds), or 0 when it hasn't started or the app is unlocked. */
+    function trialEndsAt() as Number {
+        if (!isTrial()) {
+            return 0;
+        }
+        var start = Application.Storage.getValue(TRIAL_START_KEY);
         if (!(start instanceof Number)) {
-            start = Time.now().value();
-            try {
-                Application.Storage.setValue("trial_start", start);
-            } catch (e) {
-                // Storage full: the trial still counts down, it just can't remember when it began, so it restarts
-                // next launch rather than locking someone out early. The store keeps the real unlock state.
+            return 0;
+        }
+        return (start as Number) + TRIAL_DAYS * SECONDS_PER_DAY;
+    }
+
+    /** Days left in the trial: -1 when unlocked, TRIAL_DAYS before the first navigation, 0 once it has ended. */
+    function trialDaysLeft() as Number {
+        if (!isTrial()) {
+            return -1;
+        }
+        var start = Application.Storage.getValue(TRIAL_START_KEY);
+        if (!(start instanceof Number)) {
+            return TRIAL_DAYS;
+        }
+        return trialDaysLeftFrom(start as Number);
+    }
+
+    /** "TRIAL 3d" on the watch, or "" when unlocked or not started yet. Cached: drawn every frame. */
+    function trialLabel() as String {
+        var now = System.getTimer();
+        if (now - _trialLabelAt < 60000) {
+            return _trialLabel;
+        }
+        _trialLabelAt = now;
+        _trialLabel = "";
+        if (isTrial()) {
+            var start = Application.Storage.getValue(TRIAL_START_KEY);
+            if (start instanceof Number) {
+                var left = trialDaysLeftFrom(start as Number);
+                if (left > 0) {
+                    _trialLabel = "TRIAL " + left.toString() + "d";
+                }
             }
         }
-        var elapsed = Time.now().value() - (start as Number);
+        return _trialLabel;
+    }
+
+    private function trialDaysLeftFrom(start as Number) as Number {
+        var elapsed = Time.now().value() - start;
+        if (elapsed < 0) {
+            elapsed = 0;
+        }
         var left = TRIAL_DAYS - (elapsed / SECONDS_PER_DAY);
         return left > 0 ? left : 0;
     }
@@ -174,6 +245,8 @@ class NavMapApp extends Application.AppBase {
         // "kh": a fingerprint of the pairing token. Coming through Garmin Connect, it lets NavBridge pair this NavMap
         // in place of one paired before, e.g. after a reinstall, without the user tapping Pair.
         var hello = withPosition({"t" => "hello", "v" => 2, "kh" => Keys.tokenHash()});
+        hello["te"] = trialEndsAt();
+        hello["tr"] = trialDaysLeft();
         if (_glance) {
             hello["g"] = 1;
         }

@@ -23,6 +23,8 @@ import kotlin.math.roundToInt
  *           the Google Maps key, which it gets once the user has agreed in NavBridge (see the consent reply below).
  *           "g":1 (NavMap 0.12+): the watch says it opened NavMap from the glance list.
  *           "kh" (NavMap 0.13+): a fingerprint of its pairing token (see [WatchPairing.offer]).
+ *           "te"/"tr" (NavMap 0.18+): when the trial starts and ends (Unix seconds), and the days left. "tr" -1
+ *           means the app is unlocked, 0 means the trial hasn't started yet.
  *  - pos:   {"t":"pos"[,"la","lo"]}, the answer to "where".
  *  - bye:   {"t":"bye"} when NavMap closes. NavMap 0.12+ adds "id" (its run, as in the polls' "s"), "up" (seconds it
  *           ran), "why" when it closed itself ("u" the user chose Exit, "e" the navigation ended; without it the watch
@@ -32,7 +34,8 @@ import kotlin.math.roundToInt
  * watch's makeWebRequest on the phone, and plain HTTP to 127.0.0.1 is allowed.
  *  - GET /nav?k=token&ah=arrowHash&rv=routeVersion[&la=lat·1e5&lo=lng·1e5][&c=1][&kf=keyTail][&s=run][&cr=time]
  *    on 127.0.0.1:18165, with the watch's pairing token (see [WatchPairing]), the hash of the arrow and the version of
- *    the route line the watch has. NavMap 0.10+ adds kf, the last 6 characters of the Google Maps key it has ("none"
+ *    the route line the watch has. NavMap 0.18+ adds te/tr (the trial's end and days left) and me (the last map
+ *    error code, -1 for none). NavMap 0.10+ adds kf, the last 6 characters of the Google Maps key it has ("none"
  *    for none); any answer then carries "mk", the key itself, while that differs (see [NavEndpoint.withMapsKey]). Any
  *    poll means NavMap is open, except one from a run that has said bye ("s", NavMap 0.12+): it was held up on the way.
  *    NavMap 0.14+ adds cr, when its last run started (Unix seconds), if that run never closed normally: it crashed,
@@ -118,6 +121,9 @@ object WatchProtocol {
         val crashedRun: Long? = null,
         val creditW: Int? = null,
         val zoom: Int? = null,
+        val trialEndsAt: Long? = null,
+        val trialDaysLeft: Int? = null,
+        val mapError: Int? = null,
     )
 
     fun poll(query: String?): Poll {
@@ -134,6 +140,9 @@ object WatchProtocol {
             crashedRun = q["cr"]?.toLongOrNull(),
             creditW = q["cw"]?.toIntOrNull(),
             zoom = q["z"]?.toIntOrNull(),
+            trialEndsAt = q["te"]?.toLongOrNull(),
+            trialDaysLeft = q["tr"]?.toIntOrNull(),
+            mapError = q["me"]?.toIntOrNull(),
         )
     }
 
@@ -163,6 +172,8 @@ object WatchProtocol {
             val roads: Boolean = false,
             val glance: Boolean = false,
             val token: String? = null,
+            val trialEndsAt: Long? = null,
+            val trialDaysLeft: Int? = null,
         ) : FromWatch()
 
         data class Position(val position: LatLng?) : FromWatch()
@@ -183,6 +194,8 @@ object WatchProtocol {
                 (map["r"] as? Number)?.toInt() == 1,
                 (map["g"] as? Number)?.toInt() == 1,
                 map["kh"] as? String,
+                (map["te"] as? Number)?.toLong(),
+                (map["tr"] as? Number)?.toInt(),
             )
             "pos" -> FromWatch.Position(position(map))
             "bye" -> FromWatch.Bye((map["id"] as? Number)?.toInt(), (map["up"] as? Number)?.toInt(), map["why"] as? String, (map["sus"] as? Number)?.toInt() == 1)

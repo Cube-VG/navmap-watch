@@ -6,8 +6,9 @@ consistent and nobody discovers them from a one-star review.
 ## 1. The seven-day trial resets if the app is reinstalled
 
 The trial clock lives in the app's own storage (`getTrialDaysRemaining()` in `watch/source/NavMapApp.mc`), because
-Garmin gives developers no server-side clock for trials. Uninstalling NavMap clears that storage, so reinstalling
-starts another seven days.
+Garmin gives developers no server-side clock for trials. It starts on the first navigation, not the first launch.
+Uninstalling NavMap clears that storage, so reinstalling starts another seven days. NavBridge keeps the end date it
+was told and shows the trial card and reminders, but Garmin still lets a reset watch run the app.
 
 **Mitigation:** none, short of writing the start date somewhere Garmin controls. Accept it: it costs a determined
 person a reinstall, and fighting it would mean a backend and a licence check.

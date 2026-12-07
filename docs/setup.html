@@ -106,12 +106,13 @@
 
         <h2 id="maps-key">Google Maps key <span class="prose__optional">optional</span></h2>
         <p class="inline-note"><strong>Good news:</strong> turn arrows, street names, distance countdowns and vibration alerts work free out of the box with no key at all. A Google Maps key is only needed if you want full visual satellite or street map backgrounds on your watch.</p>
-        <p>Google provides a monthly free credit for every Google account, which covers thousands of map views, so personal use usually costs nothing.</p>
+        <p>Google gives 10,000 free Static Maps images a month. A billing account with a card is required for verification; normal personal use usually stays inside the free tier.</p>
         <ol>
           <li><a href="https://console.cloud.google.com/google/maps-apis/credentials">Open Google Cloud Console Credentials</a> and sign in with your Google account.</li>
           <li>Tap <strong>+ CREATE CREDENTIALS → API key</strong>.</li>
           <li>Copy your new API key.</li>
           <li>Switch to NavBridge on your phone — it detects the copied key from your clipboard and offers to save it in one tap.</li>
+          <li>Open <strong>HD maps &amp; test</strong>, paste the key and tap <strong>Test key</strong>. It runs the same two calls the watch and route line use and tells you exactly what to fix.</li>
         </ol>
         <p>Review your usage in Google Cloud. <a href="https://developers.google.com/maps/billing-and-pricing/manage-costs">Google’s cost controls guide</a> explains quotas and budget alerts.</p>
 
@@ -119,16 +120,15 @@
         <p>Work through the Setup list inside NavBridge.</p>
         <ul>
           <li><strong>Notification access:</strong> lets NavBridge read Google Maps’ navigation notification. For a sideloaded APK, Android may first require <strong>App info → ⋮ → Allow restricted settings</strong>.</li>
-          <li><strong>Notifications:</strong> lets NavBridge remind you when the watch needs a button press.</li>
-          <li><strong>Battery settings:</strong> set both NavBridge and Garmin Connect to <strong>Unrestricted</strong> so Android can keep the connection alive in the background.</li>
-          <li><strong>Location (optional):</strong> lets NavBridge use the phone’s position as the start of a shared route. The watch uses its own GPS for the map display.</li>
+          <li><strong>Notifications:</strong> lets NavBridge remind you when the watch needs a button press, and before the trial ends.</li>
         </ul>
+        <p>NavBridge runs a foreground service, so you no longer need to set its battery use to <strong>Unrestricted</strong>. If the watch keeps disconnecting, check <strong>Garmin Connect → App info → Battery</strong> instead. Location is requested only when you share a place with NavBridge.</p>
         <p>Under <strong>I travel by</strong>, choose your travel mode. NavBridge defaults to <strong>Auto</strong>, which follows whatever mode Google Maps is using — car, motorbike, bicycle or walking — without routing errors.</p>
 
         <h2 id="pair">Pair, then try a demo</h2>
         <ol>
           <li>Keep NavBridge open on the phone and open NavMap from the watch’s app list.</li>
-          <li>Wait for NavBridge’s Watch card to say <strong>Paired with NavMap</strong>. It will send the Maps key to your watch.</li>
+          <li>Wait for NavBridge’s Watch card to say <strong>Paired with NavMap</strong>. It will send the Maps key to your watch. The seven-day trial starts on your first navigation, not on install; NavBridge shows the days left and reminds you at 2 days and 1 day.</li>
           <li>Tap <strong>Simulate navigation</strong> in NavBridge. You should see a turn arrow, a distance and an arrival time on the watch.</li>
           <li>Go outside so the watch can acquire GPS. The map and route line need the watch’s position before they can appear.</li>
         </ol>

@@ -10,12 +10,13 @@ The older setup scripts expect precompiled watch files in GitHub releases. Those
 - Developers can instead [build the watch app from source](DEVELOPING.md) for their supported device. Precompiled `.prg` and `.iq` watch packages are not offered in the public release.
 
 ## 2. Make a Google Maps key (Optional)
-Turn arrows, road names, and vibration alerts work immediately without any key. The key is only required if you want visual map pictures and the blue route line from Google. Google provides a **$200 monthly free credit**, so normal personal use stays free.
+Turn arrows, road names, and vibration alerts work immediately without any key. The key is only required if you want visual map pictures and the blue route line from Google. Google gives **10,000 free Static Maps images a month**; a billing account with a card is required for verification, and normal personal use usually stays inside the free tier.
 
 1. [Open Google Cloud Credentials](https://console.cloud.google.com/google/maps-apis/credentials).
 2. Click **Create credentials → API key**.
 3. Enable **Maps Static API** (for map pictures) and **Routes API** (for route lines).
-4. Copy the key (starts with `AIza`). When you switch to NavBridge, it automatically detects the key from your clipboard and prompts you to save it with one tap.
+4. Copy the key (starts with `AIza`). When you switch to NavBridge, it detects the key from your clipboard and offers to save it with one tap.
+5. In NavBridge, open **HD maps & test**, paste the key, and tap **Test key**. It checks the same Static Maps and Routes API calls the app uses and tells you exactly what to fix: billing, an API that isn’t enabled, or a key restriction.
 
 ## 3. Put NavMap on the watch
 Install it from the [Connect IQ Store](https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab). The USB instructions below are for a watch package you built yourself for your device.
@@ -32,24 +33,23 @@ Install it from the [Connect IQ Store](https://apps.garmin.com/apps/f18fe040-5bb
 ## 5. Set up NavBridge
 Open NavBridge. It first shows **Before you start**: what NavBridge does with your location, and that Google's terms apply to the map and route line. Read it and tap **Agree**. Until you do, NavMap shows no map or turns.
 
-Paste your key into **Google Maps key** and tap **Save key**.
+Open **HD maps & test**, paste your key and tap **Test key**. It checks the two Google calls the app uses and shows exactly what to fix if something is missing.
 
-Then work down the **Setup** list. Each step turns green when it's done.
+The **Setup** card shows only what is still missing; completed steps disappear.
 
 | Step | Why |
 |---|---|
 | **Google Maps terms and your location** | Your OK from **Before you start**, if you tapped **Not now** there: tap **Read**. You can withdraw it any time under **Privacy and terms**. |
 | **Notification access** | Lets NavBridge read Google Maps' turn-by-turn notification. |
-| **Switch greyed out?** | Android blocks this switch for apps installed from a file. Open **App info → ⋮ → Allow restricted settings**, then turn on notification access again. |
-| **Notifications** | For the reminder when the watch needs a button press. |
-| **Battery: NavBridge** | Set to **Unrestricted** so Android doesn't stop it mid-ride. |
-| **Battery: Garmin Connect** | Also **Unrestricted**, so it keeps talking to the watch. |
-| **Location (optional)** | Lets the route line start from the phone's position before the watch has GPS. |
+| **Switch greyed out?** | Android blocks this switch for apps installed from a file. Open **App info → ⋮ → Allow restricted settings**, then turn on notification access again. (A Play Store install doesn't need this.) |
+| **Notifications** | For the trial reminder and when the watch needs a button press. |
+
+NavBridge runs a foreground service, so you no longer need to set its battery use to **Unrestricted**. If the watch keeps disconnecting, check **Garmin Connect → App info → Battery** instead. Location is requested only when you share a place with NavBridge, not during setup.
 
 Under **I travel by**, pick Auto (default), Car, Motorbike, Bicycle or Walking. Auto mode automatically synchronizes with your navigation mode in Google Maps.
 
 ## 6. Pair the watch, then test
-1. With NavBridge open on the phone, open NavMap on the watch. Within a few seconds NavBridge's **Watch** card says "Paired with NavMap", and NavBridge hands the watch your key. From then on NavBridge answers only this watch.
+1. With NavBridge open on the phone, open NavMap on the watch. Within a few seconds NavBridge's **Watch** card says "Paired with NavMap", and NavBridge hands the watch your key. From then on NavBridge answers only this watch. The trial starts on your first navigation, not on install; NavBridge shows the days left and reminds you at 2 days and 1 day.
 2. Tap **Simulate navigation**. If NavMap isn't open, the watch asks to open it: press **START**. A demo ride appears with turn arrows, distances and an arrival time, through the same path as real Google Maps navigation. The map and the blue route line appear once the watch has GPS, by a window or outside.
 
 ## 7. Ride

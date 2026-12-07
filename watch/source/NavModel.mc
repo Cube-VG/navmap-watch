@@ -242,6 +242,9 @@ class NavModel {
 
     private function onNav(dm as Number?, newHash as Number, rv as Number?, d as String, e as String,
             newInstr as String, data as Dictionary) as Boolean {
+        if (!navActive) {
+            getApp().startTrialIfNeeded();   // day 0 is the first real navigation, not the first launch
+        }
         var newMeters = dm != null ? dm : -1;
         if (!navActive || !newInstr.equals(instr) || newHash != arrowHash) {
             _holdStarted = false;   // a new turn gets its own lit time and buzzes

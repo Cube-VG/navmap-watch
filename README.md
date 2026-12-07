@@ -55,7 +55,7 @@ GPS needs open sky: indoors, the watch may wait for it forever.
 
 ## What it costs
 
-NavBridge is free. NavMap costs **₹199 in India** or **US$1.99 outside India**, once, for lifetime access to the watch app. India pays through Razorpay/UPI; the rest of the world pays through PayPal. The Connect IQ Store lists the app as free because the seven-day trial comes first. Map pictures and route lines are billed separately by Google Maps Platform to your own Google Cloud account, which has a free allowance every month:
+NavBridge is free. NavMap costs **₹199 in India** or **US$1.99 outside India**, once, for lifetime access to the watch app. India pays through Razorpay/UPI; the rest of the world pays through PayPal. The Connect IQ Store lists the app as free because the seven-day trial comes first. The trial starts on your first navigation, and NavBridge shows the days left and reminds you at 2 days and 1 day. Map pictures and route lines are billed separately by Google Maps Platform to your own Google Cloud account, which has a free allowance every month:
 
 | | Free each month | After that, per 1,000 |
 |---|---|---|

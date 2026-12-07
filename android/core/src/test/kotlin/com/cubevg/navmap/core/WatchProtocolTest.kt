@@ -55,6 +55,10 @@ class WatchProtocolTest {
         assertFalse((WatchProtocol.parse(mapOf("t" to "hello")) as WatchProtocol.FromWatch.Hello).glance)
         assertEquals("ab12", (WatchProtocol.parse(mapOf("t" to "hello", "kh" to "ab12")) as WatchProtocol.FromWatch.Hello).token)
         assertEquals(null, (WatchProtocol.parse(mapOf("t" to "hello", "kh" to 5)) as WatchProtocol.FromWatch.Hello).token)
+        // NavMap 0.18 says where its trial stands.
+        val trialHello = WatchProtocol.parse(mapOf("t" to "hello", "te" to 1795000000L, "tr" to 5)) as WatchProtocol.FromWatch.Hello
+        assertEquals(1795000000L, trialHello.trialEndsAt)
+        assertEquals(5, trialHello.trialDaysLeft)
         // NavMap before 0.12 says only bye; 0.12 adds its run, how long it ran and why it closed.
         assertEquals(WatchProtocol.FromWatch.Bye(), WatchProtocol.parse(mapOf("t" to "bye")))
         assertEquals(
@@ -173,6 +177,12 @@ class WatchProtocolTest {
         assertEquals("YZ_789", WatchProtocol.poll("k=a&kf=YZ_789").keyTail)
         assertEquals("none", WatchProtocol.poll("k=a&kf=none").keyTail)
         assertEquals(null, WatchProtocol.poll("k=a&ah=1").keyTail)
+        // NavMap 0.18: the trial's end, the days left, and the last map error.
+        val trialPoll = WatchProtocol.poll("k=a&te=1795000000&tr=5&me=403")
+        assertEquals(1795000000L, trialPoll.trialEndsAt)
+        assertEquals(5, trialPoll.trialDaysLeft)
+        assertEquals(403, trialPoll.mapError)
+        assertEquals(null, WatchProtocol.poll("k=a&te=&tr=x&me=").trialEndsAt)
     }
 
     @Test

@@ -30,7 +30,19 @@ object Prefs {
     fun mapsKey(context: Context): String = prefs(context).getString("routes_key", null)?.trim().orEmpty()
 
     fun setMapsKey(context: Context, key: String) {
-        prefs(context).edit().putString("routes_key", key.trim()).apply()
+        val trimmed = key.trim()
+        prefs(context).edit().apply {
+            putString("routes_key", trimmed)
+            // A new key hasn't been tested; the old "ready" must not carry over.
+            if (prefs(context).getString("routes_key", null).orEmpty() != trimmed) putBoolean("maps_key_ok", false)
+        }.apply()
+    }
+
+    /** True after "Test key" has proved both Google calls work with the current key. */
+    fun mapsKeyOk(context: Context): Boolean = prefs(context).getBoolean("maps_key_ok", false)
+
+    fun setMapsKeyOk(context: Context, ok: Boolean) {
+        prefs(context).edit().putBoolean("maps_key_ok", ok).apply()
     }
 
     /** Google API keys are "AIza" and 35 more characters. */
@@ -82,6 +94,41 @@ object Prefs {
 
     fun setAdmin(context: Context, admin: Boolean) {
         prefs(context).edit().putBoolean("admin_mode", admin).apply()
+    }
+
+
+    // ---- NavMap trial, as reported by the watch ----
+
+    fun trialKnown(context: Context): Boolean = prefs(context).getBoolean("trial_known", false)
+
+    fun setTrialKnown(context: Context, known: Boolean) {
+        prefs(context).edit().putBoolean("trial_known", known).apply()
+    }
+
+    fun trialUnlocked(context: Context): Boolean = prefs(context).getBoolean("trial_unlocked", false)
+
+    fun setTrialUnlocked(context: Context, unlocked: Boolean) {
+        prefs(context).edit().putBoolean("trial_unlocked", unlocked).apply()
+    }
+
+    /** Unix seconds, or 0 before the first navigation / after it is bought. */
+    fun trialEndsAt(context: Context): Long = prefs(context).getLong("trial_ends_at", 0)
+
+    fun setTrialEndsAt(context: Context, endsAt: Long) {
+        prefs(context).edit().putLong("trial_ends_at", endsAt).apply()
+    }
+
+    fun trialDaysLeft(context: Context): Int = prefs(context).getInt("trial_days_left", 7)
+
+    fun setTrialDaysLeft(context: Context, days: Int) {
+        prefs(context).edit().putInt("trial_days_left", days).apply()
+    }
+
+    /** The last trial reminder posted ("2d", "1d", "ended"), so it isn't repeated. */
+    fun trialLastNotice(context: Context): String = prefs(context).getString("trial_last_notice", null).orEmpty()
+
+    fun setTrialLastNotice(context: Context, notice: String) {
+        prefs(context).edit().putString("trial_last_notice", notice).apply()
     }
 
     /** Battery saver mode: turn arrows and route polyline only, no static map downloads to save phone battery & data. */

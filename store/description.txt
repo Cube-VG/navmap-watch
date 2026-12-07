@@ -3,7 +3,7 @@ NavMap puts Google Maps turn-by-turn guidance and a live map view on your Garmin
 Glance at your wrist for the next turn arrow, street name, distance, ETA, and a high-contrast map that rotates with your direction of travel. Keep your hands on the bars and your phone in your pocket.
 
 FREE TRIAL AND PRICE
-NavMap is free for seven days. After the trial, one payment unlocks the watch app for your Garmin account. NavBridge, the Android companion app, is free. The price is shown before payment: US$1.99 outside India, or ₹199 in India.
+NavMap is free for seven days, starting on your first navigation. NavBridge shows the days left and reminds you before it ends. After the trial, one payment unlocks the watch app for your Garmin account. NavBridge, the Android companion app, is free. The price is shown before payment: US$1.99 outside India, or ₹199 in India.
 
 FEATURES
 - High-contrast, sunlight-readable map view built for circular AMOLED displays, with a warm paper ground, crisp roads, and clear water.

@@ -12,7 +12,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
@@ -58,6 +57,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var keyLayout: TextInputLayout
     private lateinit var keyInput: TextInputEditText
     private lateinit var keySave: View
+    private lateinit var keyHelp: MaterialButton
+    private lateinit var cardTrial: View
+    private lateinit var trialTitle: TextView
+    private lateinit var trialStatus: TextView
+    private lateinit var trialDetail: TextView
+    private lateinit var trialUnlock: MaterialButton
+    private lateinit var setupStatus: TextView
     private lateinit var lastNotification: TextView
     private lateinit var privacyStatus: TextView
     private lateinit var privacyButton: MaterialButton
@@ -66,17 +72,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var cardLog: View
 
     private lateinit var consent: Step
-    private lateinit var mapsKeyStep: Step
     private lateinit var access: Step
     private lateinit var restricted: Step
     private lateinit var notifications: Step
-    private lateinit var battery: Step
-    private lateinit var garminBattery: Step
-    private lateinit var location: Step
-    private lateinit var screenTip: Step
 
     private var titleClicks = 0
     private var lastTitleClick = 0L
+    private var keyDialogOpen = false
 
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { render() }
 
@@ -118,6 +120,13 @@ class MainActivity : AppCompatActivity() {
         keyLayout = findViewById(R.id.key_layout)
         keyInput = findViewById(R.id.key_input)
         keySave = findViewById(R.id.key_save)
+        keyHelp = findViewById(R.id.key_help)
+        cardTrial = findViewById(R.id.card_trial)
+        trialTitle = findViewById(R.id.trial_title)
+        trialStatus = findViewById(R.id.trial_status)
+        trialDetail = findViewById(R.id.trial_detail)
+        trialUnlock = findViewById(R.id.trial_unlock)
+        setupStatus = findViewById(R.id.setup_status)
         lastNotification = findViewById(R.id.last_notification)
         cardLastNotification = findViewById(R.id.card_last_notification)
         cardLog = findViewById(R.id.card_log)
@@ -148,9 +157,14 @@ class MainActivity : AppCompatActivity() {
             render()
         }
 
-        findViewById<View>(R.id.key_help).setOnClickListener {
-            showApiKeyDialog()
-        }
+        keyHelp.setOnClickListener { showApiKeyDialog() }
+        findViewById<View>(R.id.battery_help).setOnClickListener { openAppDetails(garminConnect) }
+        trialUnlock.setOnClickListener { StoreLinks.openStore(this) }
+        findViewById<View>(R.id.trial_help).setOnClickListener { showUnlockHelp() }
+        findViewById<View>(R.id.trial_paid).setOnClickListener { StoreLinks.support(this) }
+
+        // Keeps the process alive with the screen off, so the user doesn't have to set a battery exemption.
+        NavBridgeService.start(this)
 
         findViewById<TextView>(R.id.privacy_text).apply {
             text = Consent.text()
@@ -199,12 +213,6 @@ class MainActivity : AppCompatActivity() {
             "Read and agree first. Until then NavMap shows no map or turns.",
             "Read",
         ) { askConsent() }
-        mapsKeyStep = Step(
-            steps,
-            "Map picture (optional)",
-            "Turn arrows work without this. Add only if you want satellite/street map pictures on the watch.",
-            "Add map",
-        ) { showApiKeyDialog() }
         access = Step(steps, "Notification access", "Lets NavBridge read Google Maps' turn-by-turn notification.") { openListenerSettings() }
         restricted = Step(
             steps,
@@ -213,32 +221,9 @@ class MainActivity : AppCompatActivity() {
                 "“Allow restricted settings”, then turn on notification access again.",
             "App info",
         ) { openAppDetails(packageName) }
-        notifications = Step(steps, "Notifications", "For the reminder when the watch needs a button press.") {
+        notifications = Step(steps, "Notifications", "For the trial reminder and when the watch needs a button press.") {
             if (Build.VERSION.SDK_INT >= 33) askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        battery = Step(
-            steps,
-            "Battery: NavBridge",
-            "Set to Unrestricted in App info → Battery, so Android doesn't stop it mid-ride.",
-            "App info",
-        ) { openAppDetails(packageName) }
-        garminBattery = Step(
-            steps,
-            "Battery: Garmin Connect",
-            "Set to Unrestricted in App info → Battery, so it keeps talking to the watch.",
-            "Open",
-        ) { openAppDetails(garminConnect) }
-        location = Step(
-            steps,
-            "Location (optional)",
-            "Starts the route line where your phone is when you share a place. Without it, the watch's GPS is used.",
-        ) { askPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
-        screenTip = Step(
-            steps,
-            "Battery tip: lock phone screen",
-            "Turn off your phone screen during rides! NavMap works with your phone locked in your pocket, saving up to 70% battery.",
-            action = "OK",
-        ) { toast("Lock your phone screen while riding to save battery.") }
 
         val ecoSwitch = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.eco_mode_switch)
         ecoSwitch.isChecked = Prefs.ecoMode(this)
@@ -254,6 +239,7 @@ class MainActivity : AppCompatActivity() {
         NavServer.pairing.openWindow()
         CiqBridge.refresh()
         main.post(tick)
+        TrialState.check(this)
         if (!Prefs.consented(this) && !consentAsked) askConsent()
         findViewById<View>(R.id.root).post { checkClipboardForKey() }
     }
@@ -270,7 +256,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkClipboardForKey() {
-        if (Prefs.mapsKey(this).isNotEmpty() || isFinishing) return
+        if (keyDialogOpen || Prefs.mapsKey(this).isNotEmpty() || isFinishing) return
         val clip = getClipboardText() ?: return
         if (Prefs.looksLikeMapsKey(clip)) {
             MaterialAlertDialogBuilder(this)
@@ -278,7 +264,8 @@ class MainActivity : AppCompatActivity() {
                 .setMessage("Found API key from clipboard:\n\n…${clip.takeLast(6)}\n\nSave this key for NavMap?")
                 .setPositiveButton("Save Key") { _, _ ->
                     Prefs.setMapsKey(this, clip)
-                    toast("Google Maps key saved! Map background enabled.")
+                    MapIssue.clear()
+                    toast("Google Maps key saved. Tap HD maps & test to check it.")
                     render()
                 }
                 .setNegativeButton("Not Now", null)
@@ -326,44 +313,106 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showApiKeyDialog() {
-        val current = Prefs.mapsKey(this)
-        val clip = getClipboardText()
         val view = layoutInflater.inflate(R.layout.dialog_api_key, null)
         val input = view.findViewById<TextInputEditText>(R.id.dialog_key_input)
-        val initialKey = if (current.isNotEmpty()) current else if (clip != null && Prefs.looksLikeMapsKey(clip)) clip else ""
-        input.setText(initialKey)
+        val status = view.findViewById<TextView>(R.id.dialog_status)
+        val fix = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.dialog_fix)
+        val test = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.dialog_test)
+        val current = Prefs.mapsKey(this)
+        val clip = getClipboardText()
+        input.setText(if (current.isNotEmpty()) current else if (clip != null && Prefs.looksLikeMapsKey(clip)) clip else "")
         view.findViewById<View>(R.id.dialog_open_console).setOnClickListener {
-            startSafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://console.cloud.google.com/google/maps-apis/credentials")))
+            startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(MapsKeyTest.startUrl())))
         }
         view.findViewById<View>(R.id.dialog_paste).setOnClickListener {
             val copied = getClipboardText()
-            if (copied != null && Prefs.looksLikeMapsKey(copied)) {
-                input.setText(copied)
-                toast("Key pasted from clipboard!")
-            } else if (copied.isNullOrEmpty()) {
+            if (copied.isNullOrEmpty()) {
                 toast("Clipboard is empty")
             } else {
                 input.setText(copied)
-                toast("Pasted (ensure key starts with AIza...)")
+                toast(if (Prefs.looksLikeMapsKey(copied)) "Key pasted" else "Pasted — check that it starts with AIza")
             }
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.maps_key_title)
-            .setView(view)
-            .setPositiveButton(R.string.save_key) { _, _ ->
-                val newKey = input.text?.toString().orEmpty().trim()
-                if (newKey.isEmpty()) {
-                    Prefs.setMapsKey(this, "")
-                    toast("Key removed")
-                    render()
-                } else if (Prefs.looksLikeMapsKey(newKey)) {
-                    Prefs.setMapsKey(this, newKey)
-                    toast("Saved. NavMap gets it the next time it asks for turns.")
-                    render()
-                } else {
-                    toast("That isn't a Google Maps key: they start with AIza and are 39 characters long")
-                }
+        var fixUrl: String? = null
+        fix.setOnClickListener { fixUrl?.let { url -> startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+        test.setOnClickListener {
+            val key = input.text?.toString().orEmpty().trim()
+            if (!Prefs.looksLikeMapsKey(key)) {
+                status.text = "Paste a Google Maps key first: it starts with AIza and is 39 characters."
+                status.setTextColor(getColor(R.color.step_todo))
+                return@setOnClickListener
             }
+            Prefs.setMapsKey(this, key)
+            render()
+            status.text = "Testing the same two calls the watch and route line use…"
+            status.setTextColor(getColor(R.color.step_optional))
+            test.isEnabled = false
+            MapsKeyTest.test(key) keyTest@{ result ->
+                if (isFinishing) return@keyTest
+                test.isEnabled = true
+                status.text = buildString {
+                    append(result.summary)
+                    if (!result.warn.isNullOrEmpty()) append("\n\n").append(result.warn)
+                }
+                status.setTextColor(getColor(if (result.ok) R.color.step_done else R.color.step_todo))
+                Prefs.setMapsKeyOk(this, result.ok)
+                if (result.ok) MapIssue.clear()
+                fixUrl = result.fixUrl
+                fix.text = result.fixLabel
+                fix.isVisible = result.fixUrl != null
+                if (result.ok) toast("HD maps enabled")
+                render()
+            }
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("HD maps")
+            .setView(view)
+            .setPositiveButton(R.string.save_key, null)
+            .setNegativeButton("Close", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                if (saveKey(input.text?.toString().orEmpty())) dialog.dismiss()
+            }
+        }
+        keyDialogOpen = true
+        dialog.setOnDismissListener { keyDialogOpen = false }
+        dialog.show()
+    }
+
+    /** Saves a key, returning false when it isn't one. An empty value removes the key. */
+    private fun saveKey(raw: String): Boolean {
+        val key = raw.trim()
+        if (key.isEmpty()) {
+            Prefs.setMapsKey(this, "")
+            toast("Key removed. Turns still work.")
+            render()
+            return true
+        }
+        if (!Prefs.looksLikeMapsKey(key)) {
+            toast("That isn't a Google Maps key: they start with AIza and are 39 characters long")
+            return false
+        }
+        Prefs.setMapsKey(this, key)
+        toast("Saved. NavMap gets it on its next poll.")
+        render()
+        return true
+    }
+
+    private fun showUnlockHelp() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Unlock NavMap")
+            .setMessage(
+                "1. Open the Connect IQ Store and sign in with your Garmin account.\n" +
+                    "2. Open NavMap.\n" +
+                    "3. Tap Unlock.\n" +
+                    "4. Pay ₹199 / $1.99 once. There is no subscription.\n" +
+                    "5. Reopen NavMap.\n\n" +
+                    "If you don't see Unlock in the Connect IQ app, open the same page in Chrome. " +
+                    "Your Garmin account is the same one your watch uses.",
+            )
+            .setPositiveButton("Open store") { _, _ -> StoreLinks.openStore(this) }
+            .setNeutralButton("Open in browser") { _, _ -> StoreLinks.openStore(this, browser = true) }
             .setNegativeButton("Cancel", null)
             .show()
     }
@@ -375,23 +424,17 @@ class MainActivity : AppCompatActivity() {
         consent.set(agreed, "Agreed on $on")
         val key = Prefs.mapsKey(this)
         val hasKey = key.isNotEmpty()
-        mapsKeyStep.set(hasKey, if (hasKey) "Map background enabled (…${key.takeLast(4)})" else null, optional = true)
         privacyStatus.text = if (agreed) "You agreed on $on." else "You haven’t agreed yet."
         privacyButton.text = if (agreed) "Withdraw consent" else "Agree"
         val accessOn = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         access.set(accessOn, if (accessOn) "On" else null)
-        restricted.view.isVisible = !accessOn
         val notifyOn = Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         notifications.set(notifyOn)
-        val power = getSystemService(PowerManager::class.java)
-        battery.set(power.isIgnoringBatteryOptimizations(packageName))
-        val gcInstalled = isInstalled(garminConnect)
-        garminBattery.view.isVisible = gcInstalled
-        if (gcInstalled) garminBattery.set(power.isIgnoringBatteryOptimizations(garminConnect))
-        location.set(Locator.hasPermission(this), optional = true)
-        screenTip.set(true, "Lock your phone screen while riding to save ~70% battery", optional = true)
+        renderSetup(agreed, accessOn, notifyOn)
+        renderTrial()
 
+        val gcInstalled = isInstalled(garminConnect)
         renderSession()
         renderWatch(gcInstalled)
         renderRoute()
@@ -416,6 +459,69 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Throwable) {
             }
         }
+    }
+
+    /** The setup card only shows what is still missing: permissions, not battery or location. */
+    private fun renderSetup(agreed: Boolean, accessOn: Boolean, notifyOn: Boolean) {
+        consent.view.isVisible = !agreed
+        access.view.isVisible = !accessOn
+        // Sideloaded apps get the restricted-settings detour; a Play install doesn't need it.
+        restricted.view.isVisible = !accessOn && Build.VERSION.SDK_INT >= 33 && !isPlayInstalled()
+        notifications.view.isVisible = !notifyOn
+        val done = agreed && accessOn && notifyOn
+        setupStatus.text = if (done) {
+            "Setup complete — you're ready to ride."
+        } else {
+            "Finish these so NavBridge can keep running with the phone in your pocket."
+        }
+        setupStatus.setTextColor(getColor(if (done) R.color.step_done else R.color.step_todo))
+    }
+
+    private fun renderTrial() {
+        if (TrialState.unlocked(this)) {
+            cardTrial.isVisible = false
+            return
+        }
+        cardTrial.isVisible = true
+        val days = TrialState.daysLeft(this)
+        val ended = TrialState.ended(this)
+        val started = TrialState.started(this)
+        when {
+            ended -> {
+                trialTitle.text = "NavMap trial ended"
+                trialStatus.text = "Unlock NavMap to keep using it"
+                trialDetail.text = "Your 7 free days are over. One payment unlocks NavMap for good — no subscription. " +
+                    "Open the Connect IQ Store, tap Unlock, pay ₹199 / $1.99, then reopen NavMap."
+            }
+            !started -> {
+                trialTitle.text = "NavMap trial"
+                trialStatus.text = if (TrialState.known(this)) "7 days free — starts on your first navigation" else "7 days free"
+                trialDetail.text = "The clock starts the first time Google Maps navigation reaches your watch, not during setup. " +
+                    "After 7 days, one payment of ₹199 / $1.99 unlocks it for good."
+            }
+            else -> {
+                trialTitle.text = "NavMap trial · ${if (days == 1) "last day" else "$days days left"}"
+                val end = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(TrialState.endsAt(this) * 1000))
+                trialStatus.text = if (days == 1) "Last day — ends $end" else "Ends $end"
+                trialDetail.text = if (days <= 2) {
+                    "Unlock once for ₹199 / $1.99 and keep NavMap for good. Your turns and map keep working after payment."
+                } else {
+                    "Everything works during the trial. You can unlock any time; the price stays the same."
+                }
+            }
+        }
+        trialUnlock.isVisible = true   // a buyer can pay early, and the ended card needs it most
+    }
+
+    /** Better than guessing from the package name: Play installs don't hide the notification-access switch. */
+    private fun isPlayInstalled(): Boolean = try {
+        if (Build.VERSION.SDK_INT >= 30) {
+            packageManager.getInstallSourceInfo(packageName).installingPackageName == "com.android.vending"
+        } else {
+            true
+        }
+    } catch (e: Exception) {
+        false
     }
 
     private fun renderSession() {
@@ -461,6 +567,7 @@ class MainActivity : AppCompatActivity() {
             append("\n").append(NavServer.status)
             if (NavSession.polling || NavSession.appOpen) append("\nNavMap is open")
         }
+        findViewById<View>(R.id.battery_help).isVisible = gcInstalled
     }
 
     private fun renderRoute() {
@@ -468,10 +575,16 @@ class MainActivity : AppCompatActivity() {
         val admin = Prefs.isAdmin(this)
         val eco = Prefs.ecoMode(this)
         keyLayout.hint = if (key.isEmpty()) getString(R.string.maps_key_hint) else "Google Maps key: …${key.takeLast(4)}"
+        keyHelp.text = if (MapIssue.rejectedKey) "Fix map key" else getString(R.string.hd_maps_help)
         routeStatus.text = when {
             !Prefs.consented(this) -> "No map, turns or route line on the watch until you agree, under Privacy and terms."
             eco -> "Battery Saver active: turn arrows & route polyline only. Map picture downloads disabled to save phone battery & data."
-            key.isEmpty() -> "Turn-by-turn navigation is ready. (Add optional map key above if you want visual map pictures)."
+            MapIssue.rejectedKey ->
+                "Google rejected your map key on the watch. Tap “Fix map key” and run Test key. Turns still work."
+            MapIssue.code != null ->
+                "Map pictures aren't loading (error ${MapIssue.code}). Turns still work; tap “HD maps & test” to check the key."
+            key.isEmpty() -> "Turns work now. Add HD maps below for the full Google map on your watch — about 2 minutes."
+            !Prefs.mapsKeyOk(this) -> "Key saved. Tap “HD maps & test” to check it before your first ride."
             NavSession.routeSummary.isNotEmpty() -> {
                 if (!admin && NavSession.routeSummary.startsWith("Route unavailable")) {
                     "Route line unavailable right now. Turns still work on your watch."
@@ -480,7 +593,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             NavSession.destination != null -> "Destination: ${NavSession.destination?.name ?: "shared place"}"
-            else -> "Ready"
+            else -> "HD maps ready"
         }
     }
 
