@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/color_nav_blue_container"
+            app:cardBackgroundColor="@color/wise_lime_pale"
             app:cardCornerRadius="10dp"
             app:contentPadding="12dp">
 
@@ -40,7 +40,7 @@
                     android:layout_height="wrap_content"
                     android:text="Your Google account, your key"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textColor="@color/color_nav_blue_on_container"
+                    android:textColor="@color/wise_ink"
                     android:textStyle="bold" />
 
                 <TextView
@@ -49,7 +49,7 @@
                     android:layout_marginTop="2dp"
                     android:text="Google gives 10,000 free map images a month. A billing account (card) is required for verification; normal use stays free."
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="@color/color_nav_blue_on_container" />
+                    android:textColor="@color/wise_ink" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

@@ -118,14 +118,6 @@
         <item name="rippleColor">#33163300</item>
     </style>
 
-    <style name="Widget.NavBridge.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.NavBridge.Button</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="backgroundTint">@color/wise_sage</item>
-        <item name="android:textColor">@color/wise_ink</item>
-        <item name="iconTint">@color/wise_ink</item>
-    </style>
-
     <style name="Widget.NavBridge.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/wise_lime_pale</item>
     </style>

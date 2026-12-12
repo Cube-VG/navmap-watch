@@ -1,44 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- WISE DESIGN SYSTEM — the brand pairs one lime accent with a sage page and ink text. -->
+    <!-- WISE DESIGN SYSTEM — one lime accent, a sage page, ink text. Everything else is semantic. -->
     <color name="wise_lime">#9FE870</color>
-    <color name="wise_lime_active">#CDFFAD</color>
     <color name="wise_lime_pale">#E2F6D5</color>
     <color name="wise_ink">#0E0F0C</color>
-    <color name="wise_ink_deep">#163300</color>
     <color name="wise_body">#454745</color>
-    <color name="wise_mute">#6B6D6A</color>
     <color name="wise_sage">#E8EBE6</color>
     <color name="wise_white">#FFFFFF</color>
-    <color name="wise_positive">#054D28</color>
-    <color name="wise_warning">#B86700</color>
-    <color name="wise_warning_bg">#FFF6D1</color>
-    <color name="wise_negative">#A72027</color>
 
     <color name="ic_launcher_background">#0E0F0C</color>
 
-    <!-- Names kept from the previous palette so existing call sites stay valid. -->
-    <color name="color_ink">#0E0F0C</color>
-    <color name="color_charcoal">#163300</color>
-    <color name="color_canvas_white">#FFFFFF</color>
-    <color name="color_cream_wash">#E8EBE6</color>
-    <color name="color_ash">#6B6D6A</color>
-    <color name="color_stone">#B1B1AF</color>
-    <color name="color_pearl">#E8EBE6</color>
-    <color name="color_phoenix_orange">#B86700</color>
-    <color name="color_nav_blue">#0E0F0C</color>
-    <color name="color_nav_blue_dark">#9FE870</color>
-    <color name="color_nav_blue_container">#E2F6D5</color>
-    <color name="color_nav_blue_on_container">#0E0F0C</color>
-
+    <!-- Read from Kotlin: the setup checklist and the key panel. -->
     <color name="step_done">#054D28</color>
     <color name="step_todo">#B86700</color>
     <color name="step_optional">#6B6D6A</color>
 
+    <!-- Surfaces, light and dark. -->
     <color name="surface_light">#FFFFFF</color>
     <color name="surface_card_hero_light">#E2F6D5</color>
-    <color name="card_stroke_light">#0E0F0C</color>
-
     <color name="bg_dark">#0E0F0C</color>
     <color name="surface_dark">#191B17</color>
     <color name="surface_card_hero_dark">#24301D</color>
@@ -46,6 +25,7 @@
     <color name="text_primary_dark">#F2F4EE</color>
     <color name="text_secondary_dark">#9AA096</color>
 
+    <!-- Admin terminal. -->
     <color name="admin_terminal_bg">#141619</color>
     <color name="admin_terminal_text">#A8B1C2</color>
 </resources>

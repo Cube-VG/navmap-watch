@@ -700,11 +700,6 @@ object NavSession : CiqBridge.Listener {
         requestRoute()
     }
 
-    fun setPhoneOrigin(origin: LatLng) {
-        phoneOrigin = origin
-        requestRoute()
-    }
-
     /** For the simulator: a route made up on the phone. */
     fun setRoute(points: List<LatLng>) {
         setRouteLine(points)

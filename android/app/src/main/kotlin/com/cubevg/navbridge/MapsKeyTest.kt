@@ -56,10 +56,6 @@ object MapsKeyTest {
     }
 
     fun startUrl() = START_URL
-    fun credentialsUrl() = CREDENTIALS_URL
-    fun billingUrl() = BILLING_URL
-    fun staticApiUrl() = STATIC_API_URL
-    fun routesApiUrl() = ROUTES_API_URL
 
     private fun testStatic(key: String): Part {
         val url = "$STATIC_URL?center=12.9716,77.5946&zoom=12&size=10x10&key=" + URLEncoder.encode(key, "UTF-8")

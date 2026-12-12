@@ -30,15 +30,6 @@ object DebugLog {
         }
     }
 
-    fun record(throwable: Throwable, message: String? = null) {
-        if (message != null) log(message)
-        try {
-            FirebaseCrashlytics.getInstance().recordException(throwable)
-        } catch (_: Throwable) {
-            // Firebase Crashlytics not initialized or unavailable
-        }
-    }
-
     @Synchronized
     fun lines(): List<String> = lines.toList()
 
