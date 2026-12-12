@@ -71,6 +71,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var trialDetail: TextView
     private lateinit var trialUnlock: MaterialButton
     private lateinit var setupStatus: TextView
+    private lateinit var bottomNav: BottomNavigationView
+    private lateinit var rideCheckIcon: ImageView
+    private lateinit var rideCheckTitle: TextView
+    private lateinit var rideCheckDetail: TextView
+    private lateinit var rideTrial: View
+    private lateinit var rideTrialText: TextView
     private lateinit var lastNotification: TextView
     private lateinit var privacyStatus: TextView
     private lateinit var privacyButton: MaterialButton
@@ -125,7 +131,15 @@ class MainActivity : AppCompatActivity() {
 
         // Four tabs, one job each. Every card keeps the id and the wiring it had on the single page.
         val pages = listOf(R.id.tab_ride, R.id.tab_watch, R.id.tab_setup, R.id.tab_you)
-        findViewById<BottomNavigationView>(R.id.bottom_nav).setOnItemSelectedListener { item ->
+        bottomNav = findViewById(R.id.bottom_nav)
+        findViewById<View>(R.id.card_ride_check).setOnClickListener { bottomNav.selectedItemId = R.id.tab_item_setup }
+        findViewById<View>(R.id.ride_trial_unlock).setOnClickListener { StoreLinks.openStore(this) }
+        rideCheckIcon = findViewById(R.id.ride_check_icon)
+        rideCheckTitle = findViewById(R.id.ride_check_title)
+        rideCheckDetail = findViewById(R.id.ride_check_detail)
+        rideTrial = findViewById(R.id.ride_trial)
+        rideTrialText = findViewById(R.id.ride_trial_text)
+        bottomNav.setOnItemSelectedListener { item ->
             val target = when (item.itemId) {
                 R.id.tab_item_watch -> R.id.tab_watch
                 R.id.tab_item_setup -> R.id.tab_setup
@@ -535,10 +549,31 @@ class MainActivity : AppCompatActivity() {
             "Finish these so NavBridge can keep running with the phone in your pocket."
         }
         setupStatus.setTextColor(getColor(if (done) R.color.step_done else R.color.step_todo))
+
+        // The same answer, in the shape Ride needs: one line, one destination.
+        val passed = (if (agreed) 1 else 0) + (if (accessOn) 1 else 0) + (if (notifyOn) 1 else 0) + (if (hasKey) 1 else 0)
+        rideCheckTitle.text = if (done) "Ready to ride" else passed.toString() + " of 4 checks passed"
+        rideCheckDetail.text = when {
+            done && !hasKey -> "Add a Google Maps key for the map picture."
+            done -> "Everything NavBridge needs is on."
+            !agreed -> "Agree to the terms to start."
+            !accessOn -> "Notification access is off, so no turns reach the watch."
+            else -> "Notifications are off, so reminders and prompts are silent."
+        }
+        rideCheckIcon.setImageResource(if (done) R.drawable.ic_check_circle_24dp else R.drawable.ic_error_outline_24dp)
+        rideCheckIcon.imageTintList = ColorStateList.valueOf(getColor(if (done) R.color.step_done else R.color.step_todo))
     }
 
     private fun renderTrial() {
-        if (TrialState.unlocked(this)) {
+        val unlocked = TrialState.unlocked(this)
+        rideTrial.isVisible = !unlocked
+        rideTrialText.text = when {
+            !unlocked && TrialState.ended(this) -> "NavMap on the watch: trial ended."
+            !unlocked && !TrialState.started(this) -> "NavMap on the watch: 7 days free, from your first ride."
+            !unlocked -> "NavMap on the watch: " + daysText(TrialState.daysLeft(this)) + "."
+            else -> ""
+        }
+        if (unlocked) {
             cardTrial.isVisible = false
             return
         }
@@ -576,6 +611,8 @@ class MainActivity : AppCompatActivity() {
         }
         trialUnlock.isVisible = true   // a buyer can pay early, and the ended card needs it most
     }
+
+    private fun daysText(days: Int) = if (days == 1) "last day" else days.toString() + " days left"
 
     /** Better than guessing from the package name: Play installs don't hide the notification-access switch. */
     private fun isPlayInstalled(): Boolean = try {

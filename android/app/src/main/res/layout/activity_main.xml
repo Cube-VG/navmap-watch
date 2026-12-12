@@ -9,6 +9,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
     android:orientation="vertical">
 
     <FrameLayout
@@ -28,8 +29,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="16dp"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp"
                 android:paddingBottom="28dp">
 
         <!-- Top Header / App Bar Lockup -->
@@ -80,7 +81,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -129,11 +130,11 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/simulate"
-                        style="@style/Widget.Material3.Button"
+                        style="@style/Widget.NavBridge.Button.Lime"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:text="@string/simulate"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="24dp"
                         app:icon="@drawable/ic_play_arrow_24dp"
                         app:iconGravity="textStart" />
 
@@ -144,7 +145,7 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="8dp"
                         android:text="@string/open_on_watch"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="24dp"
                         app:icon="@drawable/ic_watch_24dp"
                         app:iconGravity="textStart" />
                 </LinearLayout>
@@ -153,7 +154,91 @@
 
 
 
+            <!-- Ride summary: the answer to "am I ready?", and the watch app's trial. -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_ride_check"
+            style="@style/Widget.NavBridge.Card.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardCornerRadius="24dp"
+            app:contentPadding="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ride_check_icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="Setup status"
+                    android:src="@drawable/ic_check_circle_24dp"
+                    app:tint="@color/step_done" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/ride_check_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/ride_check_detail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?android:attr/textColorSecondary" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="Setup ›"
+                    android:textAppearance="?attr/textAppearanceTitleSmall" />
             </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:id="@+id/ride_trial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/ride_trial_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?android:attr/textColorSecondary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ride_trial_unlock"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="@string/unlock_navmap"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                app:cornerRadius="24dp" />
+        </LinearLayout>
+        </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
         <androidx.core.widget.NestedScrollView
@@ -168,8 +253,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="16dp"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp"
                 android:paddingBottom="28dp">
 
         <!-- 3. WATCH CONNECTION CARD -->
@@ -178,8 +263,8 @@
             style="@style/Widget.NavBridge.Card.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -234,7 +319,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="16dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
@@ -244,7 +329,7 @@
                         android:layout_height="42dp"
                         android:layout_weight="1"
                         android:text="@string/refresh"
-                        app:cornerRadius="8dp"
+                        app:cornerRadius="24dp"
                         app:icon="@drawable/ic_refresh_24dp"
                         app:iconGravity="textStart" />
 
@@ -256,7 +341,7 @@
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:text="@string/pair_again"
-                        app:cornerRadius="8dp" />
+                        app:cornerRadius="24dp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -277,8 +362,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="16dp"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp"
                 android:paddingBottom="28dp">
 
         <!-- 4. SETUP CHECKLIST CARD -->
@@ -286,8 +371,8 @@
             style="@style/Widget.NavBridge.Card.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -334,8 +419,8 @@
             style="@style/Widget.NavBridge.Card.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -378,7 +463,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="16dp"
                     android:text="@string/travel_by"
                     android:textAppearance="?attr/textAppearanceLabelLarge"
                     android:textStyle="bold" />
@@ -580,7 +665,7 @@
                             android:layout_height="40dp"
                             android:layout_marginStart="8dp"
                             android:text="@string/save_key"
-                            app:cornerRadius="8dp" />
+                            app:cornerRadius="24dp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -588,7 +673,7 @@
                     android:id="@+id/eco_mode_switch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="16dp"
                     android:text="Battery Saver (Turn arrows only)"
                     android:textAppearance="?attr/textAppearanceBodyMedium" />
 
@@ -617,8 +702,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="16dp"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp"
                 android:paddingBottom="28dp">
 
         <!-- 2. TRIAL CARD -->
@@ -627,8 +712,8 @@
             style="@style/Widget.NavBridge.Card.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -684,7 +769,7 @@
                     android:layout_height="44dp"
                     android:layout_marginTop="10dp"
                     android:text="@string/unlock_navmap"
-                    app:cornerRadius="8dp" />
+                    app:cornerRadius="24dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -716,8 +801,8 @@
             style="@style/Widget.NavBridge.Card.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -771,7 +856,7 @@
                     android:layout_height="40dp"
                     android:layout_gravity="end"
                     android:layout_marginTop="8dp"
-                    app:cornerRadius="8dp" />
+                    app:cornerRadius="24dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -782,8 +867,8 @@
             style="@style/Widget.NavBridge.Card.Terminal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -834,8 +919,8 @@
             style="@style/Widget.NavBridge.Card.Terminal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="24dp"
             app:contentPadding="16dp">
 
             <LinearLayout
@@ -909,6 +994,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface"
+        android:elevation="0dp"
+        app:itemActiveIndicatorStyle="@style/Widget.NavBridge.NavIndicator"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav" />
 </LinearLayout>

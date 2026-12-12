@@ -1,13 +1,12 @@
 package com.cubevg.navbridge
 
 import android.app.Application
-import com.google.android.material.color.DynamicColors
 
 class NavBridgeApp : Application() {
     override fun onCreate() {
         super.onCreate()
         LastExit.init(this)
-        DynamicColors.applyToActivitiesIfAvailable(this)
+        // No Material You: the lime is the brand, and a wallpaper-derived palette would repaint it.
         Alerts.createChannel(this)
         TrialState.check(this)
         // Garmin Connect's broadcasts only reach a receiver the SDK registers while it runs, and NavMap polls
