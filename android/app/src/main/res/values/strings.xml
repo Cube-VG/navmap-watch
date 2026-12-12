@@ -7,6 +7,10 @@
     <string name="stop_simulation">Stop simulation</string>
     <string name="open_on_watch">Open NavMap on the watch</string>
     <string name="setup">Setup</string>
+    <string name="tab_ride">Ride</string>
+    <string name="tab_watch">Watch</string>
+    <string name="tab_setup">Setup</string>
+    <string name="tab_you">You</string>
     <string name="watch">Watch</string>
     <string name="refresh">Refresh</string>
     <string name="pair_again">Pair again</string>
@@ -29,6 +33,13 @@
     <string name="already_paid">Already paid?</string>
     <string name="get_free_key">Get a key</string>
     <string name="save_key">Save key</string>
+    <string name="update_key">Update key</string>
+    <string name="change_key">Change</string>
+    <string name="cancel">Cancel</string>
+    <string name="key_saved_title">Google Maps key saved</string>
+    <string name="key_saved_unverified">Not tested yet</string>
+    <string name="key_saved_working">Working</string>
+    <string name="key_saved_rejected">Google rejected it</string>
     <string name="last_notification">Last Google Maps notification</string>
     <string name="privacy">Privacy and terms</string>
     <string name="log">Log</string>

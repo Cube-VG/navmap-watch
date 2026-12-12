@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -56,8 +57,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var routeStatus: TextView
     private lateinit var keyLayout: TextInputLayout
     private lateinit var keyInput: TextInputEditText
-    private lateinit var keySave: View
+    private lateinit var keySave: MaterialButton
     private lateinit var keyHelp: MaterialButton
+    private lateinit var keyCancel: MaterialButton
+    private lateinit var keySavedRow: View
+    private lateinit var keyEditor: View
+    private lateinit var keySavedIcon: ImageView
+    private lateinit var keySavedTitle: TextView
+    private lateinit var keySavedDetail: TextView
     private lateinit var cardTrial: View
     private lateinit var trialTitle: TextView
     private lateinit var trialStatus: TextView
@@ -75,10 +82,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var access: Step
     private lateinit var restricted: Step
     private lateinit var notifications: Step
+    private lateinit var keyStep: Step
 
     private var titleClicks = 0
     private var lastTitleClick = 0L
     private var keyDialogOpen = false
+
+    /** True while the user is changing a key they already have; a saved key shows a summary instead. */
+    private var editingKey = false
 
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { render() }
 
@@ -112,6 +123,19 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // Four tabs, one job each. Every card keeps the id and the wiring it had on the single page.
+        val pages = listOf(R.id.tab_ride, R.id.tab_watch, R.id.tab_setup, R.id.tab_you)
+        findViewById<BottomNavigationView>(R.id.bottom_nav).setOnItemSelectedListener { item ->
+            val target = when (item.itemId) {
+                R.id.tab_item_watch -> R.id.tab_watch
+                R.id.tab_item_setup -> R.id.tab_setup
+                R.id.tab_item_you -> R.id.tab_you
+                else -> R.id.tab_ride
+            }
+            pages.forEach { findViewById<View>(it).isVisible = it == target }
+            true
+        }
+
         sessionStatus = findViewById(R.id.session_status)
         sessionDetail = findViewById(R.id.session_detail)
         simulate = findViewById(R.id.simulate)
@@ -121,6 +145,12 @@ class MainActivity : AppCompatActivity() {
         keyInput = findViewById(R.id.key_input)
         keySave = findViewById(R.id.key_save)
         keyHelp = findViewById(R.id.key_help)
+        keyCancel = findViewById(R.id.key_cancel)
+        keySavedRow = findViewById(R.id.key_saved)
+        keyEditor = findViewById(R.id.key_editor)
+        keySavedIcon = findViewById(R.id.key_saved_icon)
+        keySavedTitle = findViewById(R.id.key_saved_title)
+        keySavedDetail = findViewById(R.id.key_saved_detail)
         cardTrial = findViewById(R.id.card_trial)
         trialTitle = findViewById(R.id.trial_title)
         trialStatus = findViewById(R.id.trial_status)
@@ -158,6 +188,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         keyHelp.setOnClickListener { showApiKeyDialog() }
+        findViewById<View>(R.id.key_test).setOnClickListener { showApiKeyDialog() }
+        findViewById<View>(R.id.key_change).setOnClickListener {
+            editingKey = true
+            keyInput.setText(Prefs.mapsKey(this))
+            keyInput.setSelection(keyInput.text?.length ?: 0)
+            render()
+            keyInput.requestFocus()
+        }
+        keyCancel.setOnClickListener {
+            editingKey = false
+            keyInput.text = null
+            render()
+        }
         findViewById<View>(R.id.battery_help).setOnClickListener { openAppDetails(garminConnect) }
         trialUnlock.setOnClickListener { StoreLinks.openStore(this) }
         findViewById<View>(R.id.trial_help).setOnClickListener { showUnlockHelp() }
@@ -195,14 +238,13 @@ class MainActivity : AppCompatActivity() {
         }
         setUpModes()
         keySave.setOnClickListener {
-            val key = keyInput.text?.toString().orEmpty().trim()
-            if (Prefs.looksLikeMapsKey(key)) {
-                Prefs.setMapsKey(this, key)
+            // Keep what they typed when it is rejected: clearing it would hide the mistake instead of showing it.
+            editingKey = false
+            if (saveKey(keyInput.text?.toString().orEmpty())) {
                 keyInput.text = null
-                toast("Saved. NavMap gets it the next time it asks for turns.")
-                render()
             } else {
-                toast("That isn't a Google Maps key: they start with AIza and are 39 characters long")
+                editingKey = true
+                render()
             }
         }
 
@@ -224,6 +266,12 @@ class MainActivity : AppCompatActivity() {
         notifications = Step(steps, "Notifications", "For the trial reminder and when the watch needs a button press.") {
             if (Build.VERSION.SDK_INT >= 33) askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        keyStep = Step(
+            steps,
+            "Google Maps key",
+            "Optional. Adds the map picture and the route line to your watch; turns work without it.",
+            "Add",
+        ) { showApiKeyDialog() }
 
         val ecoSwitch = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.eco_mode_switch)
         ecoSwitch.isChecked = Prefs.ecoMode(this)
@@ -394,7 +442,8 @@ class MainActivity : AppCompatActivity() {
             return false
         }
         Prefs.setMapsKey(this, key)
-        toast("Saved. NavMap gets it on its next poll.")
+        editingKey = false
+        toast("Key saved. Tap Test to make sure Google accepts it.")
         render()
         return true
     }
@@ -431,7 +480,8 @@ class MainActivity : AppCompatActivity() {
         val notifyOn = Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         notifications.set(notifyOn)
-        renderSetup(agreed, accessOn, notifyOn)
+        renderSetup(agreed, accessOn, notifyOn, hasKey)
+        renderKey()
         renderTrial()
 
         val gcInstalled = isInstalled(garminConnect)
@@ -462,12 +512,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The setup card only shows what is still missing: permissions, not battery or location. */
-    private fun renderSetup(agreed: Boolean, accessOn: Boolean, notifyOn: Boolean) {
+    private fun renderSetup(agreed: Boolean, accessOn: Boolean, notifyOn: Boolean, hasKey: Boolean) {
         consent.view.isVisible = !agreed
         access.view.isVisible = !accessOn
         // Sideloaded apps get the restricted-settings detour; a Play install doesn't need it.
         restricted.view.isVisible = !accessOn && Build.VERSION.SDK_INT >= 33 && !isPlayInstalled()
         notifications.view.isVisible = !notifyOn
+        keyStep.set(
+            hasKey,
+            when {
+                !hasKey -> null
+                MapIssue.rejectedKey -> getString(R.string.key_saved_rejected)
+                Prefs.mapsKeyOk(this) -> getString(R.string.key_saved_working)
+                else -> getString(R.string.key_saved_unverified)
+            },
+            optional = true,
+        )
         val done = agreed && accessOn && notifyOn
         setupStatus.text = if (done) {
             "Setup complete — you're ready to ride."
@@ -488,25 +548,29 @@ class MainActivity : AppCompatActivity() {
         val started = TrialState.started(this)
         when {
             ended -> {
-                trialTitle.text = "NavMap trial ended"
+                trialTitle.text = "NavMap trial ended on the watch"
                 trialStatus.text = "Unlock NavMap to keep using it"
-                trialDetail.text = "Your 7 free days are over. One payment unlocks NavMap for good — no subscription. " +
-                    "Open the Connect IQ Store, tap Unlock, pay ₹199 / $1.99, then reopen NavMap."
+                trialDetail.text = "NavBridge on this phone is free — NavMap, the watch app, is the part you buy. " +
+                    "One payment unlocks it for good, with no subscription. Open the Connect IQ Store, tap Unlock, " +
+                    "pay ₹199 / $1.99, then reopen NavMap."
             }
             !started -> {
-                trialTitle.text = "NavMap trial"
+                trialTitle.text = "NavMap on your watch"
                 trialStatus.text = if (TrialState.known(this)) "7 days free — starts on your first navigation" else "7 days free"
-                trialDetail.text = "The clock starts the first time Google Maps navigation reaches your watch, not during setup. " +
-                    "After 7 days, one payment of ₹199 / $1.99 unlocks it for good."
+                trialDetail.text = "NavBridge on this phone is free. The watch app's trial starts the first time " +
+                    "Google Maps navigation reaches your watch, not during setup. After 7 days, one payment of " +
+                    "₹199 / $1.99 unlocks it for good."
             }
             else -> {
                 trialTitle.text = "NavMap trial · ${if (days == 1) "last day" else "$days days left"}"
                 val end = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(TrialState.endsAt(this) * 1000))
                 trialStatus.text = if (days == 1) "Last day — ends $end" else "Ends $end"
                 trialDetail.text = if (days <= 2) {
-                    "Unlock once for ₹199 / $1.99 and keep NavMap for good. Your turns and map keep working after payment."
+                    "Unlock once for ₹199 / $1.99 and keep NavMap for good. Your turns and map keep working after " +
+                        "payment. NavBridge on this phone stays free."
                 } else {
-                    "Everything works during the trial. You can unlock any time; the price stays the same."
+                    "Everything works during the trial. You can unlock any time; the price stays the same. " +
+                        "NavBridge on this phone is free."
                 }
             }
         }
@@ -570,11 +634,36 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.battery_help).isVisible = gcInstalled
     }
 
+    /**
+     * The key block shows either the saved summary or the editor, never an empty field next to a toast.
+     * The summary names the key and says whether Google has actually accepted it.
+     */
+    private fun renderKey() {
+        val key = Prefs.mapsKey(this)
+        val hasKey = key.isNotEmpty()
+        val showEditor = editingKey || !hasKey
+        keyEditor.isVisible = showEditor
+        keySavedRow.isVisible = !showEditor
+        keyCancel.isVisible = hasKey
+        keySave.text = getString(if (hasKey) R.string.update_key else R.string.save_key)
+        keyLayout.hint = getString(R.string.maps_key_hint)
+        if (showEditor) return
+        val rejected = MapIssue.rejectedKey
+        val status = when {
+            rejected -> getString(R.string.key_saved_rejected)
+            Prefs.mapsKeyOk(this) -> getString(R.string.key_saved_working)
+            else -> getString(R.string.key_saved_unverified)
+        }
+        keySavedTitle.text = getString(if (rejected) R.string.key_saved_rejected else R.string.key_saved_title)
+        keySavedDetail.text = "…${key.takeLast(4)} · $status"
+        keySavedIcon.setImageResource(if (rejected) R.drawable.ic_error_outline_24dp else R.drawable.ic_check_circle_24dp)
+        keySavedIcon.imageTintList = ColorStateList.valueOf(getColor(if (rejected) R.color.step_todo else R.color.step_done))
+    }
+
     private fun renderRoute() {
         val key = Prefs.mapsKey(this)
         val admin = Prefs.isAdmin(this)
         val eco = Prefs.ecoMode(this)
-        keyLayout.hint = if (key.isEmpty()) getString(R.string.maps_key_hint) else "Google Maps key: …${key.takeLast(4)}"
         keyHelp.text = if (MapIssue.rejectedKey) "Fix map key" else getString(R.string.hd_maps_help)
         routeStatus.text = when {
             !Prefs.consented(this) -> "No map, turns or route line on the watch until you agree, under Privacy and terms."
@@ -584,7 +673,7 @@ class MainActivity : AppCompatActivity() {
             MapIssue.code != null ->
                 "Map pictures aren't loading (error ${MapIssue.code}). Turns still work; tap “HD maps & test” to check the key."
             key.isEmpty() -> "Turns work now. Add HD maps below for the full Google map on your watch — about 2 minutes."
-            !Prefs.mapsKeyOk(this) -> "Key saved. Tap “HD maps & test” to check it before your first ride."
+            !Prefs.mapsKeyOk(this) -> "HD maps not tested yet."
             NavSession.routeSummary.isNotEmpty() -> {
                 if (!admin && NavSession.routeSummary.startsWith("Route unavailable")) {
                     "Route line unavailable right now. Turns still work on your watch."

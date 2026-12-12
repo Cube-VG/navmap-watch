@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_item_ride"
+        android:icon="@drawable/ic_stat_nav"
+        android:title="@string/tab_ride" />
+    <item
+        android:id="@+id/tab_item_watch"
+        android:icon="@drawable/ic_watch_24dp"
+        android:title="@string/tab_watch" />
+    <item
+        android:id="@+id/tab_item_setup"
+        android:icon="@drawable/ic_check_circle_24dp"
+        android:title="@string/tab_setup" />
+    <item
+        android:id="@+id/tab_item_you"
+        android:icon="@drawable/ic_person_24dp"
+        android:title="@string/tab_you" />
+</menu>
