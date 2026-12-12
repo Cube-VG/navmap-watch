@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NavMap — mobile app design</title>
+<link rel="stylesheet" href="fonts/local-fonts.css">
+<style>
+:root{
+  --primary:#9fe870; --primary-active:#cdffad; --primary-neutral:#c5edab; --primary-pale:#e2f6d5;
+  --ink:#0e0f0c; --ink-deep:#163300; --body:#454745; --mute:#6b6d6a;
+  --canvas:#e8ebe6; --surface:#ffffff; --surface-2:#f3f5f0;
+  --positive:#2ead4b; --positive-deep:#054d28;
+  --warning:#ffd11a; --warning-deep:#b86700; --warning-content:#4a3b1c; --warning-bg:#fff6d1;
+  --negative:#d03238; --negative-deep:#a72027; --negative-bg:#fbeaea;
+  --line:rgba(14,15,12,.12);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-pill:999px;
+  --shadow:0 24px 48px rgba(14,15,12,.13), 0 2px 6px rgba(14,15,12,.05);
+}
+*{box-sizing:border-box; -webkit-font-smoothing:antialiased;}
+html,body{margin:0; padding:0;}
+body{background:#f7f8f5; font-family:Inter,system-ui,sans-serif; color:var(--ink);}
+
+/* ---------- sheet ---------- */
+.sheet{padding:56px 48px 72px; display:grid; grid-template-columns:repeat(3,390px); gap:56px 48px; justify-content:center;}
+.frame{width:390px;}
+.cap{margin-top:16px; font-size:13px; color:#5d625a; line-height:1.4;}
+.cap b{display:block; font-weight:600; color:var(--ink); font-size:14px; margin-bottom:2px;}
+.cap b span{color:#8a9187; font-weight:500; margin-right:6px;}
+.sheet-head{grid-column:1/-1; margin-bottom:8px;}
+.sheet-head h1{font-family:Manrope; font-weight:800; font-size:44px; letter-spacing:-.03em; margin:0 0 10px;}
+.sheet-head p{margin:0; color:#5d625a; font-size:16px; max-width:760px; line-height:1.55;}
+
+/* ---------- phone ---------- */
+.phone{position:relative; width:390px; height:844px; border-radius:46px; background:var(--canvas); overflow:hidden;
+  box-shadow:var(--shadow); border:1px solid rgba(14,15,12,.10); isolation:isolate;}
+.phone.dark{background:var(--ink);}
+.sb{height:50px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 30px 6px; font-size:14px; font-weight:600;}
+.sb .icons{display:flex; gap:5px; align-items:center;}
+.bars{display:flex; gap:2px; align-items:flex-end; height:11px;}
+.bars i{width:3px; background:currentColor; border-radius:1px; display:block;}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8px}.bars i:nth-child(4){height:11px}
+.batt{width:22px; height:11px; border:1.5px solid currentColor; border-radius:3px; position:relative;}
+.batt:after{content:""; position:absolute; left:1.5px; top:1.5px; bottom:1.5px; width:70%; background:currentColor; border-radius:1px;}
+.screen{display:flex; flex-direction:column; height:calc(844px - 50px);}
+.content{flex:1; padding:8px 20px 0; overflow:hidden;}
+.dark .content{color:#f2f4ee;}
+
+/* ---------- type ---------- */
+.eyebrow{font-size:11px; font-weight:600; letter-spacing:.11em; text-transform:uppercase; color:var(--mute);}
+.dark .eyebrow{color:#9aa096;}
+.h1{font-family:Manrope; font-weight:800; font-size:38px; line-height:1.04; letter-spacing:-.035em; margin:0;}
+.h2{font-family:Manrope; font-weight:800; font-size:27px; line-height:1.1; letter-spacing:-.03em; margin:0;}
+.h3{font-family:Manrope; font-weight:800; font-size:20px; line-height:1.2; letter-spacing:-.02em; margin:0;}
+.body{font-size:16px; line-height:1.5; color:var(--body); margin:0;}
+.dark .body{color:#b9bfb4;}
+.small{font-size:14px; line-height:1.45; color:var(--body); margin:0;}
+.mute{color:var(--mute);}
+.dark .mute{color:#8f958b;}
+.tiny{font-size:12px; line-height:1.45; color:var(--mute); margin:0;}
+
+/* ---------- chrome ---------- */
+.top{display:flex; align-items:center; justify-content:space-between; height:52px;}
+.brand{display:flex; align-items:center; gap:8px; font-weight:700; font-size:15px; letter-spacing:-.01em;}
+.dot{width:8px; height:8px; border-radius:50%; background:var(--positive);}
+.dot.warn{background:var(--warning-deep);}
+.dot.off{background:var(--mute);}
+.iconbtn{width:40px; height:40px; border-radius:var(--r-pill); background:var(--surface); display:grid; place-items:center; border:1px solid var(--line);}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface); border-radius:var(--r-xl); padding:20px;}
+.card.tight{padding:16px;}
+.card.sage{background:var(--surface-2);}
+.card.lime{background:var(--primary-pale);}
+.card.dark{background:var(--ink); color:var(--primary);}
+.card.dark .body, .card.dark .small{color:#b9bfb4;}
+.card.dark .eyebrow{color:var(--primary-neutral);}
+.stack{display:flex; flex-direction:column;}
+.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap14{gap:14px}.gap16{gap:16px}.gap20{gap:20px}.gap24{gap:24px}
+
+/* ---------- buttons ---------- */
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; height:56px; border-radius:var(--r-xl);
+  font-size:16px; font-weight:600; letter-spacing:-.01em; border:1px solid transparent; width:100%;}
+.btn-primary{background:var(--primary); color:var(--ink);}
+.btn-secondary{background:var(--surface); color:var(--ink); border-color:var(--line);}
+.btn-tertiary{background:transparent; color:var(--ink); border-color:var(--ink);}
+.btn-ink{background:var(--ink); color:var(--primary);}
+.btn-sm{height:44px; font-size:15px; border-radius:var(--r-lg); width:auto; padding:0 20px;}
+.btn-ghost{background:transparent; color:var(--ink); font-weight:600; font-size:15px; height:48px;}
+.dark .btn-ghost{color:var(--primary);}
+.bottom{padding:12px 20px 26px; display:flex; flex-direction:column; gap:10px;}
+
+/* ---------- rows ---------- */
+.row{display:flex; align-items:center; gap:14px; padding:11px 0;}
+.row + .row{border-top:1px solid var(--line);}
+.row .grow{flex:1; min-width:0;}
+.t{font-size:16px; font-weight:600; letter-spacing:-.01em; line-height:1.3;}
+.s{font-size:13px; color:var(--mute); margin-top:3px; line-height:1.35;}
+.chev{width:8px; height:8px; border-right:1.8px solid var(--mute); border-bottom:1.8px solid var(--mute); transform:rotate(-45deg); flex:none;}
+.ic{width:36px; height:36px; border-radius:var(--r-pill); background:var(--surface-2); display:grid; place-items:center; flex:none;}
+.ic.lime{background:var(--primary-pale);}
+.ic.ink{background:var(--ink); color:var(--primary);}
+.tick{width:22px; height:22px; border-radius:50%; background:var(--primary); display:grid; place-items:center; flex:none;}
+.tick.step{background:var(--surface-2); color:var(--mute); font-size:12px; font-weight:700;}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:var(--r-pill);
+  font-size:13px; font-weight:600;}
+.pill.live{background:var(--primary); color:var(--ink);}
+.pill.ok{background:var(--primary-pale); color:var(--positive-deep);}
+.pill.warn{background:var(--warning-bg); color:var(--warning-content);}
+.pill.bad{background:var(--negative-bg); color:var(--negative-deep);}
+.pill.ghost{background:rgba(255,255,255,.12); color:var(--primary);}
+.pulse{width:7px; height:7px; border-radius:50%; background:var(--ink); }
+
+/* ---------- progress ---------- */
+.segs{display:flex; gap:6px;}
+.segs i{height:6px; flex:1; border-radius:3px; background:rgba(14,15,12,.12);}
+.segs i.on{background:var(--primary);}
+.dark .segs i{background:rgba(255,255,255,.16);}
+.dark .segs i.on{background:var(--primary);}
+
+/* ---------- field ---------- */
+.field{background:var(--surface); border:1.5px solid var(--ink); border-radius:var(--r-md); height:56px;
+  display:flex; align-items:center; padding:0 14px; font-size:16px; letter-spacing:.02em;}
+.field.err{border-color:var(--negative);}
+.field .ph{color:var(--mute); letter-spacing:0;}
+.field .paste{margin-left:auto; font-size:14px; font-weight:700; color:var(--ink);}
+
+/* ---------- tabbar ---------- */
+.tabbar{height:76px; display:flex; padding:10px 12px 18px; gap:4px; background:rgba(255,255,255,.92);
+  border-top:1px solid var(--line); backdrop-filter:blur(12px);}
+.dark .tabbar{background:rgba(14,15,12,.92); border-color:rgba(255,255,255,.10);}
+.tab{flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--mute);}
+.dark .tab{color:#8f958b;}
+.tab.on{color:var(--ink);}
+.dark .tab.on{color:var(--primary);}
+.tab .ico{width:24px; height:24px;}
+.tab.on .ico{color:var(--ink);}
+.dark .tab.on .ico{color:var(--primary);}
+.nav-pad{position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:134px; height:5px; border-radius:3px; background:rgba(14,15,12,.22);}
+.dark .nav-pad{background:rgba(255,255,255,.28);}
+
+/* ---------- specifics ---------- */
+.cockpit{position:relative; overflow:hidden;}
+.cockpit .turn{display:flex; align-items:center; gap:14px;}
+.cockpit .dist{font-family:Manrope; font-weight:800; font-size:34px; letter-spacing:-.03em; line-height:1;}
+.ring{width:64px; height:64px; border-radius:50%; display:grid; place-items:center;}
+.ring.lime{background:var(--primary); color:var(--ink);}
+.ring.ghost{border:1.5px solid rgba(255,255,255,.22); color:var(--primary);}
+.glow{position:absolute; width:420px; height:420px; border-radius:50%; filter:blur(90px); opacity:.30; pointer-events:none;}
+.checkline{display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600;}
+.hero-num{font-family:Manrope; font-weight:800; font-size:56px; letter-spacing:-.045em; line-height:.95;}
+.divider{height:1px; background:var(--line); margin:0;}
+.legend{display:flex; gap:18px; font-size:12px; color:var(--mute);}
+.sr{position:absolute; width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+svg{display:block;}
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="sheet-head">
+    <h1>NavMap — the app, designed</h1>
+    <p>Fifteen screens of the shipping shape: a guided first run, a four-tab shell, one decision per screen. Wise design language — lime #9fe870, ink #0e0f0c, sage canvas #e8ebe6, 24dp cards, Manrope 800 display on Inter.</p>
+  </div>
+
+  <!-- 01 WELCOME -->
+  <div class="frame" id="s1">
+    <div class="phone dark">
+      <div class="glow" style="background:#9fe870; top:-140px; right:-160px;"></div>
+      <div class="sb" style="color:#f2f4ee">
+        <span>9:41</span>
+        <span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span>
+      </div>
+      <div class="screen" style="position:relative">
+        <div class="content" style="padding-top:26px">
+          <div style="display:flex; align-items:center; gap:10px; color:#9fe870">
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="14" stroke="#9fe870" stroke-width="2"/><path d="M8 16.5l4.6 4.5L22 10" stroke="#9fe870" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span style="font-family:Manrope; font-weight:800; font-size:17px; letter-spacing:-.02em; color:#f2f4ee">NavMap</span>
+          </div>
+          <div style="margin-top:56px">
+            <h1 class="h1" style="color:#9fe870; font-size:46px; line-height:.98">Turns on your wrist.<br>Eyes on the road.</h1>
+            <p class="body" style="margin-top:20px; max-width:300px; color:#b9bfb4">Google Maps navigates on your phone. NavMap puts the next turn on your Garmin — so you never pull out your phone mid-ride.</p>
+          </div>
+          <svg style="margin-top:44px" width="350" height="150" viewBox="0 0 350 150" fill="none">
+            <path d="M12 132 C 70 132, 70 96, 122 96 S 176 60, 228 60 S 292 26, 338 26" stroke="#9fe870" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 12"/>
+            <circle cx="12" cy="132" r="7" fill="#9fe870"/>
+            <circle cx="338" cy="26" r="10" fill="#9fe870" opacity=".18"/>
+            <circle cx="338" cy="26" r="5" fill="#9fe870"/>
+          </svg>
+        </div>
+        <div class="bottom">
+          <div class="segs" style="margin-bottom:14px"><i class="on"></i><i></i><i></i></div>
+          <div class="btn btn-primary">Get started</div>
+          <div class="btn btn-ghost" style="color:#8f958b; font-weight:500">I already set up NavMap</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>01</span>Welcome</b>One idea, one button. No feature list.</div>
+  </div>
+
+  <!-- 02 CONSENT -->
+  <div class="frame" id="s2">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div class="segs" style="margin:14px 0 28px"><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="eyebrow">Before we start</div>
+          <h1 class="h1" style="margin-top:10px; font-size:32px">Your location is used, not kept.</h1>
+          <p class="body" style="margin-top:12px">To draw the map on your watch, NavMap sends your position to Google Maps using <b style="color:var(--ink)">your own key</b>. Nothing goes to NavMap's makers.</p>
+          <div class="card" style="margin-top:16px; padding:4px 20px">
+            <div class="row">
+              <div class="ic lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#054d28" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+              <div class="grow"><div class="t">Location</div><div class="s">Sent to Google only while you navigate</div></div>
+              <div class="pill ok">Own key</div>
+            </div>
+            <div class="row">
+              <div class="ic lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#054d28" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 003.4 0"/></svg></div>
+              <div class="grow"><div class="t">Google Maps turns</div><div class="s">Read on this phone, never stored</div></div>
+              <div class="pill ok">On device</div>
+            </div>
+            <div class="row">
+              <div class="ic lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#054d28" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/></svg></div>
+              <div class="grow"><div class="t">Crash reports</div><div class="s">Anonymous, via Firebase</div></div>
+              <div class="pill warn">Optional</div>
+            </div>
+          </div>
+          <div class="card sage tight" style="margin-top:14px; display:flex; gap:12px; align-items:flex-start">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#454745" stroke-width="2" style="flex:none; margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+            <p class="tiny" style="color:var(--body)">Map images and routes are billed by Google to your account. The free monthly allowance usually covers a month of riding.</p>
+          </div>
+          <p class="tiny" style="margin-top:12px; text-decoration:underline">Google Maps terms · Privacy policy</p>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-primary">Agree and continue</div>
+          <div class="btn btn-ghost" style="font-weight:500; color:var(--body)">Not now — NavMap stays off</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>02</span>Consent</b>Legally required, honestly written. The costs are named here, not buried.</div>
+  </div>
+
+  <!-- 03 PERMISSION -->
+  <div class="frame" id="s3">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div style="display:flex; align-items:center; gap:12px; margin:14px 0 26px">
+            <div class="iconbtn" style="border:none; background:transparent; width:auto; height:auto; color:var(--ink)">‹</div>
+            <div class="segs" style="flex:1"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+            <span class="tiny" style="font-weight:600">2 of 4</span>
+          </div>
+          <div class="eyebrow">Step 2</div>
+          <h1 class="h1" style="margin-top:10px; font-size:34px">Let NavMap see the turn.</h1>
+          <p class="body" style="margin-top:14px">Android needs your permission before any app can read another app's notification. NavMap reads <b style="color:var(--ink)">only Google Maps' navigation notification</b> — not messages, not email.</p>
+          <div class="card dark" style="margin-top:20px; padding:18px">
+            <div class="eyebrow">What it reads</div>
+            <p class="small" style="margin-top:8px; color:#e7ece2; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; line-height:1.6">
+              Turn right onto MG Road<br>in 400 m
+            </p>
+            <div class="divider" style="background:rgba(255,255,255,.12); margin:14px 0"></div>
+            <p class="tiny" style="color:#9aa096">Nothing else leaves this screen. No history, no analytics on your trips.</p>
+          </div>
+          <div class="card sage tight" style="margin-top:14px">
+            <div class="checkline"><div class="tick step">1</div><span>Tap <b>Open settings</b> below</span></div>
+            <div class="checkline" style="margin-top:10px"><div class="tick step">2</div><span>Find <b>NavMap</b> in the list</span></div>
+            <div class="checkline" style="margin-top:10px"><div class="tick step">3</div><span>Turn on <b>Allow notification access</b></span></div>
+          </div>
+          <p class="tiny" style="margin-top:16px">Greyed out? That happens with apps installed outside Play. Tap “Allow restricted settings” in App info first.</p>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-primary">Open settings</div>
+          <div class="btn btn-ghost" style="font-weight:500; color:var(--body)">I'll do this later</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>03</span>Notification access</b>The hardest permission in the app, taught with the exact system path.</div>
+  </div>
+
+  <!-- 04 READY -->
+  <div class="frame" id="s4">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div class="top">
+            <div class="brand"><svg width="24" height="24" viewBox="0 0 30 30" fill="none"><rect width="30" height="30" rx="9" fill="#0e0f0c"/><path d="M8 16.3l4.4 4.2L22 10.2" stroke="#9fe870" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>NavMap</div>
+            </div>
+
+          <div style="margin-top:22px">
+            <h1 class="h1">Ready to<br>ride.</h1>
+            <p class="body" style="margin-top:12px">Everything is set. Start a route in Google Maps, then press START on your watch.</p>
+          </div>
+
+          <div class="card dark cockpit" style="margin-top:22px">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <span class="eyebrow" style="color:var(--primary-neutral)">Watch</span>
+              <span class="pill ghost"><span class="dot" style="width:6px;height:6px;background:#9fe870"></span>Connected</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; margin-top:14px">
+              <div class="ring ghost">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6a1.6 1.6 0 011.6-1.6h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9a1.6 1.6 0 001.6 1.6h2.8a1.6 1.6 0 001.6-1.6v-1.9M6.5 10H4.6M6.5 14H4.6M19.4 10h-1.9M19.4 14h-1.9"/></svg>
+              </div>
+              <div class="grow" style="flex:1">
+                <div style="font-family:Manrope; font-weight:800; font-size:19px; letter-spacing:-.02em; color:#f2f4ee">Forerunner 165</div>
+                <div class="small" style="color:#9aa096; margin-top:2px">Last check-in 12 s ago · 82% battery</div>
+              </div>
+            </div>
+            <div class="divider" style="background:rgba(255,255,255,.10); margin:16px 0 12px"></div>
+            <div style="display:flex; gap:18px" class="legend">
+              <span style="color:#9aa096; display:flex; align-items:center; gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Key saved</span>
+              <span style="color:#9aa096; display:flex; align-items:center; gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Turns on</span>
+              <span style="color:#9aa096; display:flex; align-items:center; gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Battery</span>
+            </div>
+          </div>
+
+          <div style="margin-top:18px" class="stack gap10">
+            <div class="btn btn-primary">Simulate a ride</div>
+            <div class="btn btn-secondary">Open NavMap on the watch</div>
+          </div>
+
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid var(--line)">
+          <div class="grow" style="flex:1"><div class="s" style="font-size:13px">Trial · 5 days left</div></div>
+          <span class="pill ok" style="background:var(--primary); color:var(--ink)">Unlock ₹199</span>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l7.5 17-7.5-4.2-7.5 4.2z"/></svg>Ride</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>Watch</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Setup</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.4"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>You</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>04</span>Ride — ready</b>The answer in one word. The cockpit card is the watch, mirrored.</div>
+  </div>
+
+  <!-- 05 NEEDS ATTENTION -->
+  <div class="frame" id="s5">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div class="top">
+            <div class="brand"><svg width="24" height="24" viewBox="0 0 30 30" fill="none"><rect width="30" height="30" rx="9" fill="#0e0f0c"/><path d="M8 16.3l4.4 4.2L22 10.2" stroke="#9fe870" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>NavMap</div>
+            </div>
+
+          <div style="margin-top:22px">
+            <h1 class="h1">One thing<br>to fix.</h1>
+            <p class="body" style="margin-top:12px">Notification access is off, so the watch won't get turns.</p>
+          </div>
+
+          <div class="card" style="margin-top:20px; border:1.5px solid var(--warning-deep); background:var(--warning-bg)">
+            <div style="display:flex; gap:12px; align-items:flex-start">
+              <div class="ic" style="background:var(--warning); color:var(--warning-content)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5M12 17h.01"/><path d="M10.3 3.9L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+              </div>
+              <div class="grow" style="flex:1">
+                <div style="font-size:16px; font-weight:700; color:var(--warning-content)">Notification access</div>
+                <div class="small" style="color:var(--warning-content); opacity:.85; margin-top:3px">Takes 10 seconds in Android settings.</div>
+              </div>
+            </div>
+            <div class="btn btn-ink" style="margin-top:16px; height:48px; border-radius:var(--r-lg)">Turn it on</div>
+          </div>
+
+          <div class="card sage" style="margin-top:14px; padding:16px 20px">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <div class="eyebrow">Ride check</div>
+                <div class="h3" style="margin-top:6px">3 of 4 passed</div>
+              </div>
+              <span class="chev"></span>
+            </div>
+            <div class="segs" style="margin-top:14px"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          </div>
+
+          <div class="card tight" style="margin-top:14px; display:flex; align-items:center; gap:14px">
+            <div class="ring lime" style="width:44px; height:44px">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="2"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9"/></svg>
+            </div>
+            <div class="grow" style="flex:1">
+              <div class="t" style="font-size:15px; font-weight:700">Forerunner 165</div>
+              <div class="s">Connected · 82%</div>
+            </div>
+            <span class="pill ok">Ready</span>
+          </div>
+
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid var(--line)">
+          <div class="grow" style="flex:1"><div class="s" style="font-size:13px">Trial · 5 days left</div></div>
+          <span class="pill ok" style="background:var(--primary); color:var(--ink)">Unlock ₹199</span>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l7.5 17-7.5-4.2-7.5 4.2z"/></svg>Ride</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>Watch</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Setup</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.4"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>You</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>05</span>Ride — needs attention</b>Exactly one fix, sized like the main action. The rest of the screen stays calm.</div>
+  </div>
+
+  <!-- 06 LIVE -->
+  <div class="frame" id="s6">
+    <div class="phone dark">
+      <div class="glow" style="background:#9fe870; top:180px; left:-180px; opacity:.16"></div>
+      <div class="sb" style="color:#f2f4ee"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div class="top" style="color:#f2f4ee">
+            <div class="brand"><span class="dot" style="background:#9fe870; box-shadow:0 0 0 4px rgba(159,232,112,.18)"></span>Navigating</div>
+            <span class="pill ghost">4.2 km</span>
+          </div>
+
+          <div style="margin-top:34px">
+            <div class="eyebrow" style="color:#9aa096">Next turn · MG Road</div>
+            <div style="display:flex; align-items:center; gap:18px; margin-top:14px">
+              <svg width="64" height="64" viewBox="0 0 48 48" fill="none"><path d="M14 38V22a8 8 0 018-8h12" stroke="#9fe870" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 8l8 6-8 6" stroke="#9fe870" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <div class="hero-num" style="color:#9fe870">400<span style="font-size:26px; letter-spacing:-.02em"> m</span></div>
+              </div>
+            </div>
+            <div class="body" style="margin-top:16px; color:#b9bfb4">Turn right, then continue for 1.2 km.</div>
+          </div>
+
+          <div class="card" style="margin-top:26px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10)">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div>
+                <div class="eyebrow" style="color:#9aa096">Arrive</div>
+                <div style="font-family:Manrope; font-weight:800; font-size:26px; color:#f2f4ee; letter-spacing:-.02em; margin-top:4px">14:32</div>
+              </div>
+              <div style="width:1px; height:40px; background:rgba(255,255,255,.12)"></div>
+              <div>
+                <div class="eyebrow" style="color:#9aa096">Remaining</div>
+                <div style="font-family:Manrope; font-weight:800; font-size:26px; color:#f2f4ee; letter-spacing:-.02em; margin-top:4px">18 min</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); padding:2px 20px">
+            <div class="row" style="border-top:none">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b9bfb4" stroke-width="2.2" style="flex:none"><path d="M15 5l-7 7 7 7"/></svg>
+              <div class="grow" style="flex:1">
+                <div class="t" style="color:#e7ece2; font-size:15px">Turn left onto Residency Rd</div>
+                <div class="s" style="color:#9aa096; margin-top:2px">in 1.6 km</div>
+              </div>
+            </div>
+            <div class="row">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.2" style="flex:none"><path d="M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z"/></svg>
+              <div class="grow" style="flex:1">
+                <div class="t" style="color:#e7ece2; font-size:15px">Arrive at destination</div>
+                <div class="s" style="color:#9aa096; margin-top:2px">in 4.2 km</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; align-items:center; gap:10px; color:#9aa096; font-size:13px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>
+            Mirrored on Forerunner 165
+          </div>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-secondary" style="background:rgba(255,255,255,.10); border-color:transparent; color:#f2f4ee">Open NavMap on the watch</div>
+          <div class="btn btn-ghost" style="color:#8f958b; font-weight:500">Can't see it on the watch?</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>06</span>Ride — live</b>Only while a route runs. Dark, glanceable, one number that matters.</div>
+  </div>
+
+  <!-- 07 SETUP -->
+  <div class="frame" id="s7">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div class="top"><h2 class="h2" style="font-size:30px">Setup</h2><span class="pill warn">1 left</span></div>
+          <p class="body" style="margin-top:4px">Four checks, once. Then the app stays out of your way.</p>
+          <div class="segs" style="margin-top:18px"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="tiny" style="margin-top:8px">3 of 4 complete</div>
+
+          <div class="stack gap10" style="margin-top:20px">
+            <div class="card tight" style="display:flex; gap:14px; align-items:center">
+              <div class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="3.4"><path d="M5 13l4 4L19 7"/></svg></div>
+              <div class="grow" style="flex:1">
+                <div class="t" style="font-size:15px; font-weight:700">Terms and location</div>
+                <div class="s" style="margin-top:2px">Agreed 12 Nov</div>
+              </div>
+              <span class="chev"></span>
+            </div>
+            <div class="card tight" style="display:flex; gap:14px; align-items:center">
+              <div class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="3.4"><path d="M5 13l4 4L19 7"/></svg></div>
+              <div class="grow" style="flex:1">
+                <div class="t" style="font-size:15px; font-weight:700">Google Maps key</div>
+                <div class="s" style="margin-top:2px">AIza••••••••••••3fQ</div>
+              </div>
+              <span class="chev"></span>
+            </div>
+            <div class="card tight" style="display:flex; gap:14px; align-items:center">
+              <div class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="3.4"><path d="M5 13l4 4L19 7"/></svg></div>
+              <div class="grow" style="flex:1">
+                <div class="t" style="font-size:15px; font-weight:700">Battery unrestricted</div>
+                <div class="s" style="margin-top:2px">NavMap survives the night</div>
+              </div>
+              <span class="chev"></span>
+            </div>
+            <div class="card tight" style="display:flex; gap:14px; align-items:center; border:1.5px solid var(--ink)">
+              <div class="tick step">4</div>
+              <div class="grow" style="flex:1">
+                <div class="t" style="font-size:15px; font-weight:700">Notification access</div>
+                <div class="s" style="color:var(--negative-deep); margin-top:2px">Off — no turns reach the watch</div>
+              </div>
+              <span class="pill" style="background:var(--ink); color:var(--primary)">Fix</span>
+            </div>
+          </div>
+
+          <div class="card sage tight" style="margin-top:16px; display:flex; gap:12px; align-items:flex-start">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#454745" stroke-width="2" style="flex:none; margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <p class="tiny" style="color:var(--body)">Pairing happens once. If you change phones, come back here and pair again.</p>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l7.5 17-7.5-4.2-7.5 4.2z"/></svg>Ride</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>Watch</div>
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Setup</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.4"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>You</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>07</span>Setup</b>The old scroll, turned into four rows — each opens its own screen.</div>
+  </div>
+
+  <!-- 08 KEY STEP -->
+  <div class="frame" id="s8">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div style="display:flex; align-items:center; gap:12px; margin:14px 0 24px">
+            <div class="iconbtn" style="border:none; background:transparent; width:auto; height:auto; font-size:22px">‹</div>
+            <div class="segs" style="flex:1"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            <span class="tiny" style="font-weight:600">2 of 4</span>
+          </div>
+          <div class="eyebrow">Google Maps</div>
+          <h1 class="h1" style="margin-top:10px; font-size:33px">Paste your key.</h1>
+          <p class="body" style="margin-top:12px">It starts with <b style="color:var(--ink)">AIza</b> and is 39 characters. Keep it on your phone — we never see it.</p>
+
+          <div style="margin-top:22px">
+            <div class="field err">
+              <span style="font-family:ui-monospace,Menlo,monospace; font-size:14px; color:var(--negative-deep)">AIzaSyB-9d</span>
+              <span class="paste">Paste</span>
+            </div>
+            <p class="tiny" style="color:var(--negative-deep); margin-top:8px; display:flex; gap:6px; align-items:center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg>
+              That key is too short — 39 characters expected.
+            </p>
+          </div>
+
+          <div class="card sage tight" style="margin-top:18px">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <div>
+                <div style="font-size:15px; font-weight:700">How do I get one?</div>
+                <div class="s" style="margin-top:2px">2 minutes, once, in Google Cloud</div>
+              </div>
+              <span class="chev" style="transform:rotate(45deg)"></span>
+            </div>
+          </div>
+
+          <div class="card tight" style="margin-top:12px; display:flex; gap:12px; align-items:center">
+            <div class="ic lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#054d28" stroke-width="2"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/></svg></div>
+            <div class="grow" style="flex:1">
+              <div class="t" style="font-size:14px">Found a key on your clipboard</div>
+              <div class="s">Tap Paste — we'll check it before saving</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-primary" style="opacity:.38">Save key</div>
+          <div class="btn btn-ghost" style="font-weight:500; color:var(--body)">Test my key instead</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>08</span>Maps key</b>One field, live validation, the error teaches the rule. Clipboard detection is offered, never silent.</div>
+  </div>
+
+  <!-- 09 WATCH -->
+  <div class="frame" id="s9">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div class="top"><h2 class="h2" style="font-size:30px">Watch</h2><div class="iconbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="2.4"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 5v6h-6"/></svg></div></div>
+
+          <div class="card dark" style="margin-top:10px; padding:22px">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <span class="eyebrow" style="color:var(--primary-neutral)">Paired</span>
+              <span class="pill ghost"><span class="dot" style="width:6px; height:6px; background:#9fe870"></span>Live</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px; margin-top:16px">
+              <div class="ring ghost" style="width:56px; height:56px">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>
+              </div>
+              <div style="flex:1">
+                <div style="font-family:Manrope; font-weight:800; font-size:21px; color:#f2f4ee; letter-spacing:-.02em">Forerunner 165</div>
+                <div class="small" style="color:#9aa096; margin-top:3px">Garmin Connect · 82% · NavMap 1.18</div>
+              </div>
+            </div>
+            <div class="btn btn-primary" style="margin-top:18px; height:50px; border-radius:var(--r-lg)">Open NavMap on the watch</div>
+          </div>
+
+          <div class="card" style="margin-top:14px; padding:4px 20px">
+            <div class="row">
+              <div class="grow"><div class="t">Turns arriving</div><div class="s">Last one 12 s ago</div></div>
+              <span class="pill ok">Yes</span>
+            </div>
+            <div class="row">
+              <div class="grow"><div class="t">Battery for NavMap</div><div class="s">Unrestricted — stays alive with the screen off</div></div>
+              <span class="chev"></span>
+            </div>
+            <div class="row">
+              <div class="grow"><div class="t">Garmin Connect battery</div><div class="s">Also unrestricted</div></div>
+              <span class="chev"></span>
+            </div>
+          </div>
+
+          <p class="tiny" style="margin-top:16px">Changed phones? Pair again. The watch keeps the old key until a new phone sends one.</p>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l7.5 17-7.5-4.2-7.5 4.2z"/></svg>Ride</div>
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>Watch</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Setup</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.4"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>You</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>09</span>Watch</b>Identity, liveness, battery — the three things that silently break a ride.</div>
+  </div>
+
+  <!-- 10 YOU -->
+  <div class="frame" id="s10">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div class="top"><h2 class="h2" style="font-size:28px">You</h2><span class="tiny" style="font-weight:600">1.0.0</span></div>
+
+          <div class="card lime" style="margin-top:4px; padding:18px">
+            <div class="eyebrow" style="color:var(--positive-deep); opacity:.7">NavMap trial</div>
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-top:6px">
+              <div>
+                <div class="hero-num" style="color:var(--ink); font-size:34px">5 days</div>
+                <p class="small" style="margin-top:4px; color:var(--positive-deep)">left of 7. Then ₹199 once.</p>
+              </div>
+            </div>
+            <div class="btn btn-ink" style="margin-top:12px; height:44px; border-radius:var(--r-lg)">Unlock NavMap</div>
+          </div>
+
+          <div class="eyebrow" style="margin:12px 0 6px">Riding</div>
+          <div class="card" style="padding:4px 20px">
+            <div class="row">
+              <div class="grow"><div class="t">I travel by</div><div class="s">Sets the route line for Google</div></div>
+              <div style="display:flex; align-items:center; gap:8px"><b style="font-size:15px">Bicycle</b><span class="chev"></span></div>
+            </div>
+            <div class="row">
+              <div class="grow"><div class="t">Eco mode</div><div class="s">Fewer map refreshes, longer battery</div></div>
+              <div style="width:48px; height:28px; border-radius:99px; background:var(--primary); display:flex; align-items:center; justify-content:flex-end; padding:3px"><div style="width:22px; height:22px; border-radius:50%; background:#fff"></div></div>
+            </div>
+          </div>
+
+          <div class="eyebrow" style="margin:12px 0 6px">Privacy</div>
+          <div class="card" style="padding:4px 20px">
+            <div class="row"><div class="grow"><div class="t">What NavMap knows</div></div><span class="chev"></span></div>
+            <div class="row"><div class="grow"><div class="t">Withdraw consent</div></div><span class="chev"></span></div>
+            <div class="row"><div class="grow"><div class="t">Privacy policy and terms</div></div><span class="chev"></span></div>
+          </div>
+
+          <div class="eyebrow" style="margin:12px 0 6px">Help</div>
+          <div class="card" style="padding:4px 20px">
+            <div class="row"><div class="grow"><div class="t">Something isn't working</div></div><span class="chev"></span></div>
+            <div class="row"><div class="grow"><div class="t">Rate NavMap on Google Play</div></div><span class="chev"></span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l7.5 17-7.5-4.2-7.5 4.2z"/></svg>Ride</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>Watch</div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Setup</div>
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.4"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>You</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>10</span>You</b>Trial, riding prefs, privacy, help. Grouped by intent, three rows deep at most.</div>
+  </div>
+
+  <!-- 11 UNLOCK -->
+  <div class="frame" id="s11">
+    <div class="phone" style="background:#0e0f0c">
+      <div class="glow" style="background:#9fe870; top:-120px; left:-120px; opacity:.22"></div>
+      <div class="sb" style="color:#f2f4ee"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen" style="position:relative">
+        <div class="content" style="padding-top:8px">
+          <div class="top" style="color:#f2f4ee">
+            <span class="eyebrow" style="color:#9aa096">One-time purchase</span>
+            <div class="iconbtn" style="background:rgba(255,255,255,.10); border:none; color:#f2f4ee">✕</div>
+          </div>
+          <div style="margin-top:26px">
+            <div style="font-family:Manrope; font-weight:800; font-size:72px; letter-spacing:-.05em; line-height:.9; color:#9fe870">₹199</div>
+            <p class="body" style="margin-top:14px; color:#b9bfb4; max-width:280px">Pay once. NavMap keeps working on this watch, for as long as you both shall ride.</p>
+          </div>
+
+          <div class="card" style="margin-top:26px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); padding:8px 20px">
+            <div class="row" style="border-top:none">
+              <div class="grow" style="font-size:15px; color:#e7ece2">Unlimited turns and map views</div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.6"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="row">
+              <div class="grow" style="font-size:15px; color:#e7ece2">Route line on the watch</div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.6"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="row">
+              <div class="grow" style="font-size:15px; color:#e7ece2">All future updates</div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.6"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="row">
+              <div class="grow" style="font-size:15px; color:#e7ece2">Turns keep working without data</div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2.6"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:18px; flex-wrap:wrap">
+            <span class="pill ghost" style="color:#b9bfb4; background:rgba(255,255,255,.06)">Google Play secure</span>
+            <span class="pill ghost" style="color:#b9bfb4; background:rgba(255,255,255,.06)">One-time</span>
+            <span class="pill ghost" style="color:#b9bfb4; background:rgba(255,255,255,.06)">No account</span>
+          </div>
+          <p class="tiny" style="margin-top:16px; color:#8f958b">Google bills map data to your own account separately. Nothing here changes that.</p>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-primary">Unlock with Google Play</div>
+          <div class="btn btn-ghost" style="color:#b9bfb4; font-weight:500">Restore a purchase</div>
+          <p class="tiny" style="text-align:center; color:#6f746b">Trial ends in 5 days · cancel nothing, there's no subscription</p>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>11</span>Unlock</b>Price, value, one button. Play Billing replaces the web checkout inside the app.</div>
+  </div>
+
+  <!-- 12 TROUBLESHOOT -->
+  <div class="frame" id="s12">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div style="display:flex; align-items:center; gap:12px; margin:14px 0 20px">
+            <div class="iconbtn" style="border:none; background:transparent; width:auto; height:auto; font-size:22px">‹</div>
+            <h3 class="h3">Something isn't working</h3>
+          </div>
+          <p class="body" style="margin-top:-4px">Pick the symptom. Each answer ends with a real action, not a paragraph.</p>
+
+          <div class="stack gap8" style="margin-top:18px">
+            <div class="card tight" style="display:flex; align-items:center; gap:12px">
+              <div class="ic ink" style="background:var(--ink)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="2"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/></svg></div>
+              <div class="grow" style="flex:1"><div class="t" style="font-size:15px">The watch shows no turn</div></div>
+              <span class="chev"></span>
+            </div>
+            <div class="card tight" style="display:flex; align-items:center; gap:12px">
+              <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="2"><path d="M12 3v18M5 10l7-7 7 7"/></svg></div>
+              <div class="grow" style="flex:1"><div class="t" style="font-size:15px">The map is blank</div></div>
+              <span class="chev"></span>
+            </div>
+            <div class="card tight" style="display:flex; align-items:center; gap:12px">
+              <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+              <div class="grow" style="flex:1"><div class="t" style="font-size:15px">Navigation stops after a while</div></div>
+              <span class="chev"></span>
+            </div>
+            <div class="card tight" style="display:flex; align-items:center; gap:12px">
+              <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="2"><path d="M12 3l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/></svg></div>
+              <div class="grow" style="flex:1"><div class="t" style="font-size:15px">My key was rejected</div></div>
+              <span class="chev"></span>
+            </div>
+          </div>
+
+          <div class="card sage" style="margin-top:18px; padding:18px 20px">
+            <div class="eyebrow">Live check</div>
+            <p class="small" style="margin-top:8px">Everything the app can verify right now, in one place — watch, key, notification access, battery, last turn received.</p>
+            <div style="margin-top:12px; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--positive-deep)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 13l4 4L19 7"/></svg>4 of 5 healthy
+            </div>
+          </div>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-tertiary">Send a diagnostic report</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>12</span>Help</b>Symptoms, not settings. Every path ends in a check or a fix.</div>
+  </div>
+
+
+  <!-- 13 KEY SAVED -->
+  <div class="frame" id="s13">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div style="display:flex; align-items:center; gap:12px; margin:14px 0 26px">
+            <div class="iconbtn" style="border:none; background:transparent; width:auto; height:auto; font-size:22px">‹</div>
+            <div class="segs" style="flex:1"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            <span class="tiny" style="font-weight:600">2 of 4</span>
+          </div>
+          <div class="eyebrow">Google Maps</div>
+          <h1 class="h1" style="margin-top:10px; font-size:33px">Key saved.</h1>
+          <p class="body" style="margin-top:12px">Saved on this phone. Test it once so you know Google accepts it before your first ride.</p>
+
+          <div class="card" style="margin-top:20px; padding:18px">
+            <div style="display:flex; align-items:center; gap:14px">
+              <div class="tick" style="width:28px; height:28px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0e0f0c" stroke-width="3.4"><path d="M5 13l4 4L19 7"/></svg></div>
+              <div style="flex:1">
+                <div class="t" style="font-size:16px; font-weight:700">Google Maps key</div>
+                <div class="s" style="margin-top:2px">…3fQ · Added 12 Dec</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:14px">
+              <span class="pill warn" style="height:26px">Not tested yet</span>
+              <span class="tiny" style="margin-left:auto">Replaces the old key</span>
+            </div>
+            <div class="divider" style="margin:14px 0 0"></div>
+            <div style="display:flex; justify-content:flex-end; margin-bottom:-6px">
+              <div class="btn btn-ghost" style="width:auto; padding:0 12px; height:44px; font-size:15px">Change key</div>
+            </div>
+          </div>
+
+          <div class="card sage tight" style="margin-top:14px; display:flex; gap:12px; align-items:flex-start">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#454745" stroke-width="2" style="flex:none; margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <p class="tiny" style="color:var(--body)">The key unlocks the map picture and the route line. Turns work without it — so a wrong key is never an emergency.</p>
+          </div>
+
+          <p class="tiny" style="margin-top:16px">It stays on this phone and is used with your own Google billing account.</p>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-primary">Test key</div>
+          <div class="btn btn-ghost" style="font-weight:500; color:var(--body)">Done — I'll test before my first ride</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>13</span>Maps key — saved</b>The state that was missing: the field is replaced by what was saved, with the next action next to it.</div>
+  </div>
+
+  <!-- 14 BATTERY -->
+  <div class="frame" id="s14">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div style="display:flex; align-items:center; gap:12px; margin:14px 0 26px">
+            <div class="iconbtn" style="border:none; background:transparent; width:auto; height:auto; font-size:22px">‹</div>
+            <div class="segs" style="flex:1"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+            <span class="tiny" style="font-weight:600">3 of 4</span>
+          </div>
+          <div class="eyebrow">Step 3</div>
+          <h1 class="h1" style="margin-top:10px; font-size:33px">Don't let Android stop it.</h1>
+          <p class="body" style="margin-top:12px">With the phone in your pocket, Android may pause NavBridge after a while. One setting stops that.</p>
+
+          <div class="card" style="margin-top:20px; padding:18px">
+            <div style="display:flex; align-items:center; gap:14px">
+              <div class="ic lime" style="width:44px; height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#054d28" stroke-width="2"><rect x="2.5" y="7.5" width="16" height="9" rx="2.5"/><path d="M21 10.5v3"/><path d="M5.5 11v2M8.5 11v2"/></svg></div>
+              <div style="flex:1">
+                <div class="t" style="font-size:16px; font-weight:700">Battery unrestricted</div>
+                <div class="s" style="margin-top:2px">Stops Android pausing NavMap overnight</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sage tight" style="margin-top:14px">
+            <div class="eyebrow">If you skip this</div>
+            <p class="small" style="margin-top:8px">NavMap can stop receiving turns after the phone has been asleep for a long time. Everything else keeps working.</p>
+          </div>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-primary">Open settings</div>
+          <div class="btn btn-ghost" style="font-weight:500; color:var(--body)">Skip — remind me before my first ride</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>14</span>Battery</b>A warning, not a wall: skipping it is allowed and honestly described.</div>
+  </div>
+
+  <!-- 15 PAIR -->
+  <div class="frame" id="s15">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+      <div class="screen">
+        <div class="content">
+          <div style="display:flex; align-items:center; gap:12px; margin:14px 0 26px">
+            <div class="iconbtn" style="border:none; background:transparent; width:auto; height:auto; font-size:22px">‹</div>
+            <div class="segs" style="flex:1"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+            <span class="tiny" style="font-weight:600">4 of 4</span>
+          </div>
+          <div class="eyebrow">Step 4</div>
+          <h1 class="h1" style="margin-top:10px; font-size:33px">Open NavMap on your watch.</h1>
+          <p class="body" style="margin-top:12px">On the watch: press <b style="color:var(--ink)">START</b>, then choose <b style="color:var(--ink)">NavMap</b>. It appears here on its own.</p>
+
+          <div class="card dark" style="margin-top:22px; padding:26px 20px; text-align:center">
+            <div style="display:flex; justify-content:center">
+              <div class="ring ghost" style="width:76px; height:76px">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="1.8"><rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5V4.6A1.6 1.6 0 0110.6 3h2.8A1.6 1.6 0 0115 4.6v1.9M9 17.5v1.9A1.6 1.6 0 0010.6 21h2.8a1.6 1.6 0 001.6-1.6v-1.9"/></svg>
+              </div>
+            </div>
+            <div style="font-family:Manrope; font-weight:800; font-size:19px; color:#f2f4ee; margin-top:14px; letter-spacing:-.02em">Looking for your watch…</div>
+            <div class="small" style="color:#9aa096; margin-top:6px">Keep NavMap open on the watch for a few seconds</div>
+          </div>
+
+          <div class="card sage tight" style="margin-top:14px">
+            <div class="eyebrow">Nothing happening?</div>
+            <p class="small" style="margin-top:8px">Check Garmin Connect on this phone shows the watch as connected, then open NavMap again.</p>
+          </div>
+        </div>
+        <div class="bottom">
+          <div class="btn btn-secondary">Open Garmin Connect</div>
+          <div class="btn btn-ghost" style="font-weight:500; color:var(--body)">Pair later</div>
+        </div>
+      </div>
+      <div class="nav-pad"></div>
+    </div>
+    <div class="cap"><b><span>15</span>Pair watch</b>A waiting state that explains what to do on the wrist, and never blocks.</div>
+  </div>
+
+</div>
+<script>
+  const m = location.hash.match(/^#s(\d+)$/);
+  if (m) {
+    document.getElementById('sheet').style.cssText = 'display:block; padding:0; margin:0';
+    document.querySelectorAll('.frame').forEach(f => { if (f.id !== 's' + m[1]) f.remove(); });
+    document.querySelectorAll('.sheet-head, .cap').forEach(e => e.remove());
+    document.querySelector('.frame').style.width = '390px';
+  }
+</script>
+</body>
+</html>
