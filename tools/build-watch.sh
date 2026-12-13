@@ -46,14 +46,18 @@ if [ -z "${JAVA_HOME:-}" ]; then
     # JDK 17 is what the Connect IQ SDK and the Android build are both tested against.
     JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || true)"
 fi
+if [ -z "${JAVA_HOME:-}" ]; then
+    # Linux: a JDK 17 unpacked under ~/opt (the newest, if there are several).
+    JAVA_HOME="$(ls -d "$HOME"/opt/jdk-17* 2>/dev/null | sort -V | tail -1)"
+fi
 if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
-    echo "build-watch: no JDK 17 found. Set JAVA_HOME or install one (brew install --cask temurin@17)." >&2
+    echo "build-watch: no JDK 17 found. Set JAVA_HOME, unpack one into ~/opt/jdk-17*, or on a Mac: brew install --cask temurin@17." >&2
     exit 1
 fi
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
-# setup.sh --from-source points CIQ_SDK_MANAGER at the copy it downloaded. Otherwise a Mac that already has the SDK
-# from the Connect IQ SDK Manager app records which one in current-sdk.cfg, so read that instead.
+# CIQ_SDK_MANAGER names a connect-iq-sdk-manager binary to ask. Otherwise a Mac that already has the SDK from the
+# Connect IQ SDK Manager app records which one in current-sdk.cfg, and on Linux the newest SDK under ~/.Garmin is used.
 SDK_BIN=""
 for manager in "${CIQ_SDK_MANAGER:-}" "$HOME/bin/connect-iq-sdk-manager"; do
     if [ -n "$manager" ] && [ -x "$manager" ]; then
@@ -66,6 +70,10 @@ if [ -z "$SDK_BIN" ] || [ ! -x "$SDK_BIN/monkeyc" ]; then
     if [ -f "$SDK_CFG" ]; then
         SDK_BIN="$(tr -d '\r\n' < "$SDK_CFG")/bin"
     fi
+fi
+if [ -z "$SDK_BIN" ] || [ ! -x "$SDK_BIN/monkeyc" ]; then
+    SDK_DIR="$(ls -d "$HOME"/.Garmin/ConnectIQ/Sdks/connectiq-sdk-lin-* 2>/dev/null | sort -V | tail -1)"
+    [ -n "$SDK_DIR" ] && SDK_BIN="$SDK_DIR/bin"
 fi
 if [ ! -x "$SDK_BIN/monkeyc" ]; then
     echo "build-watch: no Connect IQ SDK. Install the SDK Manager from developer.garmin.com/connect-iq/sdk/," >&2

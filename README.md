@@ -29,7 +29,7 @@ Follow the [website setup guide](https://navmap.download/setup.html) to install 
 
 NavMap is on the [Connect IQ Store](https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab). Developers who would rather not buy it can [build NavMap from source](docs/DEVELOPING.md); precompiled watch packages are not included in the GitHub release.
 
-The older automatic setup scripts expect those watch packages, so their default download flow does not work with the current release. Use the source-build guide instead. Detailed manual instructions are in [docs/SETUP.md](docs/SETUP.md).
+Detailed manual instructions are in [docs/SETUP.md](docs/SETUP.md).
 
 ## Using it
 
@@ -72,7 +72,7 @@ Check NavBridge's Setup list and the connection in Garmin Connect, then see the 
 
 ## Privacy
 
-NavBridge asks first, on its first screen, and nothing uses your location until you tap **Agree**. Then the watch sends its position to Google to get the map pictures, which Garmin Connect fetches for it, possibly through Garmin's servers. When you start with **Navigate with NavMap**, NavBridge sends your start and destination to Google for the route line. Both use your own key. NavBridge reads only Google Maps' navigation notification, keeps no record of where you've been, and combines your location with no other provider's data. Nothing is sent to NavMap's makers.
+NavBridge asks first, on its first screen, and nothing uses your location until you tap **Agree**. Then the watch sends its position to Google to get the map pictures, which Garmin Connect fetches for it, possibly through Garmin's servers. When you start with **Navigate with NavMap**, NavBridge sends your start and destination to Google for the route line. Both use your own key. NavBridge reads only Google Maps' navigation notification, keeps no record of where you've been, and combines your location with no other provider's data. If NavBridge crashes, a crash report (stack trace, device model, Android version, app version) goes to Google Firebase Crashlytics, with no log text, destinations, street names or map key attached. There is no analytics, and nothing else is sent to NavMap's makers. The full policy, including what the checkout keeps, is in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 To withdraw, open NavBridge and tap **Withdraw consent** under **Privacy and terms**. NavBridge forgets your location, and the watch forgets your key and route line, until you agree again.
 
@@ -96,4 +96,12 @@ The PebbleNTN test data under `android/core/src/test/resources/pebblentn/` stays
 
 ## For developers
 
-Building the apps, testing in the simulator, and how the watch and phone talk: [docs/DEVELOPING.md](docs/DEVELOPING.md).
+Building the apps, testing in the simulator, and how the watch and phone talk: [docs/DEVELOPING.md](docs/DEVELOPING.md). In short:
+
+```
+tools/build-watch.sh fr165          # writes dist/NavMap.prg (needs JDK 17, the Connect IQ SDK and a developer key)
+tools/build-phone.sh                # runs the unit tests, writes dist/NavBridge.apk (needs JDK 17 and the Android SDK)
+adb install -r dist/NavBridge.apk   # phone plugged in, USB debugging on
+```
+
+Then copy `dist/NavMap.prg` into the watch's `GARMIN/Apps` folder over USB, and paste your Google Maps key into NavBridge under **HD maps & test**.

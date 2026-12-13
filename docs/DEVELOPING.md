@@ -18,7 +18,7 @@ The notification parser is tested against 174 Google Maps notifications in 17 lo
 
 Nothing secret is built into either app, so the published files work for everyone.
 
-- **Pairing.** The first time NavMap runs, it makes a 32-hex-character token (Application.Storage `tok`) and sends it as `k` with every `/nav` request. NavBridge keeps the first well-formed token it sees while pairing is open, and from then on answers only that token; any other gets 403, and the watch says "Open NavBridge to pair". Pairing is open for 10 minutes after NavBridge comes on screen, after setup.sh asks, and after NavBridge asks the watch to open NavMap. **Pair again** in NavBridge forgets the paired watch. NavMap 0.13+ also puts `kh`, the first 16 bytes of the token's SHA-256 in hex, in its Connect IQ hello (not the token: any phone app can listen to those messages). While pairing is open, a poll whose token matches the last hello's `kh` replaces the paired token, so a reinstalled NavMap pairs without Pair again; a poll alone never replaces it. Sharing a place to NavBridge also opens pairing. See `WatchPairing.kt`. The watch seems to keep an app's storage under its `.prg` file's name: a NavMap copied as `NavMap-fr165.prg` next to setup.sh's `NavMap.prg` made a new token, and its polls were refused. So an update must keep the file's name.
+- **Pairing.** The first time NavMap runs, it makes a 32-hex-character token (Application.Storage `tok`) and sends it as `k` with every `/nav` request. NavBridge keeps the first well-formed token it sees while pairing is open, and from then on answers only that token; any other gets 403, and the watch says "Open NavBridge to pair". Pairing is open for 10 minutes after NavBridge comes on screen and after NavBridge asks the watch to open NavMap. **Pair again** in NavBridge forgets the paired watch. NavMap 0.13+ also puts `kh`, the first 16 bytes of the token's SHA-256 in hex, in its Connect IQ hello (not the token: any phone app can listen to those messages). While pairing is open, a poll whose token matches the last hello's `kh` replaces the paired token, so a reinstalled NavMap pairs without Pair again; a poll alone never replaces it. Sharing a place to NavBridge also opens pairing. See `WatchPairing.kt`. The watch seems to keep an app's storage under its `.prg` file's name: a NavMap copied as `NavMap-fr165.prg` next to an existing `NavMap.prg` made a new token, and its polls were refused. So an update must keep the file's name.
 - **The key.** The user's key lives only in NavBridge (`Prefs.mapsKey`). NavMap 0.10+ sends `kf`, the last 6 characters of the key it has (`none` for none). While that differs from NavBridge's key, every answer carries `mk`, the key itself, and NavMap keeps it (Storage `mk`). See `NavEndpoint.withMapsKey` and `watch/source/Keys.mc`.
 - The `/nav` answers show where the rider is going and carry the key, and any app on the phone can connect to 127.0.0.1, hence the pairing. The map picture URLs carry the key too, and Garmin Connect fetches them for the watch, possibly through Garmin's servers.
 - NavMap up to 0.8 had the token and the key built in. NavBridge still pairs with its token, but never sends it the key.
@@ -26,52 +26,6 @@ Nothing secret is built into either app, so the published files work for everyon
 - **Credit.** Google's logo and data credit are printed along the bottom of each map picture, outside the round screen. NavMap writes "Google" (or "Google Maps" in the store build) under the map instead. Tapping the label (or pressing START) reveals the exact "Map data ©…" attribution strip for 5 seconds. NavBridge measures the credit strip dimensions via CreditProbe and passes cw/ch/cs over /nav so the watch clips and centres the credit line cleanly.
 
 The protocol is described in full in `android/core/src/main/kotlin/com/cubevg/navmap/core/WatchProtocol.kt`.
-
-## What setup.sh does
-
-`setup.sh` is one bash script for macOS and Linux (bash 3.2 or newer). It keeps its tools in `~/.cache/navmap`, and your key and choices in `~/.config/navmap` (mode 700; files 600):
-
-- `secrets.properties`: `MAPS_API_KEY`.
-- `setup.properties`: `WATCH` (fr165 or fr165m) and `GCP_PROJECT`.
-- `gcloud/`: gcloud's sign-in, kept apart from any other gcloud setup (`CLOUDSDK_CONFIG`).
-
-Each step checks first and does only what's missing, so it's safe to run again. The steps:
-
-1. **Devices.** It asks which watch, whether the phone is Android, and whether the watch is paired in Garmin Connect, and stops plainly for anything NavMap can't work with.
-2. **Key.** It reuses a saved key that still works; otherwise you paste one or let it make one. To make one, it downloads gcloud (and, on Macs and ARM Linux without Python 3.10+, a standalone Python just for gcloud, checksum pinned). After you sign in to Google it makes a project called NavMap, links a billing account (or opens the page to create one) and enables `static-maps-backend.googleapis.com` and `routes.googleapis.com`. Then it creates a key restricted to those two APIs and waits until both answer.
-3. **Files.** It downloads `NavMap-fr165.prg`, `NavMap-fr165m.prg`, `NavBridge.apk` and `SHA256SUMS` from the latest GitHub release and checks them. `NAVMAP_FILES=<dir>` uses local files instead, and `NAVMAP_FILES_URL` another address.
-4. **Phone,** over USB debugging with adb. It downloads Google's platform-tools, or offers apt on ARM Linux, where Google makes none. It opens the Play Store if Garmin Connect or Google Maps is missing and installs NavBridge, handling a differently signed old build, "Install via USB" and Play Protect. Then it switches on what NavBridge needs:
-   - `cmd notification allow_listener com.cubevg.navbridge/com.cubevg.navbridge.NavListenerService`
-   - `pm grant com.cubevg.navbridge android.permission.POST_NOTIFICATIONS` (Android 13+)
-   - `dumpsys deviceidle whitelist +<app>` and `cmd appops set <app> RUN_ANY_IN_BACKGROUND allow` for NavBridge and Garmin Connect
-   - `cmd appops set com.cubevg.navbridge AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore` (Android 11+)
-
-   It gives NavBridge the key and the travel mode through `SetupProvider` (below). If the phone wouldn't let adb grant notification access, it opens that setting and waits. Last, it opens NavBridge and waits for the user to tap **Agree** on its first screen (see Consent, above): adb can read that answer but not give it.
-5. **Watch.** It copies the `.prg` into `GARMIN/Apps` over MTP: GVfs (`gio`) on Linux, libmtp (`mtp-sendfile`, from Homebrew) on macOS. It reads the watch's part number from `GARMIN/GarminDevice.xml` (006-B4432 is the FR165, 006-B4433 the FR165 Music) and copies the matching build. Without either tool it tells you where to copy the file by hand.
-6. **Test.** It checks for the user's Agree, opens pairing, waits until NavMap has paired and has the key, plays the demo ride, and asks whether the turn shows on the watch.
-
-`bash setup.sh key|phone|watch|test` runs one step again. `bash setup.sh --from-source` adds three steps before the phone: Garmin sign-in with [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli) (it shows Garmin's licence, accepts it once you say yes, signs in, and downloads SDK 9.2.0 and the fr165/fr165m device files), a developer key made with openssl, and the build below with Java 17 and the Android SDK downloaded into the cache. The Android build needs an x86-64 computer or a Mac: Google ships aapt2 only for those.
-
-### setup.ps1 on Windows
-
-`setup.ps1` does the same six steps on Windows 10 and 11, in the Windows PowerShell 5.1 that comes with them. It is plain ASCII, because Windows PowerShell reads a file without a byte-order mark as ANSI. Tools go in `%LOCALAPPDATA%\navmap`, the key and choices in `%APPDATA%\navmap` (files limited to you with `icacls`). The differences:
-
-- **Key.** It downloads Google's Windows gcloud with its bundled Python (x86-64, or ARM64 on ARM PCs) and runs `python.exe -S lib\gcloud.py` directly, the way `gcloud.cmd` does, so arguments with spaces and `=` reach gcloud intact. The key check uses `Invoke-WebRequest`, so the key never appears on a command line.
-- **Phone.** adb from `platform-tools-latest-windows.zip`. If no phone shows up after 40 seconds, it points to the maker's USB driver, which some phones (Samsung, older ones) need on Windows.
-- **Watch.** Windows opens MTP devices itself, so it copies through the Shell (`Shell.Application`, This PC): it finds the device named Forerunner or Garmin (or any with a `GARMIN` folder), reads `GarminDevice.xml` for the part number, and copies `NavMap.prg` into `GARMIN\Apps`, waiting until the file on the watch has the right size. Windows may ask to replace an existing `NavMap.prg`.
-- No `--from-source`: building needs a Mac or Linux.
-
-`powershell -ExecutionPolicy Bypass -File setup.ps1 key|phone|watch|test` runs one step again. `NAVMAP_FILES` and `NAVMAP_FILES_URL` work the same.
-
-### SetupProvider
-
-setup.sh's way into NavBridge, over USB debugging. Only adb's shell user and root may call it.
-
-```
-adb shell content call --uri content://com.cubevg.navbridge.setup --method <key|mode|pair|simulate|stop|status> [--arg <value>]
-```
-
-Every method answers with the status, for example `Result: Bundle[{key=true, paired=true, watchHasKey=true, listener=true, …}]`.
 
 ## Building
 
@@ -90,10 +44,18 @@ Needs JDK 17 and the Android SDK (platform 36). The release signing key lives in
 
 Run `tools/build-phone.sh`. It runs the unit tests and writes `dist/NavBridge.apk`. No key goes in.
 
-### Publishing a release
-setup.sh downloads the files from `https://github.com/Cube-VG/navmap-watch/releases/latest/download/`.
+### Installing your builds
+There is no setup script: these four steps are done by hand.
 
-1. Build into `dist/release`: `bash setup.sh --from-source` does it, or by hand, `tools/build-watch.sh fr165 && cp dist/NavMap.prg dist/release/NavMap-fr165.prg`, the same for `fr165m`, and `tools/build-phone.sh && cp dist/NavBridge.apk dist/release/`.
+1. **Phone app.** Switch on USB debugging on the phone, plug it in, and run `adb install -r dist/NavBridge.apk`. Android refuses an APK signed with a different key than the installed one: uninstall NavBridge first (`adb uninstall com.cubevg.navbridge`).
+2. **Watch app.** Plug in the watch and copy `dist/NavMap.prg` into its `GARMIN/Apps` folder, keeping the name `NavMap.prg` (see Pairing above). Linux and Windows open the watch as an MTP device; a Mac needs [OpenMTP](https://openmtp.ganeshrvel.com/). Details: [SETUP.md, step 3](SETUP.md#3-put-navmap-on-the-watch).
+3. **Permissions and consent.** Open NavBridge, tap **Agree**, and work through its Setup list (notification access, battery).
+4. **Map key.** In NavBridge open **HD maps & test**, paste your Google Maps key and tap **Test key** ([SETUP.md, step 2](SETUP.md#2-make-a-google-maps-key-optional)). NavBridge hands the key to the watch when they pair.
+
+### Publishing a release
+The website and README link to `https://github.com/Cube-VG/navmap-watch/releases/latest/download/NavBridge.apk`.
+
+1. Build into `dist/release`: `tools/build-watch.sh fr165 && cp dist/NavMap.prg dist/release/NavMap-fr165.prg`, the same for `fr165m`, and `tools/build-phone.sh && cp dist/NavBridge.apk dist/release/`.
 2. `cd dist/release && sha256sum NavBridge.apk NavMap-fr165.prg NavMap-fr165m.prg > SHA256SUMS`
 3. Check that no key slipped in. This must print 0 for each file: `grep -c -aE 'AIza[0-9A-Za-z_-]{35}' dist/release/*`
 4. `gh release create v<NavMap version> --title "NavMap <version> and NavBridge <version>" dist/release/NavBridge.apk dist/release/NavMap-fr165.prg dist/release/NavMap-fr165m.prg dist/release/SHA256SUMS`

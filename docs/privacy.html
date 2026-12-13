@@ -67,21 +67,29 @@
             <h1>Privacy policy<br>and terms.</h1>
             <p class="lede">What NavMap and NavBridge do with your data — and what they deliberately never do.</p>
           </div>
-          <p class="mono page-head__meta">Policy · November 2026</p>
+          <p class="mono page-head__meta">Policy · December 2026</p>
         </div>
       </div>
     </section>
     <div class="container guide">
-      <nav class="toc" aria-label="On this page"><a href="#s-1-privacy-and-data-handling">1. Privacy and Data Handling</a><a href="#s-2-permissions">2. Permissions</a><a href="#s-3-third-party-services-and-terms">3. Third-Party Services and Terms</a><a href="#s-4-safety-disclaimer">4. Safety Disclaimer</a><a href="#s-5-independence-and-trademarks">5. Independence and Trademarks</a></nav>
+      <nav class="toc" aria-label="On this page"><a href="#s-1-privacy-and-data-handling">1. Privacy and Data Handling</a><a href="#s-2-permissions">2. Permissions</a><a href="#s-3-payment-and-checkout-records">3. Payment and Checkout Records</a><a href="#s-4-third-party-services-and-terms">4. Third-Party Services and Terms</a><a href="#s-5-safety-disclaimer">5. Safety Disclaimer</a><a href="#s-6-independence-and-trademarks">6. Independence and Trademarks</a></nav>
       <article class="prose">
-<p>Last updated: November 2026</p>
+<p>Last updated: December 2026</p>
 <p>NavMap (the Connect IQ watch app) and NavBridge (the Android companion app) provide turn-by-turn guidance and map display on supported Garmin AMOLED smartwatches using Google Maps navigation notifications from your Android device.</p>
 <h2 id="s-1-privacy-and-data-handling">1. Privacy and Data Handling</h2>
 <ul>
 <li><strong>Your Location Data</strong>: NavBridge asks for your express, prior, revocable consent before obtaining or transmitting your location coordinates. Location data is ephemeral and used solely to fetch static map images and route lines for your current navigation session.</li>
-<li><strong>Where Data is Sent</strong>: Location coordinates and route requests are sent directly to Google Maps Platform APIs using your own Google Cloud API key. Phone-to-watch messages travel through Garmin Connect. Apart from those services, NavBridge does not transmit your location, routes, destinations, or navigation history to any servers, analytics providers, or to NavMap's developers.</li>
+<li><strong>What Leaves Your Phone</strong>: Only the following.
+<ul>
+<li><em>Map pictures.</em> The watch sends its position to Google Maps Platform (Maps Static API) to get map pictures, using your own Google Cloud API key. Garmin Connect on your phone fetches them for the watch, possibly through Garmin's servers. NavBridge itself also asks the same API for a map picture of your area now and then, to measure Google's map credit line.</li>
+<li><em>Route line.</em> When you start with <strong>Navigate with NavMap</strong>, NavBridge follows the Google Maps link you shared and sends your start and destination to Google's Routes API, using your own key. If you leave the route, it asks again from the watch's position.</li>
+<li><em>Key test.</em> When you test your key in NavBridge, it makes one Maps Static API request and one Routes API request with that key.</li>
+<li><em>Phone-to-watch messages</em> travel through Garmin Connect.</li>
+<li><em>Crash reports</em> go to Google Firebase Crashlytics (see below).</li>
+</ul>
+Apart from these, NavBridge does not send your location, routes, destinations, or navigation history to any server, and never to NavMap's developers. There is no analytics.</li>
 <li><strong>No Tracking or History</strong>: NavBridge and NavMap do not store or track where you have been. No route history or location log is recorded on your device or externally.</li>
-<li><strong>Diagnostics and Crash Reports</strong>: To identify bugs and improve stability, anonymous crash reports and operational diagnostics (e.g., route request failures and connection drops) are collected through Google Firebase Crashlytics. No personal route destinations, names, or passwords are ever collected.</li>
+<li><strong>Crash Reports</strong>: If NavBridge crashes, it sends a crash report to Google Firebase Crashlytics. Google (Firebase) processes these reports for us. A report contains the stack trace, the device model, the Android version, the NavBridge version and a random id for this install (it is not your name, phone number or Google account, and it changes if you reinstall). Nothing else is attached: no log text, no destinations, no street names and no Google Maps key. Only real crashes are reported. NavBridge has no analytics and no performance monitoring.</li>
 <li><strong>Revocation</strong>: You can withdraw your consent at any time inside NavBridge by opening the app and tapping <strong>Withdraw consent</strong> under <em>Privacy and terms</em>. NavBridge immediately clears all stored coordinates from memory, and the watch forgets your key and active route line.</li>
 </ul>
 <h2 id="s-2-permissions">2. Permissions</h2>
@@ -89,16 +97,23 @@
 <li><strong>Notification Access</strong>: NavBridge requires notification listener access solely to read turn directions, distances, and ETAs from Google Maps' active navigation notification. No other app notifications are read or processed.</li>
 <li><strong>Location Permission (Optional)</strong>: If granted, phone location is used only to determine the starting point when sharing a destination directly to NavBridge. Otherwise, the watch's onboard GPS position is used.</li>
 </ul>
-<h2 id="s-3-third-party-services-and-terms">3. Third-Party Services and Terms</h2>
-<p>NavMap incorporates features and content from Google Maps Platform. Your use of NavMap and NavBridge is subject to:
-- <a href="https://maps.google.com/help/terms_maps/">Google Maps End User Additional Terms of Service</a>
-- <a href="https://policies.google.com/privacy">Google Privacy Policy</a></p>
-<h2 id="s-4-safety-disclaimer">4. Safety Disclaimer</h2>
+<h2 id="s-3-payment-and-checkout-records">3. Payment and Checkout Records</h2>
+<p>The one-time NavMap unlock is paid on our checkout page, which runs on Cloudflare. It picks the payment provider from the country Cloudflare reports for your connection: in India you pay ₹199 through Razorpay; everywhere else you pay US$1.99 through PayPal. Your card, UPI or PayPal details go to that provider, not to us.</p>
+<p>We keep a record of each checkout for 90 days after it was last updated, so that we can answer "I paid but it did not unlock" questions. It is then deleted automatically. The record holds Garmin's unlock request id and callback address, the amount, currency and country, the payment provider's order and payment ids, whether the unlock went through, and the times. Razorpay and PayPal keep their own payment records under their own privacy policies.</p>
+<h2 id="s-4-third-party-services-and-terms">4. Third-Party Services and Terms</h2>
+<p>NavMap incorporates features and content from Google Maps Platform. Your use of NavMap and NavBridge is subject to:</p>
+<ul>
+<li><a href="https://maps.google.com/help/terms_maps/">Google Maps End User Additional Terms of Service</a></li>
+<li><a href="https://policies.google.com/privacy">Google Privacy Policy</a></li>
+</ul>
+<h2 id="s-5-safety-disclaimer">5. Safety Disclaimer</h2>
 <p>Always exercise caution and prioritize road safety. NavMap is designed for quick glances; do not interact with or touch the watch or phone while operating a vehicle, bicycle, or motorcycle. Comply with all local traffic laws and regulations regarding electronic devices.</p>
-<h2 id="s-5-independence-and-trademarks">5. Independence and Trademarks</h2>
-<p>NavMap and NavBridge are independent open-source projects. They are not made by, affiliated with, sponsored by, or endorsed by Google LLC or Garmin Ltd.
-- Google Maps and Android are trademarks of Google LLC.
-- Garmin and Forerunner are trademarks of Garmin Ltd. or its subsidiaries.</p>
+<h2 id="s-6-independence-and-trademarks">6. Independence and Trademarks</h2>
+<p>NavMap and NavBridge are independent projects. Their code is source-available under the PolyForm Noncommercial License 1.0.0; it is not open source. They are not made by, affiliated with, sponsored by, or endorsed by Google LLC or Garmin Ltd.</p>
+<ul>
+<li>Google Maps and Android are trademarks of Google LLC.</li>
+<li>Garmin and Forerunner are trademarks of Garmin Ltd. or its subsidiaries.</li>
+</ul>
       
       </article>
     </div>
