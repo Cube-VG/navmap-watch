@@ -41,6 +41,20 @@ export async function createOrder({ keyId, keySecret, amount, currency, receipt,
   return response.json();
 }
 
+/** Reads one payment back from Razorpay, so a checkout signature can be backed by the payment's real status. */
+export async function fetchPayment({ keyId, keySecret, paymentId }) {
+  const response = await fetch(`${API}/payments/${encodeURIComponent(paymentId)}`, {
+    method: "GET",
+    headers: { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}` },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new RazorpayError(`Razorpay payment lookup failed: ${response.status}`, response.status, detail);
+  }
+  return response.json();
+}
+
 export async function hmacSha256Hex(secret, message) {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(

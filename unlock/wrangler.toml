@@ -44,3 +44,12 @@ zone_name = "navmap.download"
 #   PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID,
 #   GARMIN_OAUTH_KEY, GARMIN_OAUTH_SECRET
 # PAYPAL_ENV is "sandbox" or "live"; this deployment uses live.
+
+# Stored logs (Workers Logs). The Worker logs one line per change of unlock status: filter on event = "unlock_state".
+# to = "failed" means a buyer paid and was not unlocked; "second_payment" means a buyer was charged twice.
+[observability]
+enabled = true
+
+# Every 5 minutes: retry Garmin for requests that are paid but not unlocked yet. After 24 hours it marks them failed.
+[triggers]
+crons = ["*/5 * * * *"]
