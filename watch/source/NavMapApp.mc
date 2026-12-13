@@ -5,6 +5,7 @@ import Toybox.Math;
 import Toybox.Position;
 import Toybox.System;
 import Toybox.Time;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 const TRIAL_DAYS = 7;
@@ -31,6 +32,11 @@ class NavMapApp extends Application.AppBase {
     private var _hellos as Number = 0;
     private var _startedAt as Number = 0;
     private var _glance as Boolean = false;
+    // The 1 s timer is the app's, not the view's: it goes on behind "Exit NavMap?", and so do the polls and buzzes.
+    private var _timer as Timer.Timer? = null;
+    private var _view as MapView? = null;
+    var askedAt as Number? = null;   // System.getTimer() when "Exit NavMap?" went up; null when it isn't showing
+    private const ASK_MS = 10000;    // unanswered this long, it goes away again
 
     function initialize() {
         AppBase.initialize();
@@ -171,6 +177,10 @@ class NavMapApp extends Application.AppBase {
     }
 
     function onStop(state as Dictionary?) as Void {
+        var timer = _timer;
+        if (timer != null) {
+            timer.stop();
+        }
         Application.Storage.deleteValue("run");   // closed normally: see onStart
         Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
         if (model.phoneAnswered) {
@@ -190,7 +200,48 @@ class NavMapApp extends Application.AppBase {
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         var view = new MapView(model);
+        _view = view;
+        var timer = new Timer.Timer();
+        timer.start(method(:onTick), 1000, true);
+        _timer = timer;
         return [view, new MapDelegate(view)];
+    }
+
+    function onTick() as Void {
+        var now = System.getTimer();
+        // Exit confirmed, the navigation ended 5 s ago, or nothing to show for ten minutes: NavMap closes, back to
+        // the watch face. "Exit NavMap?" goes first if it is up, then the map a second later.
+        var endAt = model.endAt;
+        if (exitRequested) {
+            closeWhy = "u";
+        } else if (model.checkAge(now) || (endAt != null && now - endAt > 5000)) {
+            closeWhy = "e";
+        }
+        var asked = askedAt;
+        if (asked != null && (closeWhy != null || now - asked > ASK_MS)) {
+            askedAt = null;
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            return;
+        }
+        var timer = _timer;
+        if (closeWhy != null && timer != null) {
+            timer.stop();
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            return;
+        }
+        tickPhone();
+        link.tick();
+        var urgent = model.updateLive();
+        if (urgent) {
+            model.alertUser();
+        }
+        model.keepAwake();
+        model.decodeStep();
+        var view = _view;
+        if (view != null) {
+            view.maybeFetch();
+        }
+        redraw(urgent);
     }
 
     function onPosition(info as Position.Info) as Void {

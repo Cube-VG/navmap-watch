@@ -61,7 +61,6 @@ class ImageReq {
 // The one screen: the map around you, turned so the way you face is up, with Google Maps' next turn on top.
 class MapView extends WatchUi.View {
     private var _m as NavModel;
-    private var _timer as Timer.Timer;
     // Draws the next step of a turn (NavModel.turnFramesLeft) TURN_MS after the last frame.
     private var _turnTimer as Timer.Timer;
     private var _turnPending as Boolean = false;
@@ -82,8 +81,13 @@ class MapView extends WatchUi.View {
     private var _retryAt as Number = 0;
     private var _backoff as Number = 0;
     private var _mapErr as Number? = null;   // code of the last failed map picture; null once one arrives
-    private const SIZES = [280, 240, 200];   // Static Maps points; image is 2x (scale=2)
+    // How far the map picture reaches past the screen's edge, in percent of the half-width: full size, and two
+    // steps down for a picture that was too large (see mapSize). The last still leaves a tenth, so a picture
+    // always covers the screen and the next isn't asked for the moment it arrives.
+    private const MARGINS = [44, 23, 10];
     private var _sizeIdx as Number = 0;
+    private var _sizeAt as Number = 0;       // System.getTimer() when _sizeIdx last changed
+    private const SIZE_UP_MS = 300000;       // this long after a step down, a good picture tries a step up again
     private var _fetchSecs as Float = 6.0;
     private var _lastImageAt as Number = 0;
 
@@ -144,16 +148,14 @@ class MapView extends WatchUi.View {
     function initialize(model as NavModel) {
         View.initialize();
         _m = model;
-        _timer = new Timer.Timer();
         _turnTimer = new Timer.Timer();
     }
 
     function onShow() as Void {
-        _timer.start(method(:onTick), 1000, true);
+        getApp().askedAt = null;   // back from "Exit NavMap?", however it went
     }
 
     function onHide() as Void {
-        _timer.stop();
         _turnTimer.stop();
         _turnPending = false;
     }
@@ -161,28 +163,6 @@ class MapView extends WatchUi.View {
     function onTurnFrame() as Void {
         _turnPending = false;
         WatchUi.requestUpdate();
-    }
-
-    function onTick() as Void {
-        var app = getApp();
-        // Exit confirmed, or the navigation ended 5 s ago: NavMap closes, back to the watch face.
-        var endAt = _m.endAt;
-        if (app.exitRequested || (endAt != null && System.getTimer() - endAt > 5000)) {
-            app.closeWhy = app.exitRequested ? "u" : "e";
-            app.exitRequested = false;
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            return;
-        }
-        app.tickPhone();
-        app.link.tick();
-        var urgent = _m.updateLive();
-        if (urgent) {
-            _m.alertUser();
-        }
-        _m.keepAwake();
-        _m.decodeStep();
-        maybeFetch();
-        app.redraw(urgent);
     }
 
     private function desiredZoom() as Number {
@@ -271,7 +251,7 @@ class MapView extends WatchUi.View {
             return;
         }
         // Centre the new image ahead of us so it lasts longer.
-        var size = SIZES[_sizeIdx];
+        var size = mapSize(HALF, _sizeIdx);
         var mppNew = 40075016.686d * Math.cos(lat * Math.PI / 180.0d) / (256.0d * (1 << z) * 2.0d);
         var leadPx = _m.speed * (_fetchSecs + 3.0) / mppNew;
         var maxLead = (size - HALF) * 0.6;   // size is also the image half-width in pixels
@@ -319,6 +299,10 @@ class MapView extends WatchUi.View {
         if (code == 200 && data != null) {
             _fetchSecs = _fetchSecs * 0.5 + secs * 0.5;
             _lastImageAt = System.getTimer();
+            if (_sizeIdx > 0 && _lastImageAt - _sizeAt > SIZE_UP_MS) {
+                _sizeIdx--;
+                _sizeAt = _lastImageAt;
+            }
             try {
                 var bmp = data as WatchUi.BitmapResource or Graphics.BitmapReference;
                 // Pin the image so the graphics pool can't purge it; keep the reference if that fails.
@@ -368,9 +352,16 @@ class MapView extends WatchUi.View {
     }
 
     private function stepDown() as Void {
-        if (_sizeIdx < SIZES.size() - 1) {
+        if (_sizeIdx < MARGINS.size() - 1) {
             _sizeIdx++;
         }
+        _sizeAt = System.getTimer();
+    }
+
+    // Half the map picture's width in pixels, which is also its size in Static Maps points (it comes at scale=2):
+    // the screen's half-width and a margin. 280, 239, 214 on a 390 px screen; 326, 279, 249 on a 454 px one.
+    function mapSize(half as Number, idx as Number) as Number {
+        return half + half * MARGINS[idx] / 100;
     }
 
     // ---- drawing ------------------------------------------------------------
@@ -444,7 +435,9 @@ class MapView extends WatchUi.View {
 
         if (_m.navActive) {
             drawBanner(dc);
-            if (_m.eta.length() > 0) {
+            if (_m.stale(System.getTimer())) {
+                drawPill(dc, SCREEN * 292 / 390, staleText(), Graphics.FONT_XTINY);
+            } else if (_m.eta.length() > 0) {
                 drawPill(dc, SCREEN * 318 / 390, _m.eta, Graphics.FONT_TINY);
             }
         } else if (_m.endAt != null) {
@@ -568,6 +561,11 @@ class MapView extends WatchUi.View {
             _perfFrom = now;
         }
         drawPill(dc, 150, _perfText, Graphics.FONT_XTINY);
+    }
+
+    // Over a turn the phone has stopped updating: it may already be behind us.
+    private function staleText() as String {
+        return System.getDeviceSettings().phoneConnected ? "Old turn: no answer" : "Old turn: no phone";
     }
 
     // What NavMap is waiting for when there's no navigation to show.
@@ -899,8 +897,8 @@ class MapView extends WatchUi.View {
     }
 
     private function drawBanner(dc as Graphics.Dc) as Void {
-        // Dark green, and route blue from "turn now" on, so a glance says this is the turn.
-        var bg = _m.turnNow ? ROUTE_BLUE : 0x0b3d2e;
+        // Dark green, and route blue from "turn now" on, so a glance says this is the turn. Grey once it is old.
+        var bg = _m.stale(System.getTimer()) ? 0x555555 : (_m.turnNow ? ROUTE_BLUE : 0x0b3d2e);
         dc.setColor(bg, bg);
         var bh = SCREEN * 128 / 390;
         dc.fillRectangle(0, 0, SCREEN, bh);
@@ -980,6 +978,10 @@ class MapView extends WatchUi.View {
         if (_m.navActive) {
             drawArrow(dc, HALF - (SCREEN * 36 / 390), y);
             drawDistance(dc, HALF, y + (SCREEN * 96 / 390), Graphics.TEXT_JUSTIFY_CENTER);
+            if (_m.stale(System.getTimer())) {
+                dc.drawText(HALF, y + (SCREEN * 134 / 390), Graphics.FONT_XTINY, staleText(),
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
         } else {
             dc.drawText(HALF, y + (SCREEN * 50 / 390), Graphics.FONT_NUMBER_MILD, t.hour.format("%02d") + ":" + t.min.format("%02d"),
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -1037,6 +1039,7 @@ class MapDelegate extends WatchUi.BehaviorDelegate {
 
     // Back asks before leaving, so a stray press while riding doesn't close the map.
     function onBack() as Boolean {
+        getApp().askedAt = System.getTimer();
         WatchUi.pushView(new WatchUi.Confirmation("Exit NavMap?"), new ExitDelegate(), WatchUi.SLIDE_IMMEDIATE);
         return true;
     }

@@ -5,6 +5,9 @@ import Toybox.Position;
 import Toybox.Sensor;
 import Toybox.System;
 
+// What the time since the phone's last turn means: see NavModel.ageState().
+enum { NAV_LIVE, NAV_STALE, NAV_LOST, NAV_WAITING, NAV_QUIT }
+
 // Shared state: watch GPS fix plus the navigation instruction relayed from the phone.
 class NavModel {
     // GPS
@@ -39,6 +42,14 @@ class NavModel {
     var routeVersion as Number = 0;            // NavBridge's number for the route above; 0 = none
     var endAt as Number? = null;               // System.getTimer() when "end" arrived
     var endText as String = "";
+    // No turn from the phone for STALE_MS while navigating: the one on screen is marked as old (MapView). 25 s,
+    // because far from a turn NavLink asks only every 15 s. For LOST_MS: the session ends, the phone may be gone
+    // for good. Nothing to show for IDLE_MS: NavMap closes, so a missed "end" doesn't leave the GPS on.
+    private const STALE_MS = 25000;
+    private const LOST_MS = 180000;
+    private const IDLE_MS = 600000;
+    private var _navAt as Number = 0;         // System.getTimer() of the last turn from the phone, or when NavMap opened
+    var realNav as Boolean = false;           // a turn that isn't NavBridge's demo ride has arrived: the trial runs
     var phoneAnswered as Boolean = false;
     var consentNeeded as Boolean = false;     // NavBridge answered {"t":"consent"}: the user hasn't agreed there
     var creditW as Number = 0;               // probe credit width
@@ -78,6 +89,7 @@ class NavModel {
     private var _pLon as Number = 0;   // last GPS quality logged as too low, so the log isn't flooded
 
     function initialize() {
+        _navAt = System.getTimer();
         var info = Position.getInfo();
         var pos = info.position;
         var acc = info.accuracy;
@@ -176,10 +188,7 @@ class NavModel {
         consentNeeded = t != null && "consent".equals(t);
         if (consentNeeded) {
             Keys.clearMapsKey();
-            navActive = false;
-            route = null;
-            routeVersion = 0;
-            _pBytes = null;
+            dropSession();
             return false;
         }
         // NavBridge's Google Maps key for the map pictures (see Keys), sent when the watch has none or an old one.
@@ -224,29 +233,72 @@ class NavModel {
             }
         } else if (t != null && "end".equals(t)) {
             // Only a navigation this NavMap was showing ends it; opened later, NavMap just waits.
-            if (!navActive) {
-                return false;
-            }
-            navActive = false;
-            route = null;
-            _pBytes = null;   // and drop a route still being decoded
-            endAt = System.getTimer();
-            endText = data["ar"] == true ? "Arrived" : "Navigation ended";
-            light();       // no buzz: "turn now" already announced the arrival
-            return false;
+            endNav(data["ar"] == true ? "Arrived" : "Navigation ended");
         } else if (t != null && "idle".equals(t)) {
-            navActive = false;
+            // NavBridge answers "end" for a minute, then "idle": seen while a turn is showing, the "end" was missed.
+            endNav("Navigation ended");
         }
         return false;
     }
 
+    private function endNav(text as String) as Void {
+        if (!navActive) {
+            return;
+        }
+        dropSession();
+        endAt = System.getTimer();
+        endText = text;
+        light();       // no buzz: "turn now" already announced the arrival
+    }
+
+    // Also drops a route still being decoded, and its version, so the next navigation's line is sent whole.
+    private function dropSession() as Void {
+        navActive = false;
+        route = null;
+        routeVersion = 0;
+        _pBytes = null;
+    }
+
+    // What ageMs without a turn from the phone means. Navigating: live, then stale, then lost. Not navigating:
+    // waiting, then time to quit.
+    function ageState(active as Boolean, ageMs as Number) as Number {
+        if (active) {
+            return ageMs < STALE_MS ? NAV_LIVE : (ageMs < LOST_MS ? NAV_STALE : NAV_LOST);
+        }
+        return ageMs < IDLE_MS ? NAV_WAITING : NAV_QUIT;
+    }
+
+    // Called every second. Ends a session the phone has gone quiet on (no end screen: if the phone comes back,
+    // the turn does too). True when NavMap has had nothing to show for so long that it should close.
+    function checkAge(now as Number) as Boolean {
+        var s = ageState(navActive, now - _navAt);
+        if (s == NAV_LOST) {
+            dropSession();
+        }
+        return s == NAV_QUIT;
+    }
+
+    // The turn on screen is old: the phone has stopped answering.
+    function stale(now as Number) as Boolean {
+        return navActive && ageState(true, now - _navAt) != NAV_LIVE;
+    }
+
+    // The same words and arrow, but clearly further off than last time (30 m and a quarter): the next turn, which
+    // happens to read the same. Google's figure also creeps up a little on its own, which is not that.
+    function jumpedUp(was as Number, is as Number) as Boolean {
+        return was >= 0 && is - was > 30 && is * 4 > was * 5;
+    }
+
     private function onNav(dm as Number?, newHash as Number, rv as Number?, d as String, e as String,
             newInstr as String, data as Dictionary) as Boolean {
-        if (!navActive) {
-            getApp().startTrialIfNeeded();   // day 0 is the first real navigation, not the first launch
+        // Day 0 is the first real navigation, not the first launch, and not NavBridge's demo ride ("sim":1).
+        if (!realNav && data["sim"] != 1) {
+            realNav = true;
+            getApp().startTrialIfNeeded();
         }
+        _navAt = System.getTimer();
         var newMeters = dm != null ? dm : -1;
-        if (!navActive || !newInstr.equals(instr) || newHash != arrowHash) {
+        if (!navActive || !newInstr.equals(instr) || newHash != arrowHash || jumpedUp(distMeters, newMeters)) {
             _holdStarted = false;   // a new turn gets its own lit time and buzzes
             _fired = 0;
             turnNow = false;
@@ -333,7 +385,7 @@ class NavModel {
 
     // Google's text with the counted-down number: "350 m" becomes "320 m". Only whole numbers of metres,
     // yards or feet are rewritten; "1.2 km" and "0.3 mi" stay as Google wrote them.
-    private function liveDistText(live as Number) as String {
+    function liveDistText(live as Number) as String {
         if (live == distMeters || distMeters <= 0) {
             return distText;
         }
@@ -362,7 +414,7 @@ class NavModel {
     }
 
     // "a|b|c": the first n fields and the rest (which may itself hold '|').
-    private function splitLine(s as String, n as Number) as Array<String>? {
+    function splitLine(s as String, n as Number) as Array<String>? {
         var out = [] as Array<String>;
         for (var k = 0; k < n; k++) {
             var at = s.find("|");
@@ -379,7 +431,7 @@ class NavModel {
     // "P": a Google encoded polyline in 1e-5 degrees. Decoding is a few steps per character, and the watch
     // stops an app that runs too long at once, so a long route is read ROUTE_STEP characters at a time:
     // one slice now, the rest one per second from decodeStep(). The old line stays until the new is whole.
-    private function startRoute(p as String) as Void {
+    function startRoute(p as String) as Void {
         var b = p.toUtf8Array();
         _pBytes = b;
         _pAt = 0;
@@ -437,7 +489,7 @@ class NavModel {
 
     // "A": blocks of identical rows, each: rows, runs, then x0 x1 per run, all +63 (tools/navcodec.py).
     // Already runs, so this is just scaling to 1.5x; a block of rows is one rectangle per run.
-    private function buildArrowRuns(s as String) as Array<Number>? {
+    function buildArrowRuns(s as String) as Array<Number>? {
         var b = s.toUtf8Array();
         var rects = [] as Array<Number>;
         var row = 0;
