@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object NavServer {
     private const val ANSWER_TIMEOUT_MS = 2_000L
+    private const val REFUSED_SHOWN_MS = 60_000L
 
     private val main = Handler(Looper.getMainLooper())
     private val refusals = AtomicInteger()
@@ -42,6 +43,19 @@ object NavServer {
     @Volatile
     var watchHasKey = false
         private set
+
+    @Volatile
+    private var lastRefusedAt = 0L
+
+    /** A NavMap that isn't the paired one asked in the last minute: it is open, and it is being turned away. */
+    val refusedLately get() = lastRefusedAt > 0 && SystemClock.elapsedRealtime() - lastRefusedAt < REFUSED_SHOWN_MS
+
+    /** Forgets the paired NavMap; the next one to ask in the next 10 minutes is paired instead. */
+    fun pairAgain() {
+        pairing.forget()
+        pairing.openWindow()
+        lastRefusedAt = 0L
+    }
 
     @Volatile
     private var listening = "Not answering NavMap yet"
@@ -88,6 +102,7 @@ object NavServer {
         val mapsKey = if (Prefs.ecoMode(appContext)) "" else Prefs.mapsKey(appContext)
         val (code, body) = NavEndpoint.answer(method, target, consented, pairing::accepts, mapsKey, ::onMain)
         if (code == 403) {
+            lastRefusedAt = SystemClock.elapsedRealtime()
             if (refusals.getAndIncrement() == 0) {
                 DebugLog.log("Refused a request for turns from a watch that isn't paired. Open NavBridge, or tap Pair again after changing watches.")
             }

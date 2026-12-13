@@ -29,7 +29,11 @@ object TrialState {
             }
             return
         }
-        if (Prefs.trialUnlocked(context)) return
+        // A watch that reports a trial isn't unlocked, whatever an earlier one said: the user changed watches.
+        if (Prefs.trialUnlocked(context)) {
+            Prefs.setTrialUnlocked(context, false)
+            DebugLog.log("This NavMap is on its trial")
+        }
         if (!Prefs.trialKnown(context)) Prefs.setTrialKnown(context, true)
         val previous = Prefs.trialEndsAt(context)
         if (endsAt == null || endsAt <= 0) {

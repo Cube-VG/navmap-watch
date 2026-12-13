@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   phone:
-    name: Phone app (shared logic tests, app compiles)
+    name: Phone app (logic and screen tests, app builds)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -27,7 +27,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and build
         working-directory: android
-        run: ./gradlew --console=plain :core:test :app:assembleDebug
+        run: ./gradlew --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug
+      # Every screen state, light and dark, drawn by the screen tests: look here before merging a screen change.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: android/app/build/screenshots
+          if-no-files-found: ignore
 
   unlock:
     name: Payment service

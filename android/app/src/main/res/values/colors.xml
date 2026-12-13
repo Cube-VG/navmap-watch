@@ -4,6 +4,8 @@
     <color name="wise_lime">#9FE870</color>
     <color name="wise_lime_pale">#E2F6D5</color>
     <color name="wise_ink">#0E0F0C</color>
+    <color name="nav_icon_on">#0E0F0C</color>
+    <color name="progress_track">#D3D8CE</color>
     <color name="wise_body">#454745</color>
     <color name="wise_sage">#E8EBE6</color>
     <color name="wise_white">#FFFFFF</color>
@@ -14,6 +16,15 @@
     <color name="step_done">#054D28</color>
     <color name="step_todo">#B86700</color>
     <color name="step_optional">#6B6D6A</color>
+
+    <!-- Something to fix, and the riding mirror. -->
+    <color name="fix_bg">#FFF1DC</color>
+    <color name="fix_stroke">#F0C27A</color>
+    <color name="fix_button">#0E0F0C</color>
+    <color name="fix_button_text">#FFFFFF</color>
+    <color name="riding_bg">#0E0F0C</color>
+    <color name="riding_stroke">#3A3D36</color>
+    <color name="riding_muted">#B9BDB4</color>
 
     <!-- Surfaces, light and dark. -->
     <color name="surface_light">#FFFFFF</color>

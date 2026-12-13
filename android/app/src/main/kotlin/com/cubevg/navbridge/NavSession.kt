@@ -11,8 +11,10 @@ import com.cubevg.navmap.core.MapsNotificationParser
 import com.cubevg.navmap.core.NavCodec
 import com.cubevg.navmap.core.NavInfo
 import com.cubevg.navmap.core.NavKind
+import com.cubevg.navmap.core.OffRoute
 import com.cubevg.navmap.core.Polyline
 import com.cubevg.navmap.core.RawNotification
+import com.cubevg.navmap.core.RideStart
 import com.cubevg.navmap.core.WatchProtocol
 import com.garmin.android.connectiq.ConnectIQ.IQMessageStatus
 import com.garmin.android.connectiq.ConnectIQ.IQOpenApplicationStatus
@@ -131,11 +133,9 @@ object NavSession : CiqBridge.Listener {
     private var rerouteWanted = false
     private var lastRouteAt = 0L
     private var routePoints: List<LatLng>? = null // the whole line, to tell when the watch has left it
-    private var offRouteSince = 0L
-    private var offRouteTries = 0 // new lines in a row that the watch hasn't been on yet
+    private val offRoute = OffRoute(OFF_ROUTE_M, OFF_ROUTE_MS, OFF_ROUTE_GAP_MS)
     private var routeFails = 0
     private var routeRetryAt = 0L
-    private var phoneOrigin: LatLng? = null
     var watchPosition: LatLng? = null
         private set
     var routeSummary = ""
@@ -242,12 +242,12 @@ object NavSession : CiqBridge.Listener {
         main.removeCallbacks(openIfSilent)
         // The watch shows "Open NavMap?" even over a NavMap that's open, and closes it, one opened from the app list
         // too, which the watch would have left open. So no prompt while NavMap is heard from.
-        when {
-            polling -> onShowing() // it fetches the turns itself
-            heard() && appOpen -> watch?.let(::onWatchReady) ?: onShowing()
-            heard() -> setStatus("NavMap on the watch isn't paired: tap Pair again, then open NavMap")
-            justStarted() -> openLater()
-            else -> {
+        when (RideStart.of(polling, heard(), appOpen, justStarted())) {
+            RideStart.FETCHING -> onShowing()
+            RideStart.SEND -> watch?.let(::onWatchReady) ?: onShowing()
+            RideStart.NOT_PAIRED -> setStatus("NavMap on the watch isn't paired: tap Pair again, then open NavMap")
+            RideStart.WAIT -> openLater()
+            RideStart.ASK -> {
                 openOnWatch()
                 main.postDelayed(helloTimeout, HELLO_TIMEOUT_MS)
             }
@@ -704,16 +704,15 @@ object NavSession : CiqBridge.Listener {
     // ---- Route line ----
 
     /** A place was shared to NavBridge; navigation in Google Maps is about to start. */
-    fun setDestination(place: Destination, origin: LatLng?) {
+    fun setDestination(place: Destination) {
         destination = place
         destinationAt = SystemClock.elapsedRealtime()
-        phoneOrigin = origin
         setRouteLine(null)
         routeSummary = ""
         rerouteWanted = false
         routeFails = 0
         routeRetryAt = 0L
-        offRouteTries = 0
+        offRoute.newTrip()
         DebugLog.log("Destination: ${place.name ?: place}")
         requestRoute()
     }
@@ -728,7 +727,7 @@ object NavSession : CiqBridge.Listener {
     private fun setRouteLine(points: List<LatLng>?) {
         if (points == null && route == null) return
         routePoints = points
-        offRouteSince = 0L
+        offRoute.newLine()
         route = points?.let { Polyline.forWatch(it) }
         routeText = points?.let { NavCodec.routeForWatch(it) }
         routeDirty = points != null
@@ -751,11 +750,10 @@ object NavSession : CiqBridge.Listener {
         destination = null
         setRouteLine(null)
         routeSummary = ""
-        phoneOrigin = null
         rerouteWanted = false
         routeFails = 0
         routeRetryAt = 0L
-        offRouteTries = 0
+        offRoute.newTrip()
         whereDirty = false
         main.removeCallbacks(askWhere)
     }
@@ -764,7 +762,6 @@ object NavSession : CiqBridge.Listener {
         if (destination == null || routing) return
         if (SystemClock.elapsedRealtime() - lastRouteAt < REROUTE_GAP_MS) return
         rerouteWanted = true
-        phoneOrigin = null // only good for the first route
         watchPosition = null // ask for a fresh one
         requestRoute()
     }
@@ -778,20 +775,10 @@ object NavSession : CiqBridge.Listener {
     private fun checkOffRoute(position: LatLng) {
         val line = routePoints
         if (!active || line == null || routing || destination == null) return
-        val now = SystemClock.elapsedRealtime()
         val off = Polyline.distanceTo(line, position)
-        if (off <= OFF_ROUTE_M) {
-            offRouteSince = 0L
-            offRouteTries = 0
-            return
-        }
-        if (offRouteSince == 0L) offRouteSince = now
-        if (now - offRouteSince < OFF_ROUTE_MS || now - lastRouteAt < OFF_ROUTE_GAP_MS shl minOf(offRouteTries, 3)) return
+        if (!offRoute.check(off, SystemClock.elapsedRealtime(), lastRouteAt)) return
         DebugLog.log("The watch is ${off.roundToInt()} m off the route line")
-        offRouteSince = 0L
-        offRouteTries++
         rerouteWanted = true
-        phoneOrigin = null
     }
 
     private fun onWatchPosition(position: LatLng) {
@@ -830,9 +817,9 @@ object NavSession : CiqBridge.Listener {
             routeSummary = "No Routes API key, so no route line"
             return
         }
-        val origin = phoneOrigin ?: watchPosition
+        val origin = watchPosition
         if (origin == null) {
-            // Without the phone's location, NavMap reports where the watch is: with its next poll, or asked.
+            // NavMap reports where the watch is: with its next poll, or asked.
             if (watchReady && !polling) main.post(askWhere)
             return
         }

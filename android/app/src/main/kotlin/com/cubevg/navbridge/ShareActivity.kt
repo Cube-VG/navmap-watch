@@ -1,11 +1,11 @@
 package com.cubevg.navbridge
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import com.cubevg.navmap.core.Destination
 import com.cubevg.navmap.core.MapsNotificationParser
 import com.cubevg.navmap.core.ShareParser
@@ -13,22 +13,21 @@ import kotlin.concurrent.thread
 
 /**
  * Google Maps → Share → NavBridge. Starts Google Maps navigation to the shared place and works out the route line
- * for the watch. Has no screen of its own.
+ * for the watch. Shows "Getting directions…" until Maps takes over.
  */
-class ShareActivity : Activity() {
+class ShareActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NavBridgeService.start(this)
         val shared = ShareParser.fromShareText(intent.getStringExtra(Intent.EXTRA_TEXT), intent.getStringExtra(Intent.EXTRA_SUBJECT))
         if (shared.url == null && shared.lines.isEmpty()) {
-            done("Nothing to navigate to")
+            done(R.string.share_nothing)
             return
         }
         // A NavMap that said hello can pair now: the user has NavBridge on screen.
         NavServer.pairing.openWindow()
-        // Read now, while NavBridge is on screen: Android only gives location to apps in the foreground.
-        val origin = Locator.lastKnown(this)
-        Toast.makeText(this, "Getting directions…", Toast.LENGTH_SHORT).show()
+        // On screen for as long as the lookup takes, so a slow network doesn't look like a frozen phone.
+        setContentView(R.layout.activity_share)
         thread(name = "share") {
             val read = runCatching { destinationOf(shared.url, shared.name, shared.lines) }
             val destination = read.getOrElse { e ->
@@ -40,13 +39,11 @@ class ShareActivity : Activity() {
             runOnUiThread {
                 when {
                     destination != null -> {
-                        NavSession.setDestination(destination, origin)
+                        NavSession.setDestination(destination)
                         startNavigation(destination)
                     }
-                    read.isFailure -> done(
-                        "Couldn't open the shared link: Google didn't answer. Start in Google Maps instead: the watch still shows the turns.",
-                    )
-                    else -> done("Couldn't find a place in what was shared")
+                    read.isFailure -> done(R.string.share_no_answer)
+                    else -> done(R.string.share_no_place)
                 }
             }
         }
@@ -78,13 +75,13 @@ class ShareActivity : Activity() {
             startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage(MapsNotificationParser.MAPS_PACKAGE))
             done(null)
         } catch (e: ActivityNotFoundException) {
-            done("Google Maps isn't installed")
+            done(R.string.share_no_maps)
         }
     }
 
-    private fun done(message: String?) {
+    private fun done(message: Int?) {
         message?.let {
-            DebugLog.log(it)
+            DebugLog.log(getString(it))
             Toast.makeText(applicationContext, it, Toast.LENGTH_LONG).show()
         }
         finish()

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Four tabs, one job each: Ride (am I ready?), Watch (is the hardware alive?), Setup (the four
-    checks), You (trial, privacy, help). Every card is unchanged from the single-page version; only
-    the frame around them is new. A new screen means a new page, not another card in one long scroll.
--->
+    Four tabs, one job each: Ride (can I ride, and if not, the one thing to fix), Watch (the three links to the
+    wrist), Setup (what is needed, what is extra), You (trial, riding choices, privacy, help). First run covers
+    them until it is finished. All wording is in strings.xml; MainScreen fills in the rest.
+    -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
@@ -11,20 +11,16 @@
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-
         <androidx.core.widget.NestedScrollView
             android:id="@+id/tab_ride"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="true"
             android:fillViewport="true"
             android:visibility="visible">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -32,970 +28,725 @@
                 android:paddingHorizontal="20dp"
                 android:paddingTop="20dp"
                 android:paddingBottom="28dp">
-
-        <!-- Top Header / App Bar Lockup -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
-
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_navbridge_logo" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
+                <LinearLayout
                     android:id="@+id/app_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:text="@string/app_name"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:text="@string/tagline"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-            </LinearLayout>
-        </LinearLayout>
-
-
-        <!-- 1. HERO CARD: Live Navigation / Simulator -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.NavBridge.Card.Hero"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:minHeight="48dp"
                     android:orientation="horizontal">
-
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="Navigation"
-                        android:src="@drawable/ic_stat_nav"
-                        app:tint="?attr/colorPrimary" />
-
-                    <TextView
-                        android:id="@+id/session_status"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/session_detail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <!-- Action Buttons: Stacked Vertically to prevent any horizontal squishing -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:orientation="vertical">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/simulate"
-                        style="@style/Widget.NavBridge.Button.Lime"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:text="@string/simulate"
-                        app:cornerRadius="24dp"
-                        app:icon="@drawable/ic_play_arrow_24dp"
-                        app:iconGravity="textStart" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/open_watch"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/open_on_watch"
-                        app:cornerRadius="24dp"
-                        app:icon="@drawable/ic_watch_24dp"
-                        app:iconGravity="textStart" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-
-            <!-- Ride summary: the answer to "am I ready?", and the watch app's trial. -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_ride_check"
-            style="@style/Widget.NavBridge.Card.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="20dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ride_check_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="Setup status"
-                    android:src="@drawable/ic_check_circle_24dp"
-                    app:tint="@color/step_done" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/ride_check_title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                    <TextView
-                        android:id="@+id/ride_check_detail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?android:attr/textColorSecondary" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="Setup ›"
-                    android:textAppearance="?attr/textAppearanceTitleSmall" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout
-            android:id="@+id/ride_trial"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="8dp">
-
-            <TextView
-                android:id="@+id/ride_trial_text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?android:attr/textColorSecondary" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ride_trial_unlock"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:text="@string/unlock_navmap"
-                android:textAppearance="?attr/textAppearanceLabelLarge"
-                app:cornerRadius="24dp" />
-        </LinearLayout>
-        </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/tab_watch"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="true"
-            android:fillViewport="true"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="20dp"
-                android:paddingBottom="28dp">
-
-        <!-- 3. WATCH CONNECTION CARD -->
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.NavBridge.Card.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="Watch"
-                        android:src="@drawable/ic_watch_24dp"
-                        app:tint="?attr/colorPrimary" />
-
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_navbridge_logo" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/watch"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
+                        android:layout_marginStart="10dp"
+                        android:text="@string/app_name"
+                        android:textAppearance="?attr/textAppearanceTitleSmall" />
                 </LinearLayout>
-
                 <TextView
-                    android:id="@+id/watch_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <TextView
-                    android:id="@+id/battery_help"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:paddingVertical="4dp"
-                    android:text="Watch keeps disconnecting? Battery help"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorPrimary"
-                    android:textStyle="bold" />
-
-                <!-- Watch Actions Row -->
-                <LinearLayout
+                    android:id="@+id/ride_headline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/refresh_watch"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_weight="1"
-                        android:text="@string/refresh"
-                        app:cornerRadius="24dp"
-                        app:icon="@drawable/ic_refresh_24dp"
-                        app:iconGravity="textStart" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/pair_watch"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="@string/pair_again"
-                        app:cornerRadius="24dp" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/tab_setup"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="true"
-            android:fillViewport="true"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="20dp"
-                android:paddingBottom="28dp">
-
-        <!-- 4. SETUP CHECKLIST CARD -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.NavBridge.Card.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
+                    android:textAppearance="?attr/textAppearanceHeadlineMedium" />
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/setup"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Grant necessary Android permissions for background operation."
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <TextView
-                    android:id="@+id/setup_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:id="@+id/steps"
+                    android:id="@+id/ride_sub"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:orientation="vertical"
-                    android:showDividers="middle" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-        <!-- 3. ROUTE LINE & TRAVEL MODE CARD -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.NavBridge.Card.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_fix"
+                    style="@style/Widget.NavBridge.Card.Fix"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="Route"
-                        android:src="@drawable/ic_map_24dp"
-                        app:tint="?attr/colorPrimary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/route_line"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:lineSpacingExtra="2dp"
-                    android:text="@string/route_line_how"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <!-- Travel Mode Selector -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/travel_by"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/modes"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/mode_auto"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/mode_auto"
-                        app:chipCornerRadius="8dp"
-                        app:chipIcon="@drawable/ic_auto_mode_24dp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/mode_car"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/mode_car"
-                        app:chipCornerRadius="8dp"
-                        app:chipIcon="@drawable/ic_directions_car_24dp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/mode_motorbike"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/mode_motorbike"
-                        app:chipCornerRadius="8dp"
-                        app:chipIcon="@drawable/ic_two_wheeler_24dp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/mode_bicycle"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/mode_bicycle"
-                        app:chipCornerRadius="8dp"
-                        app:chipIcon="@drawable/ic_directions_bike_24dp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/mode_walk"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/mode_walk"
-                        app:chipCornerRadius="8dp"
-                        app:chipIcon="@drawable/ic_directions_walk_24dp" />
-                </com.google.android.material.chip.ChipGroup>
-
-                <TextView
-                    android:id="@+id/route_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:lineSpacingExtra="2dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <!-- Google Maps key: a saved summary, or the editor. Never both: an empty
-                     field beside a "saved" toast is what made this ambiguous. -->
-                <LinearLayout
-                    android:id="@+id/key_saved"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
+                    android:layout_marginTop="20dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:id="@+id/key_saved_icon"
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:contentDescription="@string/key_saved_title"
-                            android:src="@drawable/ic_check_circle_24dp"
-                            app:tint="@color/step_done" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/key_saved_title"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/key_saved_title"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/key_saved_detail"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?android:attr/textColorSecondary" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="-6dp"
-                        android:gravity="end|center_vertical"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/key_test"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:text="@string/test_key" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/key_change"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:text="@string/change_key" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/key_editor"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/key_layout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:hint="@string/maps_key_hint"
-                        app:boxCornerRadiusBottomEnd="8dp"
-                        app:boxCornerRadiusBottomStart="8dp"
-                        app:boxCornerRadiusTopEnd="8dp"
-                        app:boxCornerRadiusTopStart="8dp"
-                        app:startIconDrawable="@drawable/ic_key_24dp">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/key_input"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+                        <TextView
+                            android:id="@+id/fix_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:importantForAutofill="no"
-                            android:inputType="textNoSuggestions|textVisiblePassword"
-                            android:singleLine="true" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
+                            android:textAppearance="?attr/textAppearanceTitleSmall" />
+                        <TextView
+                            android:id="@+id/fix_detail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textAppearance="?attr/textAppearanceBodyMedium" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/fix_button"
+                            style="@style/Widget.NavBridge.Button.Ink"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_ready"
+                    style="@style/Widget.NavBridge.Card.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
+                        android:orientation="vertical"
+                        android:padding="16dp">
+                        <TextView
+                            android:id="@+id/ready_watch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceTitleSmall" android:drawablePadding="10dp" app:drawableStartCompat="@drawable/ic_watch_24dp" app:drawableTint="@color/step_done" android:gravity="center_vertical"/>
+                        <TextView
+                            android:id="@+id/ready_how"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/ride_ready_how"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textAppearance="?attr/textAppearanceBodyMedium" />
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/key_cancel"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:text="@string/cancel"
-                            android:visibility="gone" />
-
-                        <Space
-                            android:layout_width="0dp"
-                            android:layout_height="1dp"
-                            android:layout_weight="1" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/key_help"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:text="@string/hd_maps_help"
-                            app:icon="@drawable/ic_open_in_new_24dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/key_save"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/save_key"
-                            app:cornerRadius="24dp" />
+                            android:id="@+id/demo"
+                            style="@style/Widget.NavBridge.Button.Lime"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/demo_start" />
                     </LinearLayout>
-                </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/eco_mode_switch"
+                </com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_riding"
+                    style="@style/Widget.NavBridge.Card.Riding"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Battery Saver (Turn arrows only)"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Skips map picture downloads to save phone battery and mobile data."
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/tab_you"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="true"
-            android:fillViewport="true"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="20dp"
-                android:paddingBottom="28dp">
-
-        <!-- 2. TRIAL CARD -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_trial"
-            style="@style/Widget.NavBridge.Card.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="Trial"
-                        android:src="@drawable/ic_key_24dp"
-                        app:tint="?attr/colorPrimary" />
-
-                    <TextView
-                        android:id="@+id/trial_title"
-                        android:layout_width="0dp"
+                    android:layout_marginTop="20dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="NavMap trial"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/trial_status"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+                        <TextView
+                            android:id="@+id/riding_distance"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/wise_lime"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        <TextView
+                            android:id="@+id/riding_instruction"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textColor="@color/wise_white"
+                            android:textAppearance="?attr/textAppearanceTitleLarge" />
+                        <TextView
+                            android:id="@+id/riding_trip"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textColor="@color/riding_muted"
+                            android:textAppearance="?attr/textAppearanceBodyMedium" />
+                        <TextView
+                            android:id="@+id/riding_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:textColor="@color/riding_muted"
+                            android:textAppearance="?attr/textAppearanceBodySmall" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/riding_button"
+                            style="@style/Widget.NavBridge.Button.OnDark"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView><LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/trial_detail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:lineSpacingExtra="2dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/trial_unlock"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/unlock_navmap"
-                    app:cornerRadius="24dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:gravity="end|center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/trial_help"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:text="@string/how_to_unlock" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/trial_paid"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:text="@string/already_paid" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-        <!-- 5. PRIVACY & TERMS CARD -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.NavBridge.Card.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="Privacy"
-                        android:src="@drawable/ic_security_24dp"
-                        app:tint="?attr/colorPrimary" />
-
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical">
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/note_trial"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/privacy"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/privacy_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/privacy_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:lineSpacingExtra="2dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/privacy_button"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:layout_gravity="end"
-                    android:layout_marginTop="8dp"
-                    app:cornerRadius="24dp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-        <!-- 6. ADMIN ONLY: LAST NOTIFICATION INSPECTOR -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_last_notification"
-            style="@style/Widget.NavBridge.Card.Terminal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="Notification debug"
-                        android:src="@drawable/ic_terminal_24dp"
-                        app:tint="#81C995" />
-
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="4dp"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/note_notifications"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/last_notification"
-                        android:textAppearance="?attr/textAppearanceTitleSmall"
-                        android:textColor="#FFFFFF"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/last_notification"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="monospace"
-                    android:lineSpacingExtra="2dp"
-                    android:textColor="@color/admin_terminal_text"
-                    android:textIsSelectable="true"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-        <!-- 7. ADMIN ONLY: DEVELOPER LOG TERMINAL -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_log"
-            style="@style/Widget.NavBridge.Card.Terminal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="24dp"
-            app:contentPadding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="Terminal"
-                        android:src="@drawable/ic_terminal_24dp"
-                        app:tint="#81C995" />
-
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="4dp"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
                     <TextView
-                        android:id="@+id/admin_mode_title"
-                        android:layout_width="0dp"
+                        android:id="@+id/note_key"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="@string/admin_mode_title"
-                        android:textAppearance="?attr/textAppearanceTitleSmall"
-                        android:textColor="#FFFFFF"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/exit_admin"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="36dp"
-                        android:text="@string/exit_admin_mode"
-                        android:textColor="#F28B82" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/copy_log"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="36dp"
-                        android:text="@string/copy"
-                        android:textColor="#8AB4F8"
-                        app:icon="@drawable/ic_content_copy_24dp"
-                        app:iconTint="#8AB4F8" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/log"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="4dp"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                    </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/tab_watch"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="monospace"
-                    android:lineSpacingExtra="2dp"
-                    android:textColor="@color/admin_terminal_text"
-                    android:textIsSelectable="true"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-
-    </FrameLayout>
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottom_nav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        android:elevation="0dp"
-        app:itemActiveIndicatorStyle="@style/Widget.NavBridge.NavIndicator"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_nav" />
-</LinearLayout>
+                    android:layout_height="match_parent"
+                    android:fillViewport="true"
+                    android:visibility="gone">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="20dp"
+                        android:paddingTop="20dp"
+                        android:paddingBottom="28dp">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/watch_title"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/watch_sub"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+                        <com.google.android.material.card.MaterialCardView
+                            style="@style/Widget.NavBridge.Card.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+                                <include android:id="@+id/row_garmin" layout="@layout/item_row" />
+                            <include android:id="@+id/row_watch" layout="@layout/item_row" />
+                        <include android:id="@+id/row_navmap" layout="@layout/item_row" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView><com.google.android.material.button.MaterialButton
+                            android:id="@+id/watch_details_toggle"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/details_show" android:layout_marginTop="8dp"/>
+                        <TextView
+                            android:id="@+id/watch_details"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textAppearance="?attr/textAppearanceBodySmall" android:visibility="gone" android:textIsSelectable="true" android:paddingHorizontal="12dp"/>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/pair_watch"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/pair_again" android:visibility="gone"/>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/battery_help"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/battery_help" android:gravity="start|center_vertical"/>
+                    </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/tab_setup"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fillViewport="true"
+                    android:visibility="gone">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="20dp"
+                        android:paddingTop="20dp"
+                        android:paddingBottom="28dp">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/setup_title"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                        <TextView
+                            android:id="@+id/setup_progress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textAppearance="?attr/textAppearanceBodyLarge" />
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/setup_bar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:importantForAccessibility="no"
+                            android:max="3"
+                            app:indicatorColor="@color/step_done"
+                            app:trackColor="@color/progress_track"
+                            app:trackCornerRadius="4dp"
+                            app:trackThickness="8dp" />
+                        <com.google.android.material.card.MaterialCardView
+                            style="@style/Widget.NavBridge.Card.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/setup_needed"
+                                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+                                <include android:id="@+id/row_terms" layout="@layout/item_row" />
+                            <include android:id="@+id/row_access" layout="@layout/item_row" />
+                        <LinearLayout
+                                    android:id="@+id/access_tip"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingStart="38dp">
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/access_tip"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textAppearance="?attr/textAppearanceBodySmall" />
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/access_tip_button"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:minHeight="48dp"
+                                        android:text="@string/access_tip_button" />
+                                    </LinearLayout><include android:id="@+id/row_link" layout="@layout/item_row" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+                                style="@style/Widget.NavBridge.Card.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp">
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:padding="16dp">
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/setup_extras"
+                                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                                    <include android:id="@+id/row_notifications" layout="@layout/item_row" />
+                                <include android:id="@+id/row_key" layout="@layout/item_row" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+                        </LinearLayout>
+                    </androidx.core.widget.NestedScrollView>
+                    <androidx.core.widget.NestedScrollView
+                        android:id="@+id/tab_you"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:fillViewport="true"
+                        android:visibility="gone">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="20dp"
+                            android:paddingTop="20dp"
+                            android:paddingBottom="28dp">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/you_title"
+                                android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                            <com.google.android.material.card.MaterialCardView
+                                android:id="@+id/card_trial"
+                                style="@style/Widget.NavBridge.Card.Hero"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp">
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:padding="16dp">
+                                    <TextView
+                                        android:id="@+id/trial_title"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                                    <TextView
+                                        android:id="@+id/trial_detail"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="6dp"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textAppearance="?attr/textAppearanceBodyMedium" />
+                                    <TextView
+                                        android:id="@+id/trial_buy"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="6dp"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textAppearance="?attr/textAppearanceBodyMedium" />
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/trial_unlock"
+                                        style="@style/Widget.NavBridge.Button.Lime"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="12dp"
+                                        android:text="@string/unlock_navmap" />
+                                    <LinearLayout
+                                        android:id="@+id/trial_links"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal">
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/trial_help"
+                                            style="@style/Widget.Material3.Button.TextButton"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:minHeight="48dp"
+                                            android:text="@string/how_to_unlock" />
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/trial_paid"
+                                            style="@style/Widget.Material3.Button.TextButton"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:minHeight="48dp"
+                                            android:text="@string/already_paid" />
+                                        </LinearLayout>
+                                        </LinearLayout>
+                                    </com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+                                        style="@style/Widget.NavBridge.Card.Outlined"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="12dp">
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="vertical"
+                                            android:padding="16dp">
+                                            <TextView
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/riding_prefs"
+                                                android:textAppearance="?attr/textAppearanceTitleMedium" />
+                                            <TextView
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="10dp"
+                                                android:text="@string/travel_by"
+                                                android:textColor="?attr/colorOnSurfaceVariant"
+                                                android:textAppearance="?attr/textAppearanceBodySmall" />                <com.google.android.material.chip.ChipGroup
+                                                android:id="@+id/modes"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="4dp"
+                                                app:selectionRequired="true"
+                                                app:singleSelection="true">
+                                                <com.google.android.material.chip.Chip
+                                                    android:id="@+id/mode_auto"
+                                                    style="@style/Widget.Material3.Chip.Filter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="@string/mode_auto"
+                                                    app:chipCornerRadius="8dp"
+                                                    app:chipIcon="@drawable/ic_auto_mode_24dp" />
+                                                <com.google.android.material.chip.Chip
+                                                    android:id="@+id/mode_car"
+                                                    style="@style/Widget.Material3.Chip.Filter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="@string/mode_car"
+                                                    app:chipCornerRadius="8dp"
+                                                    app:chipIcon="@drawable/ic_directions_car_24dp" />
+                                                <com.google.android.material.chip.Chip
+                                                    android:id="@+id/mode_motorbike"
+                                                    style="@style/Widget.Material3.Chip.Filter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="@string/mode_motorbike"
+                                                    app:chipCornerRadius="8dp"
+                                                    app:chipIcon="@drawable/ic_two_wheeler_24dp" />
+                                                <com.google.android.material.chip.Chip
+                                                    android:id="@+id/mode_bicycle"
+                                                    style="@style/Widget.Material3.Chip.Filter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="@string/mode_bicycle"
+                                                    app:chipCornerRadius="8dp"
+                                                    app:chipIcon="@drawable/ic_directions_bike_24dp" />
+                                                <com.google.android.material.chip.Chip
+                                                    android:id="@+id/mode_walk"
+                                                    style="@style/Widget.Material3.Chip.Filter"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:text="@string/mode_walk"
+                                                    app:chipCornerRadius="8dp"
+                                                    app:chipIcon="@drawable/ic_directions_walk_24dp" />
+                                            </com.google.android.material.chip.ChipGroup><TextView
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="4dp"
+                                                android:text="@string/route_line_how"
+                                                android:textColor="?attr/colorOnSurfaceVariant"
+                                                android:textAppearance="?attr/textAppearanceBodySmall" />
+                                            <com.google.android.material.materialswitch.MaterialSwitch
+                                                android:id="@+id/eco_mode_switch"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="8dp"
+                                                android:minHeight="48dp"
+                                                android:text="@string/eco_title"
+                                                android:textAppearance="?attr/textAppearanceTitleSmall" />
+                                            <TextView
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/eco_detail"
+                                                android:textColor="?attr/colorOnSurfaceVariant"
+                                                android:textAppearance="?attr/textAppearanceBodySmall" />
+                                            <include android:id="@+id/row_you_key" layout="@layout/item_row" />
+                                        </LinearLayout>
+                                    </com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+                                        style="@style/Widget.NavBridge.Card.Outlined"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="12dp">
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="vertical"
+                                            android:padding="16dp">
+                                            <TextView
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/privacy"
+                                                android:textAppearance="?attr/textAppearanceTitleMedium" />
+                                            <include android:id="@+id/row_agreement" layout="@layout/item_row" />
+                                        <include android:id="@+id/row_uses" layout="@layout/item_row" />
+                                    <include android:id="@+id/row_policy" layout="@layout/item_row" />
+                                        </LinearLayout>
+                                    </com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+                                        style="@style/Widget.NavBridge.Card.Outlined"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="12dp">
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="vertical"
+                                            android:padding="16dp">
+                                            <TextView
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/help"
+                                                android:textAppearance="?attr/textAppearanceTitleMedium" />
+                                            <include android:id="@+id/row_help" layout="@layout/item_row" />
+                                        <TextView
+                                                android:id="@+id/version"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="4dp"
+                                                android:textColor="?attr/colorOnSurfaceVariant"
+                                                android:textAppearance="?attr/textAppearanceBodySmall" />
+                                        </LinearLayout>
+                                    </com.google.android.material.card.MaterialCardView>        <!-- 6. ADMIN ONLY: LAST NOTIFICATION INSPECTOR -->
+                                    <com.google.android.material.card.MaterialCardView
+                                        android:id="@+id/card_last_notification"
+                                        style="@style/Widget.NavBridge.Card.Terminal"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="16dp"
+                                        app:cardCornerRadius="24dp"
+                                        app:contentPadding="16dp">
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="vertical">
+                                            <LinearLayout
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:gravity="center_vertical"
+                                                android:orientation="horizontal">
+                                                <ImageView
+                                                    android:layout_width="18dp"
+                                                    android:layout_height="18dp"
+                                                    android:contentDescription="@string/admin_notification"
+                                                    android:src="@drawable/ic_terminal_24dp"
+                                                    app:tint="#81C995" />
+                                                <TextView
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_marginStart="8dp"
+                                                    android:text="@string/last_notification"
+                                                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                                                    android:textColor="#FFFFFF"
+                                                    android:textStyle="bold" />
+                                            </LinearLayout>
+                                            <TextView
+                                                android:id="@+id/last_notification"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="8dp"
+                                                android:fontFamily="monospace"
+                                                android:lineSpacingExtra="2dp"
+                                                android:textColor="@color/admin_terminal_text"
+                                                android:textIsSelectable="true"
+                                                android:textSize="12sp" />
+                                        </LinearLayout>
+                                    </com.google.android.material.card.MaterialCardView>
+                                    <!-- 7. ADMIN ONLY: DEVELOPER LOG TERMINAL -->
+                                    <com.google.android.material.card.MaterialCardView
+                                        android:id="@+id/card_log"
+                                        style="@style/Widget.NavBridge.Card.Terminal"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="16dp"
+                                        app:cardCornerRadius="24dp"
+                                        app:contentPadding="16dp">
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="vertical">
+                                            <LinearLayout
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:gravity="center_vertical"
+                                                android:orientation="horizontal">
+                                                <ImageView
+                                                    android:layout_width="18dp"
+                                                    android:layout_height="18dp"
+                                                    android:contentDescription="@string/admin_log"
+                                                    android:src="@drawable/ic_terminal_24dp"
+                                                    app:tint="#81C995" />
+                                                <TextView
+                                                    android:id="@+id/admin_mode_title"
+                                                    android:layout_width="0dp"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_marginStart="8dp"
+                                                    android:layout_weight="1"
+                                                    android:text="@string/admin_mode_title"
+                                                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                                                    android:textColor="#FFFFFF"
+                                                    android:textStyle="bold" />
+                                                <com.google.android.material.button.MaterialButton
+                                                    android:id="@+id/exit_admin"
+                                                    style="@style/Widget.Material3.Button.TextButton"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="36dp"
+                                                    android:text="@string/exit_admin_mode"
+                                                    android:textColor="#F28B82" />
+                                                <com.google.android.material.button.MaterialButton
+                                                    android:id="@+id/copy_log"
+                                                    style="@style/Widget.Material3.Button.TextButton"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="36dp"
+                                                    android:text="@string/copy"
+                                                    android:textColor="#8AB4F8"
+                                                    app:icon="@drawable/ic_content_copy_24dp"
+                                                    app:iconTint="#8AB4F8" />
+                                            </LinearLayout>
+                                            <TextView
+                                                android:id="@+id/log"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="8dp"
+                                                android:fontFamily="monospace"
+                                                android:lineSpacingExtra="2dp"
+                                                android:textColor="@color/admin_terminal_text"
+                                                android:textIsSelectable="true"
+                                                android:textSize="11sp" />
+                                        </LinearLayout>
+                                    </com.google.android.material.card.MaterialCardView>
+                                </LinearLayout>
+                            </androidx.core.widget.NestedScrollView>
+                            <androidx.core.widget.NestedScrollView
+                                android:id="@+id/onboarding"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:fillViewport="true"
+                                android:visibility="gone">
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingHorizontal="20dp"
+                                    android:paddingTop="20dp"
+                                    android:paddingBottom="28dp">
+                                    <TextView
+                                        android:id="@+id/onb_step"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textAppearance="?attr/textAppearanceBodySmall" />
+                                    <TextView
+                                        android:id="@+id/onb_title"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="12dp"
+                                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+                                    <TextView
+                                        android:id="@+id/onb_body"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="16dp"
+                                        android:textColor="?attr/colorOnSurfaceVariant"
+                                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/onb_primary"
+                                        style="@style/Widget.NavBridge.Button.Lime"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="28dp"
+                                        />
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/onb_secondary"
+                                        style="@style/Widget.Material3.Button.TextButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:minHeight="48dp"
+                                        android:text="@string/skip" android:layout_gravity="center_horizontal" android:layout_marginTop="4dp"/>
+                                </LinearLayout>
+                            </androidx.core.widget.NestedScrollView>
+                        </FrameLayout>
+                        <com.google.android.material.bottomnavigation.BottomNavigationView
+                            android:id="@+id/bottom_nav"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/colorSurface"
+                            android:elevation="0dp"
+                            app:itemActiveIndicatorStyle="@style/Widget.NavBridge.NavIndicator"
+                            app:itemIconTint="@color/nav_icon"
+                            app:labelVisibilityMode="labeled"
+                            app:menu="@menu/bottom_nav" />
+                    </LinearLayout>

@@ -5,7 +5,7 @@ package com.cubevg.navmap.core
  * up its own token the first time it runs and sends it as "k" with every /nav request. While pairing is open, the
  * first well-formed token is kept; after that only that watch gets answers, because they show where the rider is
  * going and carry the Google Maps key, and any app on the phone can connect to 127.0.0.1. NavBridge opens pairing
- * for [WINDOW_MS] when it's on screen, when setup.sh asks, and when it asks the watch to open NavMap.
+ * for [WINDOW_MS] when it's on screen and when it asks the watch to open NavMap.
  *
  * NavMap 0.13+ also sends a fingerprint of its token ([fingerprint]) in the hello it sends through Garmin Connect
  * ([offer]); not the token, as any phone app can listen to those. While pairing is open, a NavMap whose token matches

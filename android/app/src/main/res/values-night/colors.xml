@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same meanings on a dark page: the light theme's dark green and brown would vanish here. -->
+    <color name="step_done">#9FE870</color>
+    <color name="step_todo">#FFC46B</color>
+    <color name="step_optional">#9AA096</color>
+    <color name="fix_bg">#33270F</color>
+    <color name="fix_stroke">#8A6420</color>
+    <color name="fix_button">#FFC46B</color>
+    <color name="fix_button_text">#0E0F0C</color>
+    <color name="riding_bg">#191B17</color>
+    <color name="progress_track">#30362D</color>
+</resources>

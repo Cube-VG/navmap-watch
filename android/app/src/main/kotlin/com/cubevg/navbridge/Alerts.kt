@@ -37,10 +37,12 @@ object Alerts {
         ) {
             return false
         }
+        val sell = StoreLinks.canSell(context)
+        val price = context.getString(R.string.price_once)
         val (title, text) = when (kind) {
-            "2d" -> "2 days left in your NavMap trial" to "Unlock once for ₹199 / $1.99 and keep it for good. No subscription."
-            "ended" -> "Your NavMap trial has ended" to "Unlock NavMap in the Connect IQ Store, then reopen it."
-            else -> "Last day of your NavMap trial" to "Unlock once for ₹199 / $1.99 and keep it for good."
+            "2d" -> "2 days left in your NavMap trial" to if (sell) "Unlock once for $price and keep it for good. No subscription." else "The watch app locks when the trial ends."
+            "ended" -> "Your NavMap trial has ended" to if (sell) "Unlock NavMap in the Connect IQ Store, then reopen it." else "The watch app is locked."
+            else -> "Last day of your NavMap trial" to if (sell) "Unlock once for $price and keep it for good." else "The watch app locks tomorrow."
         }
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -58,7 +60,7 @@ object Alerts {
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .addAction(0, "Unlock NavMap", unlock)
+        if (sell) builder.addAction(0, context.getString(R.string.unlock_navmap), unlock)
         NotificationManagerCompat.from(context).notify(TRIAL_ID, builder.build())
         return true
     }

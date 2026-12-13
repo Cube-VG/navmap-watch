@@ -27,13 +27,13 @@ object Consent {
             "<p><b>What NavBridge uses</b><br>" +
             "• Google Maps’ navigation notification: the next turn, the distance and the arrival time, to show them " +
             "on the watch.<br>" +
-            "• Your location: where your watch is while NavMap is open, and where your phone is when you share a " +
-            "place with NavBridge. It goes to Google for the route line and the map pictures, which Garmin Connect " +
+            "• Your location: where your watch is while NavMap is open. It goes to Google for the route line and the map pictures, which Garmin Connect " +
             "fetches for the watch, possibly through Garmin’s servers. NavBridge doesn’t save it, doesn’t combine " +
             "it with other providers’ data, and forgets it when you withdraw.</p>" +
             "<p><b>What reaches the makers</b><br>" +
             "If NavBridge crashes, a crash report goes to us through Google’s Firebase Crashlytics: where in the " +
-            "app it failed, your phone model, and the Android and app versions. It carries no location, " +
+            "app it failed, your phone model, the Android and app versions, and a random id for this install. It " +
+            "carries no location, " +
             "destination, turn or key. Nothing else is sent to us: there’s no account, and no analytics.</p>" +
             "<p>Your use of Google Maps features and content is subject to the " +
             "<a href=\"$TERMS_URL\">Google Maps End User Additional Terms of Service</a> and the " +
@@ -51,20 +51,30 @@ object Consent {
     /** Asks with the whole text; [onAnswer] runs after either button. */
     fun ask(activity: Activity, onAnswer: () -> Unit): AlertDialog {
         val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle("Before you start")
+            .setTitle(R.string.consent_title)
             .setMessage(text())
             .setCancelable(false)
-            .setPositiveButton("Agree") { _, _ ->
+            .setPositiveButton(R.string.agree) { _, _ ->
                 agree(activity)
                 onAnswer()
             }
-            .setNegativeButton("Not now") { _, _ -> onAnswer() }
+            .setNegativeButton(R.string.not_now) { _, _ -> onAnswer() }
             .show()
         dialog.findViewById<TextView>(android.R.id.message)?.let(::linkify)
         return dialog
     }
 
-    private fun agree(context: Context) {
+    /** The whole text, to read again: nothing to answer. */
+    fun show(activity: Activity) {
+        val dialog = MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.row_uses)
+            .setMessage(text())
+            .setPositiveButton(R.string.close, null)
+            .show()
+        dialog.findViewById<TextView>(android.R.id.message)?.let(::linkify)
+    }
+
+    fun agree(context: Context) {
         Prefs.setConsented(context, true)
         // A NavMap that was told to wait for this pairs with its next poll.
         NavServer.pairing.openWindow()

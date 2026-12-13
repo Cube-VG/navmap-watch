@@ -56,6 +56,11 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        // The screen tests draw the real layouts with the real theme and fonts.
+        unitTests.isIncludeAndroidResources = true
+    }
+
     lint {
         // Sideloaded app: no Play Store policy checks.
         disable += setOf("BatteryLife", "QueryAllPackagesPermission")
@@ -74,4 +79,8 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-crashlytics")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.test:core:1.7.0")
 }

@@ -24,8 +24,8 @@ object Prefs {
 
     /**
      * The user's own Google Maps key, "" until set: the route line comes from the Routes API with it, and NavMap gets
-     * it for the map pictures (see NavEndpoint.withMapsKey). setup.sh sets it over adb (see [SetupProvider]), or it's
-     * typed in. Nothing is built in. Kept under its old name, from when only the route line used it.
+     * it for the map pictures (see NavEndpoint.withMapsKey). It is pasted in
+     * by the user; nothing is built in. Kept under its old name, from when only the route line used it.
      */
     fun mapsKey(context: Context): String = prefs(context).getString("routes_key", null)?.trim().orEmpty()
 
@@ -132,6 +132,13 @@ object Prefs {
     }
 
     /** Battery saver mode: turn arrows and route polyline only, no static map downloads to save phone battery & data. */
+    /** First run is over: finished, skipped, or never needed. */
+    fun onboarded(context: Context): Boolean = prefs(context).getBoolean("onboarded", false)
+
+    fun setOnboarded(context: Context) {
+        prefs(context).edit().putBoolean("onboarded", true).apply()
+    }
+
     fun ecoMode(context: Context): Boolean = prefs(context).getBoolean("eco_mode", false)
 
     fun setEcoMode(context: Context, enabled: Boolean) {
