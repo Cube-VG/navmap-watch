@@ -31,7 +31,10 @@ object Consent {
             "place with NavBridge. It goes to Google for the route line and the map pictures, which Garmin Connect " +
             "fetches for the watch, possibly through Garmin’s servers. NavBridge doesn’t save it, doesn’t combine " +
             "it with other providers’ data, and forgets it when you withdraw.</p>" +
-            "<p>Nothing is sent to the makers of NavBridge and NavMap: there’s no account and no server of ours.</p>" +
+            "<p><b>What reaches the makers</b><br>" +
+            "If NavBridge crashes, a crash report goes to us through Google’s Firebase Crashlytics: where in the " +
+            "app it failed, your phone model, and the Android and app versions. It carries no location, " +
+            "destination, turn or key. Nothing else is sent to us: there’s no account, and no analytics.</p>" +
             "<p>Your use of Google Maps features and content is subject to the " +
             "<a href=\"$TERMS_URL\">Google Maps End User Additional Terms of Service</a> and the " +
             "<a href=\"$PRIVACY_URL\">Google Privacy Policy</a>.</p>" +

@@ -112,7 +112,7 @@ object Simulator {
     private fun post(title: String, sub: String?, turn: Turn, text: String? = null) {
         val raw = RawNotification(MapsNotificationParser.MAPS_PACKAGE, title, text, sub, MapsNotificationParser.CATEGORY_NAVIGATION, true)
         val info = MapsNotificationParser.parse(raw) ?: return
-        NavSession.onNav(info, arrows[turn])
+        NavSession.onNav(info, arrows[turn], fromSimulator = true)
     }
 
     private fun remaining(): Double = left + steps.drop(step + 1).sumOf { it.meters }

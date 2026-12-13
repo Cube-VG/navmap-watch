@@ -1,0 +1,43 @@
+# Runs every test in the repo on each push and pull request, so a change that breaks one is seen before a release.
+# The watch app is not built here: the Connect IQ SDK is not downloadable without a Garmin sign-in.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phone:
+    name: Phone app (shared logic tests, app compiles)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and build
+        working-directory: android
+        run: ./gradlew --console=plain :core:test :app:assembleDebug
+
+  unlock:
+    name: Payment service
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        working-directory: unlock
+        run: node --test

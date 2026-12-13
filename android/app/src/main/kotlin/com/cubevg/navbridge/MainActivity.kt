@@ -47,9 +47,6 @@ class MainActivity : AppCompatActivity() {
     private val TICK_LIVE_MS = 1_000L
     private val TICK_IDLE_MS = 5_000L
 
-    /** The Crashlytics custom keys last sent, so the redraw loop doesn't rewrite values that haven't changed. */
-    private var crashKeys: Triple<Boolean, Boolean, String>? = null
-
     private lateinit var sessionStatus: TextView
     private lateinit var sessionDetail: TextView
     private lateinit var simulate: MaterialButton
@@ -508,20 +505,6 @@ class MainActivity : AppCompatActivity() {
         cardLog.isVisible = admin
         if (admin) {
             log.text = DebugLog.lines().takeLast(80).reversed().joinToString("\n")
-        }
-
-        // Only when they actually change: render() runs on every tick, and writing custom keys once a second gave
-        // Crashlytics thousands of no-op writes an hour for values that change once a session.
-        val keys = Triple(admin, hasKey, Prefs.travelMode(this).name)
-        if (keys != crashKeys) {
-            crashKeys = keys
-            try {
-                val crashlytics = com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
-                crashlytics.setCustomKey("is_admin", admin)
-                crashlytics.setCustomKey("has_maps_key", hasKey)
-                crashlytics.setCustomKey("travel_mode", keys.third)
-            } catch (_: Throwable) {
-            }
         }
     }
 

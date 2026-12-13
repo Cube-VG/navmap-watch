@@ -24,6 +24,17 @@ class WatchProtocolTest {
     }
 
     @Test
+    fun demoRideTurnsAreMarkedOnEveryPathAndRealOnesNever() {
+        val poll = WatchProtocol.poll("ah=1234&rv=77")
+        assertEquals(1, WatchProtocol.nav(1, info, null, 0, sendArrow = false, simulated = true)["sim"])
+        assertEquals(1, WatchProtocol.navReply(info, null, 1234, null, 77, poll, simulated = true)["sim"])
+        assertEquals(1, WatchProtocol.compactNavReply(info, null, 1234, null, 77, poll, simulated = true)["sim"])
+        assertFalse(WatchProtocol.nav(1, info, null, 0, sendArrow = false).containsKey("sim"))
+        assertFalse(WatchProtocol.navReply(info, null, 1234, null, 77, poll).containsKey("sim"))
+        assertFalse(WatchProtocol.compactNavReply(info, null, 1234, null, 77, poll).containsKey("sim"))
+    }
+
+    @Test
     fun navWithoutArrowOrDistance() {
         val m = WatchProtocol.nav(1, info.copy(distance = null), null, 0, sendArrow = false)
         assertFalse(m.containsKey("a"))

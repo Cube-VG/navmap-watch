@@ -92,6 +92,7 @@ object NavSession : CiqBridge.Listener {
         private set
 
     private var arrow: IntArray? = null
+    private var simulated = false // [latest] is the demo ride's: the watch is told, so its trial doesn't start
     private var arrowHash = 0
     private var deliveredArrowHash = -1
     private var navDirty = false
@@ -149,7 +150,8 @@ object NavSession : CiqBridge.Listener {
     // ---- Google Maps ----
 
     /** A navigation notification from Google Maps (or the simulator) was posted or updated. */
-    fun onNav(info: NavInfo, arrowBits: IntArray?) {
+    fun onNav(info: NavInfo, arrowBits: IntArray?, fromSimulator: Boolean = false) {
+        simulated = fromSimulator
         main.removeCallbacks(endNow)
         main.removeCallbacks(giveUpEnd)
         main.removeCallbacks(cardStale)
@@ -525,8 +527,8 @@ object NavSession : CiqBridge.Listener {
         val info = latest
         val reply = when {
             info == null -> WatchProtocol.notNavigatingReply(if (endedAt > 0) now - endedAt else null, endArrived)
-            poll.compact -> WatchProtocol.compactNavReply(info, arrow, arrowHash, routeText, routeVersion, poll)
-            else -> WatchProtocol.navReply(info, arrow, arrowHash, route, routeVersion, poll)
+            poll.compact -> WatchProtocol.compactNavReply(info, arrow, arrowHash, routeText, routeVersion, poll, simulated)
+            else -> WatchProtocol.navReply(info, arrow, arrowHash, route, routeVersion, poll, simulated)
         }
         val cm = CreditProbe.get(poll.position, poll.zoom, Prefs.mapsKey(context))
         return if (cm != null && poll.creditW != cm.width) {
@@ -599,6 +601,8 @@ object NavSession : CiqBridge.Listener {
 
     private fun pump() {
         if (inFlight || (!watchReady && !appOpen)) return
+        // The same rule as NavServer's replies: no turn, line or position request leaves before the user has agreed.
+        if (!Prefs.consented(context)) return
         val device = watch ?: return
         val info = latest
         val kind: Kind
@@ -615,7 +619,7 @@ object NavSession : CiqBridge.Listener {
             }
             watchReady && navDirty && info != null && !pollsFresh -> {
                 kind = Kind.NAV
-                message = WatchProtocol.nav(++seq, info, arrow, arrowHash, sendArrow = arrowHash != deliveredArrowHash)
+                message = WatchProtocol.nav(++seq, info, arrow, arrowHash, sendArrow = arrowHash != deliveredArrowHash, simulated = simulated)
             }
             idleDirty && !active -> {
                 kind = Kind.IDLE
@@ -673,6 +677,20 @@ object NavSession : CiqBridge.Listener {
         } else {
             failures++
             DebugLog.log("Send $kind failed: ${result ?: "timeout"}")
+            if (result in REFUSED) {
+                when (kind) {
+                    Kind.NAV -> if (latest === info) navDirty = false
+                    Kind.ROUTE -> if (route === sentRoute) routeDirty = false
+                    Kind.IDLE -> idleDirty = false
+                    Kind.WHERE -> whereDirty = false
+                    Kind.END -> if (endPending) {
+                        finish()
+                        return
+                    }
+                }
+                pump()
+                return
+            }
             if (result == IQMessageStatus.FAILURE_DEVICE_NOT_CONNECTED) {
                 // Resumes from onWatchConnected; the slow retry covers a missed connection event.
                 setStatus("Watch disconnected")
