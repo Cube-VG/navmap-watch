@@ -31,8 +31,8 @@ class NavBridgeService : Service() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(CHANNEL, "NavBridge running", NotificationManager.IMPORTANCE_LOW)
-            channel.description = "Keeps navigation running with the phone screen off"
+            val channel = NotificationChannel(CHANNEL, getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW)
+            channel.description = getString(R.string.service_text)
             channel.setShowBadge(false)
             nm.createNotificationChannel(channel)
         }
@@ -51,8 +51,8 @@ class NavBridgeService : Service() {
 
     private fun notification() = NotificationCompat.Builder(this, CHANNEL)
         .setSmallIcon(R.drawable.ic_stat_nav)
-        .setContentTitle("NavBridge is ready")
-        .setContentText("Keeps navigation running with the phone screen off.")
+        .setContentTitle(getString(R.string.service_title))
+        .setContentText(getString(R.string.service_text))
         .setContentIntent(
             PendingIntent.getActivity(
                 this, 0, Intent(this, MainActivity::class.java),

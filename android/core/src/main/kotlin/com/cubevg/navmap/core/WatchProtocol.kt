@@ -51,6 +51,8 @@ import kotlin.math.roundToInt
  *  - With c=1 (NavMap 0.6+) the answer while navigating is compact, see [NavCodec]: {"n":"dm|ah|rv|d|e|i"} with
  *    "A" (arrow runs) instead of "a" and "P" (encoded polyline) instead of "p", under the same rules; "" clears
  *    either. "end" and "idle" don't change.
+ *  - A turn from NavBridge's demo ride carries "sim":1, in a poll's reply and in a "nav" message alike. NavMap 0.20+
+ *    doesn't start its trial for one: the app promises the trial starts with the first real navigation.
  */
 object WatchProtocol {
     const val VERSION = 2
@@ -58,7 +60,7 @@ object WatchProtocol {
     const val HTTP_PATH = "/nav"
     const val END_SHOWN_MS = 60_000L
 
-    fun nav(seq: Int, info: NavInfo, arrow: IntArray?, arrowHash: Int, sendArrow: Boolean): Map<String, Any> {
+    fun nav(seq: Int, info: NavInfo, arrow: IntArray?, arrowHash: Int, sendArrow: Boolean, simulated: Boolean = false): Map<String, Any> {
         val m = linkedMapOf<String, Any>(
             "t" to "nav",
             "s" to seq,
@@ -69,6 +71,7 @@ object WatchProtocol {
             "ah" to arrowHash,
         )
         if (sendArrow) m["a"] = arrow?.toList() ?: emptyList<Int>()
+        if (simulated) m["sim"] = 1
         return m
     }
 
@@ -81,7 +84,7 @@ object WatchProtocol {
     fun idle(): Map<String, Any> = mapOf("t" to "idle")
 
     /** The answer to a poll while navigating: "a" only if the watch's arrow is stale, "p" only if its route line is. */
-    fun navReply(info: NavInfo, arrow: IntArray?, arrowHash: Int, route: List<Int>?, routeVersion: Int, poll: Poll): Map<String, Any> {
+    fun navReply(info: NavInfo, arrow: IntArray?, arrowHash: Int, route: List<Int>?, routeVersion: Int, poll: Poll, simulated: Boolean = false): Map<String, Any> {
         val m = linkedMapOf<String, Any>(
             "t" to "nav",
             "i" to info.instruction,
@@ -93,15 +96,17 @@ object WatchProtocol {
         )
         if (poll.arrowHash != arrowHash) m["a"] = arrow?.toList() ?: emptyList<Int>()
         if (poll.routeVersion != routeVersion) m["p"] = route ?: emptyList<Int>()
+        if (simulated) m["sim"] = 1
         return m
     }
 
     /** [navReply] for NavMap 0.6+, which asks with c=1: the turn as one line, the arrow and route line as text. */
-    fun compactNavReply(info: NavInfo, arrow: IntArray?, arrowHash: Int, routeText: String?, routeVersion: Int, poll: Poll): Map<String, Any> {
+    fun compactNavReply(info: NavInfo, arrow: IntArray?, arrowHash: Int, routeText: String?, routeVersion: Int, poll: Poll, simulated: Boolean = false): Map<String, Any> {
         val line = NavCodec.navLine(info.distance?.meters ?: -1, arrowHash, routeVersion, info.distance?.text ?: "", info.trip, info.instruction)
         val m = linkedMapOf<String, Any>("n" to line)
         if (poll.arrowHash != arrowHash) m["A"] = arrow?.let(NavCodec::arrow) ?: ""
         if (poll.routeVersion != routeVersion) m["P"] = routeText ?: ""
+        if (simulated) m["sim"] = 1
         return m
     }
 

@@ -17,7 +17,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Turns already work. HD maps add the full Google map on your watch."
+            android:text="@string/key_intro"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:lineSpacingExtra="3dp" />
 
@@ -38,7 +38,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Your Google account, your key"
+                    android:text="@string/key_own_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
                     android:textColor="@color/wise_ink"
                     android:textStyle="bold" />
@@ -47,7 +47,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Google gives 10,000 free map images a month. A billing account (card) is required for verification; normal use stays free."
+                    android:text="@string/key_own_detail"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="@color/wise_ink" />
             </LinearLayout>
@@ -57,7 +57,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Get a key, paste it, then tap Test key."
+            android:text="@string/key_steps"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:lineSpacingExtra="3dp" />
 
@@ -141,7 +141,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Restrictions: choose Maps Static API and Routes API under API restrictions. Set Application restrictions to None — the watch requests through Garmin Connect."
+            android:text="@string/key_restrictions"
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?android:attr/textColorSecondary"
             android:lineSpacingExtra="2dp" />

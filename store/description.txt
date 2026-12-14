@@ -37,7 +37,7 @@ SETUP
 4. For the blue route line, open a place in Google Maps, tap Share, and choose Navigate with NavMap.
 
 PRIVACY
-NavMap and NavBridge have no NavMap servers and no NavMap analytics. Location and route requests go directly from your phone to Google Maps Platform using your own API key. Anonymous crash and diagnostic reports are sent through Google Firebase Crashlytics. NavMap and NavBridge do not store your route history.
+NavMap and NavBridge have no NavMap servers and no NavMap analytics. Location and route requests go directly from your phone to Google Maps Platform using your own API key. If the phone app crashes, a crash report (stack trace, device model, Android version, app version) is sent through Google Firebase Crashlytics; no destinations, street names, log text or map key are attached. NavMap and NavBridge do not store your route history.
 
 Website and setup guide: https://navmap.download
 Privacy policy: https://navmap.download/privacy.html

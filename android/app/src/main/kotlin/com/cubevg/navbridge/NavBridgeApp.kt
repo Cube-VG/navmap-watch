@@ -1,10 +1,12 @@
 package com.cubevg.navbridge
 
 import android.app.Application
+import android.os.SystemClock
 
 class NavBridgeApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        startedAt = SystemClock.elapsedRealtime()
         LastExit.init(this)
         // No Material You: the lime is the brand, and a wallpaper-derived palette would repaint it.
         Alerts.createChannel(this)
@@ -14,5 +16,11 @@ class NavBridgeApp : Application() {
         CiqBridge.init(this)
         NavSession.init(this)
         NavServer.start(this)
+    }
+
+    companion object {
+        /** When this process started (elapsedRealtime): a few things aren't known for the first seconds. */
+        var startedAt = 0L
+            private set
     }
 }

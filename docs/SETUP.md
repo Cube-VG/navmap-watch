@@ -2,8 +2,6 @@
 
 For a guided overview, see the [website setup guide](https://navmap.download/setup.html). This page contains the detailed manual instructions. You need the same things as the [README](../README.md) lists.
 
-The older setup scripts expect precompiled watch files in GitHub releases. Those files are no longer included in the current release, so the default automatic download flow is unavailable. Developers should follow the [source-build guide](DEVELOPING.md).
-
 ## 1. Download the two apps
 - Download `NavBridge.apk`, the free phone app, from [the latest release](https://github.com/Cube-VG/navmap-watch/releases/latest).
 - Install NavMap from the [Connect IQ Store](https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab).
@@ -22,7 +20,7 @@ Turn arrows, road names, and vibration alerts work immediately without any key. 
 Install it from the [Connect IQ Store](https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab). The USB instructions below are for a watch package you built yourself for your device.
 
 1. Plug the watch into the computer with its charging cable. On Windows and Linux it shows up like a phone or a USB stick. On a Mac you need [OpenMTP](https://openmtp.ganeshrvel.com/) to open it.
-2. Copy the `.prg` file into the watch's **GARMIN** folder, then into **Apps**. If a NavMap file is there already, give the new file the same name so it replaces the old one (the setup scripts name it `NavMap.prg`). The watch takes a NavMap under a new name for a new app that must pair again, so delete any other NavMap file.
+2. Copy the `.prg` file into the watch's **GARMIN** folder, then into **Apps**. If a NavMap file is there already, give the new file the same name so it replaces the old one (`tools/build-watch.sh` names it `NavMap.prg`). The watch takes a NavMap under a new name for a new app that must pair again, so delete any other NavMap file.
 3. Unplug the watch. NavMap is now in the watch's list of activities and apps (press **START** on the watch face).
 
 ## 4. Install NavBridge

@@ -68,24 +68,28 @@
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="TextAppearance.NavBridge.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textSize">17sp</item>
         <item name="android:lineSpacingMultiplier">1.3</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="TextAppearance.NavBridge.Body" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textSize">15sp</item>
         <item name="android:lineSpacingMultiplier">1.3</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="TextAppearance.NavBridge.Small" parent="TextAppearance.Material3.BodySmall">
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textSize">13sp</item>
         <item name="android:lineSpacingMultiplier">1.3</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="TextAppearance.NavBridge.Label" parent="TextAppearance.Material3.LabelLarge">
@@ -118,6 +122,28 @@
         <item name="rippleColor">#33163300</item>
     </style>
 
+    <style name="Widget.NavBridge.Button.Ink">
+        <item name="backgroundTint">@color/fix_button</item>
+        <item name="android:textColor">@color/fix_button_text</item>
+        <item name="rippleColor">#33FFFFFF</item>
+    </style>
+
+    <!-- Small and quiet, but still a full 48dp to touch. -->
+    <style name="Widget.NavBridge.Button.Row" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.NavBridge.Label</item>
+    </style>
+
+    <style name="Widget.NavBridge.Button.OnDark" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.NavBridge.Button</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textColor">@color/wise_white</item>
+        <item name="strokeColor">@color/riding_stroke</item>
+        <item name="rippleColor">#33FFFFFF</item>
+        <item name="android:textAppearance">@style/TextAppearance.NavBridge.Label</item>
+    </style>
+
     <style name="Widget.NavBridge.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/wise_lime_pale</item>
     </style>
@@ -135,6 +161,30 @@
         <item name="cardBackgroundColor">@color/surface_light</item>
         <item name="strokeWidth">0dp</item>
         <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Something to fix: amber, with a border so it reads without the colour. -->
+    <style name="Widget.NavBridge.Card.Fix" parent="Widget.Material3.CardView.Filled">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.NavBridge.Card</item>
+        <item name="cardBackgroundColor">@color/fix_bg</item>
+        <item name="strokeColor">@color/fix_stroke</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- The mirror of the watch while riding: ink in both themes, like the watch face. -->
+    <style name="Widget.NavBridge.Card.Riding" parent="Widget.Material3.CardView.Filled">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.NavBridge.Card</item>
+        <item name="cardBackgroundColor">@color/riding_bg</item>
+        <item name="strokeColor">@color/riding_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Theme.NavBridge.Share" parent="Theme.Material3.DayNight.Dialog">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
     </style>
 
     <style name="Widget.NavBridge.Card.Terminal" parent="Widget.Material3.CardView.Filled">

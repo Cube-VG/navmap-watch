@@ -13,7 +13,7 @@ two-hour ride with the app open that is 7,200 full redraws and ~21,600 custom-ke
 once a session.
 
 Now the interval adapts: **1 s while a ride, a simulator run or a Garmin Connect handshake is live, 5 s when idle**, and
-the Crashlytics keys are written **only when they change**.
+the Crashlytics keys are gone altogether: crash reports now carry no custom keys (see [PRIVACY.md](PRIVACY.md)).
 
 ### 2. Screenshots are WebP
 
@@ -28,9 +28,8 @@ the Crashlytics keys are written **only when they change**.
 
 ### 3. Real-user timing
 
-- **Android:** Firebase Performance is enabled (`firebase-perf`), which adds automatic app-start, screen-render and
-  HTTP traces. The HTTP traces matter most — they show how slow Google's Routes and Static Maps calls are on real
-  phones and networks, which is the only place this app can be slow.
+- **Android:** none. Firebase Performance Monitoring was tried and then removed, so that the phone app sends nothing
+  but crash reports (see [PRIVACY.md](PRIVACY.md)).
 - **Website:** enable **Cloudflare Web Analytics** in the dashboard. It is free, cookieless, and for a proxied domain it
   needs **no code at all**.
 
@@ -66,6 +65,4 @@ If any of these ever becomes true — a backend for licence checks, say — the 
 
 ## How to look at the numbers once they exist
 
-- **Firebase console → Performance:** start-up time, screen render times, and per-request network traces, split by
-  device and country.
 - **Cloudflare → Web Analytics:** page views, LCP, INP and CLS from real browsers, no cookie banner needed.

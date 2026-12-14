@@ -5,12 +5,15 @@
 //   India pays with Razorpay; the rest of the world pays with PayPal. When the money is definitely ours we call
 //   Garmin's callbackUrl back with a one-legged OAuth1 signature. Garmin then marks NavMap unlocked for that account.
 //
-// Two rules this file exists to enforce:
+// Three rules this file exists to enforce:
 //   1. Unlock only after a verified provider signature/capture, never on the browser landing back here.
 //   2. Never unlock the same request twice. Retries and webhook redelivery are normal, and Garmin answers 409.
+//   3. Write `paid` down before calling Garmin, so a slow Garmin never loses a payment: the cron job retries it.
+//
+// Every request has one status (see state.js): pending -> paid -> unlocked, or paid -> failed when we give up.
 
 import { sign } from "./oauth1.js";
-import { createOrder, verifyPaymentSignature, verifyWebhook } from "./razorpay.js";
+import { createOrder, fetchPayment, verifyPaymentSignature, verifyWebhook } from "./razorpay.js";
 import {
   captureFromOrder,
   capturePayPalOrder,
@@ -18,9 +21,17 @@ import {
   getPayPalOrder,
   verifyPayPalWebhook,
 } from "./paypal.js";
-import { errorPage, internationalPage, paymentPage, paypalPage, thanksPage } from "./page.js";
+import { errorPage, internationalPage, paymentPage, paypalPage, statusPage } from "./page.js";
+import { nextStatus, parseRecord } from "./state.js";
 
 const KV_TTL = 60 * 60 * 24 * 90; // 90 days: long enough to answer "where is my unlock" questions
+// How long the cron job keeps asking Garmin before a paid request is handed to a person.
+const GIVE_UP_AFTER_MS = 24 * 60 * 60 * 1000;
+// Per cron run. Each retry is one Garmin call plus a few KV operations, and a free Worker gets 50 subrequests.
+const RETRY_BATCH = 8;
+// A `paid:` index key is written just before its record. Leave a young one alone so the cron job cannot delete it
+// in the gap between those two writes.
+const INDEX_GRACE_MS = 10 * 60 * 1000;
 
 /**
  * Cloudflare fills in request.cf.country. The header is a fallback for `wrangler dev` and tests; behind Cloudflare
@@ -73,12 +84,18 @@ export default {
       }
       if (url.pathname === "/razorpay/webhook" && request.method === "POST") return await handleWebhook(request, env);
       if (url.pathname === "/return" && request.method === "GET") return await handleReturn(url, env);
+      if (url.pathname === "/api/status" && request.method === "GET") return await handleStatus(url, env);
       return new Response("Not found", { status: 404 });
     } catch (error) {
       console.error("unlock service failed:", error?.stack ?? error);
       if (url.pathname.startsWith("/api/")) return json({ error: "The server could not complete that." }, 500);
       return page(errorPage("We couldn't complete that.", "Nothing has been charged."), 500);
     }
+  },
+
+  /** Cron: retry every request that is paid but not yet unlocked. */
+  async scheduled(_controller, env) {
+    await retryPaid(env);
   },
 };
 
@@ -110,82 +127,94 @@ async function handleUnlock(request, url, env) {
   if (!isGarminUrl(callbackUrl) || !isGarminUrl(appPageUrl)) {
     return page(errorPage("This link didn't come from the Connect IQ Store."), 400);
   }
-  const country = countryFrom(request, env);
-  const price = priceForCountry(country, env);
+  // A GET stores nothing: the record is written when the buyer presses Pay, so loading this page any number of
+  // times costs no KV writes.
+  const existing = await loadRecord(env, requestId);
+  if (existing && existing.status !== "pending") {
+    return page(statusPage({ status: existing.status, appPageUrl: existing.appPageUrl, requestId }));
+  }
+
+  // The first Pay press fixes the currency. After that the stored currency picks the checkout, not today's country:
+  // a rupee order shown with a PayPal button could never be paid.
+  const price = hasPrice(existing) ? existing : priceForCountry(countryFrom(request, env), env);
   if (!Number.isInteger(price.amount) || price.amount <= 0) {
     return page(errorPage("The price isn't configured correctly."), 500);
   }
+  const india = price.currency === "INR";
 
   // Razorpay cannot take international cards on this account. Keep USD behind the international gate until PayPal
   // is actually configured.
-  if (country !== "IN" && env.INTERNATIONAL_CHECKOUT !== "on") {
+  if (!india && env.INTERNATIONAL_CHECKOUT !== "on") {
     return page(internationalPage({ appPageUrl }));
   }
-  if (country === "IN" && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {
+  if (india && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)) {
     return page(
       errorPage("Payments aren't switched on yet.", "Razorpay keys are missing from this deployment."),
       503,
     );
   }
-  if (country !== "IN" && (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_CLIENT_SECRET)) {
+  if (!india && (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_CLIENT_SECRET)) {
     return page(
       errorPage("International payments aren't switched on yet.", "PayPal keys are missing from this deployment."),
       503,
     );
   }
 
-  let record;
-  let shouldSave = false;
-  const existing = await env.ORDERS.get(`req:${requestId}`);
+  const shown = { amount: price.amount, currency: price.currency, requestId, callbackUrl, appPageUrl };
+  return page(india ? paymentPage(shown) : paypalPage({ ...shown, clientId: env.PAYPAL_CLIENT_ID }));
+}
+
+async function loadRecord(env, requestId) {
+  const raw = await env.ORDERS.get(`req:${requestId}`);
+  return raw ? parseRecord(raw) : null;
+}
+
+function saveRecord(env, record) {
+  return env.ORDERS.put(`req:${record.requestId}`, JSON.stringify(record), { expirationTtl: KV_TTL });
+}
+
+const hasPrice = (record) => Boolean(record?.amount && record?.currency);
+
+/**
+ * The record a create-order call works on: the stored one, or a new one built from what the payment page sends on
+ * the first Pay press. A new record is not saved here; it is saved together with its order id, so a failed provider
+ * call writes nothing. `currency` is the one this checkout can take.
+ */
+async function recordForOrder(request, env, body, requestId, currency) {
+  const price = priceForCountry(countryFrom(request, env), env);
+  const existing = await loadRecord(env, requestId);
   if (existing) {
-    record = JSON.parse(existing);
-    if (record.status === "unlocked") return page(thanksPage({ appPageUrl, unlocked: true }));
-    // The first open decides the currency; changing country or network mid-flow must not create a different order.
-    if (!record.amount || !record.currency) {
-      record.amount = price.amount;
-      record.currency = price.currency;
-      shouldSave = true;
-    }
-  } else {
-    record = {
+    if (!hasPrice(existing)) Object.assign(existing, price);
+    return { record: existing };
+  }
+
+  const { callbackUrl, appPageUrl } = body;
+  if (!isGarminUrl(callbackUrl) || !isGarminUrl(appPageUrl)) {
+    return { refusal: json({ error: "Unknown unlock request." }, 404) };
+  }
+  if (price.currency !== currency) {
+    return { refusal: json({ error: "Your location changed. Reload this page and try again." }, 409) };
+  }
+  return {
+    record: {
       requestId,
       callbackUrl,
       appPageUrl,
       amount: price.amount,
       currency: price.currency,
-      country,
+      country: countryFrom(request, env),
       status: "pending",
       createdAt: Date.now(),
-    };
-    shouldSave = true;
-  }
+    },
+  };
+}
 
-  // The order itself is created by POST /api/create-order when the buyer presses Pay, so a slow or failed
-  // Razorpay call does not stop this page from rendering and the buyer can retry from the button. Do not rewrite an
-  // existing record here: another tab may have just attached an order id to it.
-  if (shouldSave) {
-    await env.ORDERS.put(`req:${requestId}`, JSON.stringify(record), { expirationTtl: KV_TTL });
-  }
-
-  if (country !== "IN") {
-    return page(
-      paypalPage({
-        amount: record.amount,
-        currency: record.currency,
-        requestId,
-        clientId: env.PAYPAL_CLIENT_ID,
-        appPageUrl,
-      }),
-    );
-  }
-
-  return page(
-    paymentPage({
-      amount: record.amount,
-      currency: record.currency,
-      requestId,
-    }),
-  );
+/** A buyer who has paid must never get a second order. */
+function alreadyPaidRefusal(record) {
+  if (record.status === "pending") return null;
+  const error =
+    record.status === "unlocked" ? "This unlock is already complete." : "This unlock is already paid for.";
+  return json({ error, status: record.status }, 409);
 }
 
 /** Creates the Razorpay order once per unlock request, then reuses it. */
@@ -211,7 +240,7 @@ async function ensureOrder(record, env) {
 
   record.orderId = order.id;
   record.orderCreatedAt = Date.now();
-  await env.ORDERS.put(`req:${record.requestId}`, JSON.stringify(record), { expirationTtl: KV_TTL });
+  await saveRecord(env, record);
   await env.ORDERS.put(`order:${order.id}`, record.requestId, { expirationTtl: KV_TTL });
   return record;
 }
@@ -227,13 +256,10 @@ async function handleCreateOrder(request, env) {
     return json({ error: "Missing requestId." }, 400);
   }
 
-  const raw = await env.ORDERS.get(`req:${requestId}`);
-  if (!raw) return json({ error: "Unknown unlock request." }, 404);
-
-  const record = JSON.parse(raw);
-  if (record.status === "unlocked") {
-    return json({ error: "This unlock is already complete." }, 409);
-  }
+  const { record, refusal } = await recordForOrder(request, env, body, requestId, "INR");
+  if (refusal) return refusal;
+  const paid = alreadyPaidRefusal(record);
+  if (paid) return paid;
   if (record.currency === "USD") {
     if (env.INTERNATIONAL_CHECKOUT !== "on") {
       return json({ error: "International checkout is not available yet." }, 503);
@@ -287,8 +313,36 @@ async function handleVerifyPayment(request, env) {
 
   const requestId = await env.ORDERS.get(`order:${orderId}`);
   if (!requestId) return json({ success: false, error: "Unknown order." }, 404);
+  const record = await loadRecord(env, requestId);
+  if (!record) return json({ success: false, error: "Unknown order." }, 404);
+  if (record.status !== "pending") return json({ success: true, status: record.status });
 
-  return json({ success: true });
+  // The signature proves Razorpay issued this payment id for our order, not that the money was captured. Ask
+  // Razorpay, so the unlock does not hang on a webhook that may be late or never configured. A payment that is
+  // not captured yet stays pending; the page asks again and the webhook still covers a closed tab.
+  let payment;
+  try {
+    payment = await fetchPayment({
+      keyId: env.RAZORPAY_KEY_ID,
+      keySecret: env.RAZORPAY_KEY_SECRET,
+      paymentId,
+    });
+  } catch (error) {
+    console.warn("could not read the Razorpay payment", requestId, error?.status ?? error?.message ?? error);
+    return json({ success: true, status: "pending" });
+  }
+  if (payment?.status !== "captured") return json({ success: true, status: "pending" });
+  if (
+    payment.order_id !== orderId ||
+    Number(payment.amount) !== record.amount ||
+    String(payment.currency).toUpperCase() !== record.currency
+  ) {
+    console.error("Razorpay payment does not match the order", requestId, payment.amount, payment.currency);
+    return json({ success: true, status: "pending" });
+  }
+
+  const result = await recordPayment(record, env, { paymentId, source: "razorpay-checkout" });
+  return json({ success: true, status: result.status });
 }
 
 async function handlePayPalCreateOrder(request, env) {
@@ -305,13 +359,10 @@ async function handlePayPalCreateOrder(request, env) {
     return json({ error: "Missing requestId." }, 400);
   }
 
-  const raw = await env.ORDERS.get(`req:${requestId}`);
-  if (!raw) return json({ error: "Unknown unlock request." }, 404);
-
-  const record = JSON.parse(raw);
-  if (record.status === "unlocked") {
-    return json({ error: "This unlock is already complete." }, 409);
-  }
+  const { record, refusal } = await recordForOrder(request, env, body, requestId, "USD");
+  if (refusal) return refusal;
+  const paid = alreadyPaidRefusal(record);
+  if (paid) return paid;
   if (record.currency !== "USD") {
     return json({ error: "PayPal is only used for USD payments." }, 400);
   }
@@ -336,7 +387,7 @@ async function handlePayPalCreateOrder(request, env) {
     if (!order?.id) throw new Error("PayPal returned no order id");
     record.paypalOrderId = order.id;
     record.paypalCreatedAt = Date.now();
-    await env.ORDERS.put(`req:${requestId}`, JSON.stringify(record), { expirationTtl: KV_TTL });
+    await saveRecord(env, record);
     await env.ORDERS.put(`paypal:${order.id}`, requestId, { expirationTtl: KV_TTL });
     return json({ order_id: order.id, amount: record.amount, currency: record.currency });
   } catch (error) {
@@ -366,12 +417,13 @@ async function handlePayPalCaptureOrder(request, env) {
     return json({ success: false, error: "Missing requestId or orderId." }, 400);
   }
 
-  const raw = await env.ORDERS.get(`req:${requestId}`);
-  if (!raw) return json({ success: false, error: "Unknown unlock request." }, 404);
-  const record = JSON.parse(raw);
+  const record = await loadRecord(env, requestId);
+  if (!record) return json({ success: false, error: "Unknown unlock request." }, 404);
   if (record.status === "unlocked" || (await env.ORDERS.get(`done:${requestId}`))) {
-    return json({ success: true, already: true });
+    return json({ success: true, already: true, status: "unlocked" });
   }
+  // Paid or failed: the money is already recorded. Never capture a second time.
+  if (record.status !== "pending") return json({ success: true, already: true, status: record.status });
   if (record.paypalOrderId !== orderId) {
     return json({ success: false, error: "That PayPal order does not match this unlock." }, 409);
   }
@@ -405,6 +457,13 @@ async function handlePayPalCaptureOrder(request, env) {
   if (order?.status !== "COMPLETED" || !capture) {
     return json({ success: false, error: "PayPal did not complete the payment." }, 400);
   }
+  // An order can be COMPLETED while its capture is PENDING (PayPal is still reviewing the payment). That money is
+  // not ours yet; the PAYMENT.CAPTURE.COMPLETED webhook unlocks it if PayPal lets it through.
+  if (capture.status !== "COMPLETED") {
+    console.warn("PayPal capture is not completed", requestId, capture.status);
+    const error = "PayPal is still reviewing the payment.";
+    return json({ success: false, status: "pending", error }, 202);
+  }
   if (unit?.custom_id && unit.custom_id !== requestId) {
     console.error("PayPal order custom_id mismatch", requestId, unit.custom_id);
     return json({ success: false, error: "That PayPal order does not match this unlock." }, 400);
@@ -415,12 +474,10 @@ async function handlePayPalCaptureOrder(request, env) {
     return json({ success: false, error: "The PayPal amount did not match the order." }, 400);
   }
 
-  const result = await completeUnlock(record, env, { paymentId: capture.id, source: "paypal" });
-  if (!result.ok) {
-    console.error("PayPal payment captured but Garmin refused the unlock", requestId, result.garminStatus);
-    return json({ success: false, error: "Payment received, but Garmin has not confirmed the unlock." }, 500);
-  }
-  return json({ success: true, already: result.already });
+  // Success here means "the payment is recorded". Whether Garmin has unlocked yet is in `status`, and the page the
+  // browser goes to next shows it.
+  const result = await recordPayment(record, env, { paymentId: capture.id, source: "paypal" });
+  return json({ success: true, already: result.already, status: result.status });
 }
 
 async function handlePayPalWebhook(request, env) {
@@ -452,24 +509,23 @@ async function handlePayPalWebhook(request, env) {
     return json({ ok: true, note: "already unlocked" });
   }
 
-  const raw = await env.ORDERS.get(`req:${requestId}`);
-  if (!raw) {
+  const record = await loadRecord(env, requestId);
+  if (!record) {
     console.error("PayPal order points at a missing request", requestId);
     return new Response("request record missing", { status: 500 });
   }
-  const record = JSON.parse(raw);
   const amount = Math.round(Number(capture?.amount?.value) * 100);
   if (amount !== record.amount || capture?.amount?.currency_code !== record.currency) {
     console.error("PayPal webhook amount/currency mismatch", requestId, amount, capture?.amount);
     return json({ ok: true, note: "amount mismatch" });
   }
 
-  const result = await completeUnlock(record, env, { paymentId: capture?.id, source: "paypal-webhook" });
-  if (!result.ok) {
+  const result = await recordPayment(record, env, { paymentId: capture?.id, source: "paypal-webhook" });
+  if (result.status === "paid") {
     console.error("PayPal webhook: Garmin refused", requestId, result.garminStatus);
     return new Response(`garmin returned ${result.garminStatus}`, { status: 500 });
   }
-  return json({ ok: true, garminStatus: result.garminStatus, already: result.already });
+  return json({ ok: true, status: result.status, garminStatus: result.garminStatus, already: result.already });
 }
 
 async function readJson(request) {
@@ -502,6 +558,11 @@ async function handleWebhook(request, env) {
     console.warn("payment failed for order", orderId, payment?.error_description);
     return json({ ok: true, note: "failed payment noted" });
   }
+  // Only a captured payment is money in the account. Refunds, disputes, authorisations and anything Razorpay adds
+  // later are signed too, and none of them may unlock.
+  if (event.event !== "payment.captured") {
+    return json({ ok: true, note: "ignored" });
+  }
 
   const requestId = await env.ORDERS.get(`order:${orderId}`);
   if (!requestId) {
@@ -513,12 +574,11 @@ async function handleWebhook(request, env) {
     return json({ ok: true, note: "already unlocked" });
   }
 
-  const raw = await env.ORDERS.get(`req:${requestId}`);
-  if (!raw) {
+  const record = await loadRecord(env, requestId);
+  if (!record) {
     console.error("order points at a missing request", requestId);
     return new Response("request record missing", { status: 500 });
   }
-  const record = JSON.parse(raw);
 
   // Defence in depth: the amount and currency must be the ones this server created the order with. A mismatch means
   // something is wrong upstream, so do not unlock and acknowledge the webhook to stop pointless retries.
@@ -535,37 +595,123 @@ async function handleWebhook(request, env) {
     return json({ ok: true, note: "currency mismatch" });
   }
 
-  const result = await completeUnlock(record, env, { paymentId: payment?.id, source: "razorpay-webhook" });
-  if (!result.ok) {
+  const result = await recordPayment(record, env, { paymentId: payment?.id, source: "razorpay-webhook" });
+  if (result.status === "paid") {
     // Deliberately a 500: Razorpay retries failed webhooks, and the customer has paid already.
     console.error("garmin refused the unlock", requestId, "status", result.garminStatus);
     return new Response(`garmin returned ${result.garminStatus}`, { status: 500 });
   }
-  return json({ ok: true, garminStatus: result.garminStatus, already: result.already });
+  return json({ ok: true, status: result.status, garminStatus: result.garminStatus, already: result.already });
+}
+
+/** One line per change of status, as fields, so Workers Logs can filter on them. Ids only: no buyer details. */
+function logMove(record, from, cause, extra = {}) {
+  const line = {
+    event: "unlock_state",
+    requestId: record.requestId,
+    from,
+    to: record.status,
+    cause,
+    source: record.source ?? null,
+    paymentId: record.paymentId ?? null,
+    ...extra,
+  };
+  if (record.status === "failed") console.error(line);
+  else console.log(line);
 }
 
 /**
- * The single place that calls Garmin. Both payment providers and their webhooks use it, so a retry cannot unlock
- * twice and a duplicate delivery is harmless.
+ * A provider has confirmed the money. Every confirmed payment, from either provider and from their webhooks, comes
+ * through here: it is written down as `paid` first and only then is Garmin asked to unlock. A repeat of the same
+ * news changes nothing, so a redelivered webhook is harmless.
  */
-async function completeUnlock(record, env, { paymentId = null, source = "unknown" } = {}) {
-  if (await env.ORDERS.get(`done:${record.requestId}`)) {
-    return { ok: true, already: true, garminStatus: 200 };
+async function recordPayment(record, env, { paymentId = null, source = "unknown" } = {}) {
+  const { requestId } = record;
+  const from = record.status;
+  const to = nextStatus(from, "payment_confirmed");
+  if (!to) {
+    console.warn({ event: "unlock_state_refused", requestId, from, cause: "payment_confirmed", source, paymentId });
+    return { status: from, already: false, garminStatus: null };
+  }
+  if (record.paymentId && paymentId && record.paymentId !== paymentId) {
+    // The buyer was charged twice for one unlock. Nothing to change here, but someone owes a refund.
+    console.error({ event: "second_payment", requestId, paymentId, firstPaymentId: record.paymentId, source });
+  }
+  if (to === "unlocked") return { status: to, already: true, garminStatus: 200 };
+
+  if (from !== to) {
+    record.status = to;
+    record.paymentId = paymentId;
+    record.source = source;
+    record.paidAt = Date.now();
+    // Index before record: if the Worker dies between the two writes, the cron job finds an index with no paid
+    // record and clears it. The other order would leave a paid record the cron job can never find.
+    await env.ORDERS.put(`paid:${requestId}`, String(record.paidAt), { expirationTtl: KV_TTL });
+    await saveRecord(env, record);
+    logMove(record, from, "payment_confirmed");
+  }
+  return tryUnlock(record, env);
+}
+
+/**
+ * The single place that calls Garmin, for a record that is `paid`. Safe to run any number of times and from two
+ * places at once: Garmin answers 409 to a repeat, which counts as unlocked. Only the cron job may give up.
+ */
+async function tryUnlock(record, env, { now = Date.now(), mayGiveUp = false } = {}) {
+  let garminStatus = null;
+  try {
+    garminStatus = await callGarmin(record.callbackUrl, env);
+  } catch (error) {
+    // A timeout or network error. The payment is saved, so this is a retry for later, not a failure to report.
+    console.warn({ event: "garmin_unreachable", requestId: record.requestId, error: String(error?.message ?? error) });
   }
 
-  const status = await callGarmin(record.callbackUrl, env);
   // 200 unlocked, 202 accepted in Garmin's test mode, 409 already unlocking. Anything else is ours to retry.
-  if (status === 200 || status === 202 || status === 409) {
-    record.status = "unlocked";
-    record.paymentId = paymentId ?? record.paymentId ?? null;
-    record.source = source;
-    record.unlockedAt = Date.now();
-    await env.ORDERS.put(`req:${record.requestId}`, JSON.stringify(record), { expirationTtl: KV_TTL });
-    await env.ORDERS.put(`done:${record.requestId}`, "1", { expirationTtl: KV_TTL });
-    console.log("unlocked", record.requestId, source, "garmin status", status);
-    return { ok: true, already: false, garminStatus: status };
+  const confirmed = garminStatus === 200 || garminStatus === 202 || garminStatus === 409;
+  const cause = confirmed ? "garmin_confirmed" : "gave_up";
+  if (!confirmed && !(mayGiveUp && now - (record.paidAt ?? now) >= GIVE_UP_AFTER_MS)) {
+    return { status: record.status, already: false, garminStatus };
   }
-  return { ok: false, already: false, garminStatus: status };
+
+  const from = record.status;
+  const to = nextStatus(from, cause);
+  if (!to) {
+    console.warn({ event: "unlock_state_refused", requestId: record.requestId, from, cause });
+    return { status: from, already: false, garminStatus };
+  }
+  record.status = to;
+  if (to === "unlocked") record.unlockedAt = now;
+  else record.failedAt = now;
+  await saveRecord(env, record);
+  // `done:` stays for the handlers' duplicate-webhook guard; `failed:` lets support list what needs a person.
+  await env.ORDERS.put(`${to === "unlocked" ? "done" : "failed"}:${record.requestId}`, "1", { expirationTtl: KV_TTL });
+  await env.ORDERS.delete(`paid:${record.requestId}`);
+  logMove(record, from, cause, { garminStatus });
+  return { status: to, already: false, garminStatus };
+}
+
+/**
+ * The cron job. Retries Garmin for every request still `paid`, and after GIVE_UP_AFTER_MS marks it `failed`. It
+ * works from what is stored now, so a second run, or a run after one that died halfway, only does what is left.
+ */
+async function retryPaid(env, now = Date.now()) {
+  const { keys } = await env.ORDERS.list({ prefix: "paid:", limit: RETRY_BATCH });
+  for (const { name } of keys) {
+    const requestId = name.slice("paid:".length);
+    try {
+      const record = await loadRecord(env, requestId);
+      if (record?.status === "paid") {
+        await tryUnlock(record, env, { now, mayGiveUp: true });
+        continue;
+      }
+      // An index left behind: the request already moved on, or its paid record was never written.
+      const indexedAt = Number(await env.ORDERS.get(name));
+      if (record?.status !== "pending" || now - indexedAt > INDEX_GRACE_MS) await env.ORDERS.delete(name);
+    } catch (error) {
+      // One unreadable record must not stop the rest of the batch.
+      console.error({ event: "retry_failed", requestId, error: String(error?.message ?? error) });
+    }
+  }
 }
 
 async function callGarmin(callbackUrl, env) {
@@ -584,12 +730,32 @@ async function callGarmin(callbackUrl, env) {
   return response.status;
 }
 
+/** The page a buyer lands on after paying. It shows what is stored for that id and nothing else. */
 async function handleReturn(url, env) {
   const requestId = url.searchParams.get("rid");
-  const done = requestId ? await env.ORDERS.get(`done:${requestId}`) : null;
-  const raw = requestId ? await env.ORDERS.get(`req:${requestId}`) : null;
-  const appPageUrl = raw ? JSON.parse(raw).appPageUrl : null;
-  return page(thanksPage({ appPageUrl, unlocked: Boolean(done) }));
+  const record = requestId ? await loadRecord(env, requestId) : null;
+  if (!record) return page(statusPage({ status: "unknown" }), 404);
+
+  const payUrl = new URL("/unlock", url);
+  payUrl.searchParams.set("appUnlockRequestId", requestId);
+  payUrl.searchParams.set("callbackUrl", record.callbackUrl);
+  payUrl.searchParams.set("appPageUrl", record.appPageUrl);
+  return page(
+    statusPage({
+      status: record.status,
+      appPageUrl: record.appPageUrl,
+      requestId,
+      payUrl: payUrl.pathname + payUrl.search,
+    }),
+  );
+}
+
+/** What the status page polls. Read-only. */
+async function handleStatus(url, env) {
+  const requestId = url.searchParams.get("rid");
+  const record = requestId ? await loadRecord(env, requestId) : null;
+  if (!record) return json({ status: "unknown" }, 404);
+  return json({ status: record.status });
 }
 
 function json(body, status = 200) {

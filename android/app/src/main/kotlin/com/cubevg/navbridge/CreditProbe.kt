@@ -52,7 +52,8 @@ object CreditProbe {
                         DebugLog.log("Credit probe measured: ${m.width}x${m.height} (split at ${m.split})")
                     }
                 } catch (e: Exception) {
-                    DebugLog.log("Credit probe failed: ${e.message}")
+                    // Not e.message: for a refused request it is the whole address, with the key and the position in it.
+                    DebugLog.log("Credit probe failed: ${e.javaClass.simpleName}")
                 } finally {
                     inFlight = false
                 }
@@ -78,6 +79,12 @@ object CreditProbe {
         conn.connectTimeout = 5000
         conn.readTimeout = 5000
         conn.instanceFollowRedirects = true
+        val code = conn.responseCode
+        if (code != HttpURLConnection.HTTP_OK) {
+            conn.disconnect()
+            DebugLog.log("Credit probe refused: HTTP $code")
+            return null
+        }
         return conn.inputStream.use { input ->
             val bmp = BitmapFactory.decodeStream(input) ?: return null
             val pixels = IntArray(bmp.width * bmp.height)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds NavBridge, the Android phone app, and runs its unit tests. Usage: tools/build-phone.sh
-# No keys go in: the user's Google Maps key is set at runtime (setup.sh does it) and the watch pairs itself.
+# No keys go in: the user's Google Maps key is set at runtime (pasted into NavBridge) and the watch pairs itself.
 # The release signing key (~/.config/navmap/navbridge-release.jks + navbridge-signing.properties) is read
 # from outside the repo and never committed. Without the signing files the APK is debug-signed.
 set -euo pipefail

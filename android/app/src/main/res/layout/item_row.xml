@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One status row: an icon that says the state by shape, a title, a line of detail, and at most one action. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
+    android:minHeight="56dp"
     android:orientation="horizontal"
-    android:paddingVertical="10dp">
+    android:paddingVertical="8dp">
 
     <ImageView
-        android:id="@+id/step_icon"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_gravity="top"
-        android:layout_marginTop="2dp"
-        android:layout_marginEnd="12dp"
-        android:contentDescription="Status"
-        android:src="@drawable/ic_error_outline_24dp" />
+        android:id="@+id/row_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="14dp"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -24,26 +22,24 @@
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/step_title"
+            android:id="@+id/row_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
-            android:textStyle="bold" />
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
 
         <TextView
-            android:id="@+id/step_detail"
+            android:id="@+id/row_detail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?android:attr/textColorSecondary" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/step_button"
-        style="@style/Widget.Material3.Button.TonalButton"
+        android:id="@+id/row_button"
+        style="@style/Widget.NavBridge.Button.Row"
         android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_marginStart="8dp"
-        app:cornerRadius="8dp" />
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" />
 </LinearLayout>

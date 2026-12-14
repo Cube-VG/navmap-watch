@@ -1,4 +1,4 @@
-// The three small pages this service serves. Plain HTML strings: no framework, no build step.
+// The small pages this service serves. Plain HTML strings: no framework, no build step.
 
 const escapeHtml = (value) =>
   String(value ?? "").replace(
@@ -52,7 +52,7 @@ function shell(title, body) {
 </html>`;
 }
 
-export function paymentPage({ amount, currency, requestId }) {
+export function paymentPage({ amount, currency, requestId, callbackUrl, appPageUrl }) {
   const price = formatMoney(amount, currency);
   return shell(
     "Unlock NavMap",
@@ -66,7 +66,8 @@ export function paymentPage({ amount, currency, requestId }) {
 <p class="note"><strong>Already paid?</strong> Don't pay again. Reopen NavMap from the Connect IQ Store; if it still asks for payment, email support@navmap.download and we will sort it out.</p>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-  var requestId = ${scriptJson(requestId)};
+  var unlock = ${scriptJson({ requestId, callbackUrl, appPageUrl })};
+  var requestId = unlock.requestId;
   var payButton = document.getElementById("pay");
   var statusLine = document.getElementById("status");
   var completed = false;
@@ -84,7 +85,7 @@ export function paymentPage({ amount, currency, requestId }) {
     var response = await fetch("/api/create-order", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ requestId: requestId })
+      body: JSON.stringify(unlock)
     });
     var data = await response.json().catch(function () { return {}; });
     if (!response.ok || !data.order_id) {
@@ -93,8 +94,11 @@ export function paymentPage({ amount, currency, requestId }) {
     return data;
   }
 
-  async function verifyPayment(response) {
-    setStatus("Verifying payment…");
+  // Razorpay only calls back after it has taken the payment, so nothing here turns the pay button back on. Every
+  // outcome ends on the status page, which shows what the server has stored.
+  async function verifyPayment(response, attempt) {
+    setStatus("Confirming payment…");
+    var notCapturedYet = false;
     try {
       var result = await fetch("/api/verify-payment", {
         method: "POST",
@@ -106,14 +110,13 @@ export function paymentPage({ amount, currency, requestId }) {
         })
       });
       var data = await result.json().catch(function () { return {}; });
-      if (!result.ok || !data.success) {
-        throw new Error(data.error || "We couldn't verify the payment.");
-      }
-      window.location.href = "/return?rid=" + encodeURIComponent(requestId);
-    } catch (error) {
-      setBusy(false);
-      setStatus(error.message || "We couldn't verify the payment.", true);
+      notCapturedYet = result.ok && data.status === "pending";
+    } catch (error) {}
+    if (notCapturedYet && attempt < 5) {
+      setTimeout(function () { verifyPayment(response, attempt + 1); }, 3000);
+      return;
     }
+    window.location.href = "/return?rid=" + encodeURIComponent(requestId);
   }
 
   function openCheckout(order) {
@@ -132,7 +135,7 @@ export function paymentPage({ amount, currency, requestId }) {
       theme: { color: "#1a73e8" },
       handler: function (response) {
         completed = true;
-        verifyPayment(response);
+        verifyPayment(response, 1);
       },
       modal: {
         ondismiss: function () {
@@ -165,7 +168,7 @@ export function paymentPage({ amount, currency, requestId }) {
   );
 }
 
-export function paypalPage({ amount, currency, requestId, clientId, appPageUrl }) {
+export function paypalPage({ amount, currency, requestId, callbackUrl, clientId, appPageUrl }) {
   const price = formatMoney(amount, currency);
   return shell(
     "Unlock NavMap",
@@ -180,12 +183,20 @@ export function paypalPage({ amount, currency, requestId, clientId, appPageUrl }
 <p class="note"><a href="${escapeHtml(appPageUrl ?? "https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab")}">Back to NavMap in the Connect IQ Store</a></p>
 <script src="https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture&components=buttons"></script>
 <script>
-  var requestId = ${scriptJson(requestId)};
+  var unlock = ${scriptJson({ requestId, callbackUrl, appPageUrl })};
+  var requestId = unlock.requestId;
   var statusLine = document.getElementById("status");
+  // True once the buyer has approved the payment in PayPal. From then on money may have moved, so no message may
+  // say "try again": every outcome goes to the status page, which shows what the server has stored.
+  var approved = false;
 
   function setStatus(message, isError) {
     statusLine.textContent = message || "";
     statusLine.classList.toggle("error", Boolean(isError));
+  }
+
+  function showStatusPage() {
+    window.location.href = "/return?rid=" + encodeURIComponent(requestId);
   }
 
   if (typeof paypal === "undefined") {
@@ -198,7 +209,7 @@ export function paypalPage({ amount, currency, requestId, clientId, appPageUrl }
         var response = await fetch("/api/paypal/create-order", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ requestId: requestId })
+          body: JSON.stringify(unlock)
         });
         var data = await response.json().catch(function () { return {}; });
         if (!response.ok || !data.order_id) {
@@ -207,24 +218,27 @@ export function paypalPage({ amount, currency, requestId, clientId, appPageUrl }
         return data.order_id;
       },
       onApprove: async function (data) {
-        setStatus("Capturing payment…");
-        var response = await fetch("/api/paypal/capture-order", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ requestId: requestId, orderId: data.orderID })
-        });
-        var result = await response.json().catch(function () { return {}; });
-        if (!response.ok || !result.success) {
-          throw new Error(result.error || "PayPal captured the payment, but the unlock is still being confirmed.");
-        }
-        window.location.href = "/return?rid=" + encodeURIComponent(requestId);
+        approved = true;
+        setStatus("Confirming payment…");
+        try {
+          await fetch("/api/paypal/capture-order", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ requestId: requestId, orderId: data.orderID })
+          });
+        } catch (error) {}
+        showStatusPage();
       },
       onCancel: function () {
         setStatus("Payment cancelled. You can try again.");
       },
       onError: function (error) {
         console.error(error);
-        setStatus("PayPal could not complete the payment. Please try again.", true);
+        if (approved) {
+          showStatusPage();
+          return;
+        }
+        setStatus("PayPal could not start the payment. Nothing was charged. Please try again.", true);
       }
     }).render("#paypal-button-container").catch(function () {
       setStatus("PayPal could not start. Check your connection and try again.", true);
@@ -245,26 +259,95 @@ export function internationalPage({ appPageUrl }) {
   );
 }
 
-export function thanksPage({ appPageUrl, unlocked }) {
+const STORE_URL = "https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab";
+
+// One entry per stored status, plus `unknown` for an id we have no record of. Each says only what that status proves.
+const STATUS_COPY = {
+  unlocked: {
+    title: "NavMap is unlocked",
+    lines: [
+      "Garmin has unlocked NavMap for your account. Open it on your watch.",
+      "If the watch still shows the trial, update NavMap from the Connect IQ Store. Reinstalling only refreshes the entitlement; the unlock belongs to your Garmin account, not to the install.",
+    ],
+  },
+  paid: {
+    title: "Payment received",
+    lines: [
+      "Your payment is saved. We are waiting for Garmin to mark the app unlocked, and we keep asking until it does. This usually takes a few seconds.",
+      "You will not be charged again, and there is no need to pay a second time. This page checks again by itself.",
+    ],
+  },
+  pending: {
+    title: "No payment confirmed yet",
+    lines: [
+      "The payment provider has not confirmed a payment for this unlock. If you have just paid, this can take a minute or two: do not pay again. This page checks again by itself.",
+    ],
+  },
+  failed: {
+    title: "Paid, but not unlocked",
+    lines: [
+      "We received your payment, but Garmin did not accept the unlock and we have stopped retrying. Do not pay again.",
+      "Email support@navmap.download with the reference below. We will unlock NavMap by hand or refund you.",
+    ],
+  },
+  unknown: {
+    title: "We can't find this unlock",
+    lines: [
+      "This link does not match an unlock we know about, so there is no payment to show.",
+      "To unlock NavMap, open it in the Connect IQ Store and use the Unlock button there. If money left your account, email support@navmap.download.",
+    ],
+  },
+};
+
+/**
+ * What the buyer sees after paying, and on any later visit once a payment is recorded. `status` is the stored status
+ * for that request id, or "unknown". There is no pay button on this page in any status.
+ */
+export function statusPage({ status, appPageUrl, requestId, payUrl }) {
+  const copy = STATUS_COPY[status];
+  if (!copy) throw new Error(`no page for unlock status: ${status}`);
+  const waiting = status === "pending" || status === "paid";
   return shell(
-    "Thank you",
-    `<h1>${unlocked ? "NavMap is unlocked" : "Payment received"}</h1>
-<p class="sub">${
-      unlocked
-        ? "Garmin has unlocked NavMap for your account. Open it on your watch."
-        : "We've verified the payment and are waiting for Garmin to mark the app unlocked. This usually takes a few seconds."
-    }</p>
-<p class="sub">${
-      unlocked
-        ? "If the watch still shows the trial, update NavMap from the Connect IQ Store. Reinstalling only refreshes the entitlement; the unlock belongs to your Garmin account, not to the install."
-        : "Wait a moment, then reopen NavMap. If it still shows the trial, update or reinstall it to refresh the unlock. You will not be charged again."
-    }</p>
-<ul>
+    copy.title,
+    `<h1>${escapeHtml(copy.title)}</h1>
+${copy.lines.map((line) => `<p class="sub">${escapeHtml(line)}</p>`).join("\n")}
+${
+  status === "unlocked"
+    ? `<ul>
   <li>Open the Connect IQ Store on your phone.</li>
   <li>Open NavMap, or update it if the trial screen still appears.</li>
   <li>The trial countdown should be gone.</li>
-</ul>
-<p class="note"><a href="${escapeHtml(appPageUrl ?? "https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab")}">Back to NavMap in the Connect IQ Store</a></p>`,
+</ul>`
+    : ""
+}${status === "failed" ? `<p class="note">Reference: ${escapeHtml(requestId)}</p>` : ""}${
+      status === "pending" && payUrl
+        ? `<p class="note">Only if you did not finish paying: <a href="${escapeHtml(payUrl)}">go back to the payment page</a>.</p>`
+        : ""
+    }${waiting ? `<p id="refresh" class="note" role="status" aria-live="polite"></p>` : ""}
+<p class="note"><a href="${escapeHtml(appPageUrl ?? STORE_URL)}">Back to NavMap in the Connect IQ Store</a></p>${
+      waiting
+        ? `
+<script>
+  var requestId = ${scriptJson(requestId)};
+  var shown = ${scriptJson(status)};
+  var checks = 0;
+  // Five minutes of checking, then stop: a tab left open must not read storage all day.
+  var timer = setInterval(async function () {
+    checks += 1;
+    if (checks > 60) {
+      clearInterval(timer);
+      document.getElementById("refresh").textContent = "This page has stopped checking. Reload it to check again.";
+      return;
+    }
+    try {
+      var response = await fetch("/api/status?rid=" + encodeURIComponent(requestId), { cache: "no-store" });
+      var data = await response.json();
+      if (data.status && data.status !== shown) window.location.reload();
+    } catch (error) {}
+  }, 5000);
+</script>`
+        : ""
+    }`,
   );
 }
 
