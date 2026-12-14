@@ -89,7 +89,7 @@ How to read it:
 
 | Result | Meaning | What to do |
 |---|---|---|
-| Private key file hash = `739d3201…` | Garmin is probably showing the private key file hash, not the public key | Compare the **public key** lines; they are a different value by design |
+| A fingerprint `739d3201…` | That is the public key of the key retired on 2026-10-17. Store versions since 3 Nov are signed with `baf1332d…` | Build with `~/.config/navmap/developer_key.der` and compare the **public key** lines |
 | `MATCH`, new code | The package is signed with the key on this PC | Upload it. If Garmin still says mismatch, the listing is bound to a **different** key |
 | `MISMATCH` | The old or wrong package is in `dist/` | Move it aside, rebuild with the real key, run the checker again |
 | Store binds a key you no longer have | No package signed with a new key can update this listing | Contact Garmin Developer Support with the app ID and both fingerprints; a new key cannot update the existing listing |

@@ -105,23 +105,38 @@ object Polyline {
     }
 
     /** How far [p] is from the nearest point of [line], in metres; infinite for no line. */
-    fun distanceTo(line: List<LatLng>, p: LatLng): Double {
-        if (line.isEmpty()) return Double.POSITIVE_INFINITY
+    fun distanceTo(line: List<LatLng>, p: LatLng): Double =
+        if (line.isEmpty()) Double.POSITIVE_INFINITY else nearest(line, p, 0, line.size - 1).second
+
+    /**
+     * The segment of [line] between its points [from] and [to] nearest [p]: the index of the segment's first point,
+     * and how far [p] is from it in metres. With [from] == [to], that one point.
+     */
+    fun nearest(line: List<LatLng>, p: LatLng, from: Int, to: Int): Pair<Int, Double> {
         // Metres east and north of p, which is near enough flat over the few hundred metres that matter.
         val kx = 111_320.0 * cos(Math.toRadians(p.lat))
         val ky = 110_574.0
-        var ax = (line[0].lng - p.lng) * kx
-        var ay = (line[0].lat - p.lat) * ky
+        var ax = (line[from].lng - p.lng) * kx
+        var ay = (line[from].lat - p.lat) * ky
         var best = hypot(ax, ay)
-        for (i in 1 until line.size) {
+        var at = from
+        for (i in from + 1..to) {
             val bx = (line[i].lng - p.lng) * kx
             val by = (line[i].lat - p.lat) * ky
-            best = minOf(best, segmentDistance(0.0, 0.0, ax, ay, bx, by))
+            val d = segmentDistance(0.0, 0.0, ax, ay, bx, by)
+            if (d < best) {
+                best = d
+                at = i - 1
+            }
             ax = bx
             ay = by
         }
-        return best
+        return at to best
     }
+
+    /** Metres from [a] to [b], close enough for the short steps between a route's points. */
+    fun metres(a: LatLng, b: LatLng): Double =
+        hypot((b.lng - a.lng) * 111_320.0 * cos(Math.toRadians(a.lat)), (b.lat - a.lat) * 110_574.0)
 
     private fun segmentDistance(px: Double, py: Double, ax: Double, ay: Double, bx: Double, by: Double): Double {
         val dx = bx - ax

@@ -16,6 +16,7 @@ import com.cubevg.navmap.core.Polyline
 import com.cubevg.navmap.core.RawNotification
 import com.cubevg.navmap.core.RideStart
 import com.cubevg.navmap.core.WatchProtocol
+import com.cubevg.navmap.core.WatchStretch
 import com.garmin.android.connectiq.ConnectIQ.IQMessageStatus
 import com.garmin.android.connectiq.ConnectIQ.IQOpenApplicationStatus
 import com.garmin.android.connectiq.IQDevice
@@ -44,7 +45,9 @@ object NavSession : CiqBridge.Listener {
     private const val WHERE_RETRY_MS = 8_000L
     private const val WHERE_EVERY_MS = 15_000L
     private const val WHERE_MISSES = 4
-    private const val POLL_GONE_MS = 20_000L
+    // NavMap polls at least every 15 s, and waits 15 s for an answer before it asks again (NavLink.mc), so one lost
+    // answer is a 30 s gap. Any shorter and that gap reads as NavMap closed, and "Open NavMap?" closes the open one.
+    private const val POLL_GONE_MS = 35_000L
     private const val POLL_FRESH_MS = 8_000L
     private const val STARTUP_QUIET_MS = 10_000L
     private const val OFF_ROUTE_M = 60.0
@@ -133,6 +136,7 @@ object NavSession : CiqBridge.Listener {
     private var rerouteWanted = false
     private var lastRouteAt = 0L
     private var routePoints: List<LatLng>? = null // the whole line, to tell when the watch has left it
+    private var stretch: WatchStretch? = null // the part of it NavMap is sent
     private val offRoute = OffRoute(OFF_ROUTE_M, OFF_ROUTE_MS, OFF_ROUTE_GAP_MS)
     private var routeFails = 0
     private var routeRetryAt = 0L
@@ -723,14 +727,21 @@ object NavSession : CiqBridge.Listener {
         pump()
     }
 
-    /** A new line, or none: it gets a new version, so a polling NavMap fetches it. */
+    /** A new line, or none. */
     private fun setRouteLine(points: List<LatLng>?) {
         if (points == null && route == null) return
         routePoints = points
         offRoute.newLine()
-        route = points?.let { Polyline.forWatch(it) }
-        routeText = points?.let { NavCodec.routeForWatch(it) }
-        routeDirty = points != null
+        stretch = points?.let(::WatchStretch)
+        sendStretch()
+    }
+
+    /** The part of the line NavMap draws, with a new version, so a polling NavMap fetches it. */
+    private fun sendStretch() {
+        val line = stretch?.line()
+        route = line?.let { Polyline.forWatch(it) }
+        routeText = line?.let { NavCodec.routeForWatch(it) }
+        routeDirty = line != null
         // Random, so a restarted NavBridge never reuses the version of a line the watch still has.
         val old = routeVersion
         do routeVersion = Random.nextInt(1, 1 shl 30) while (routeVersion == old)
@@ -787,6 +798,11 @@ object NavSession : CiqBridge.Listener {
         watchPosition = position
         main.removeCallbacks(askWhere)
         checkOffRoute(position)
+        if (stretch?.moveTo(position) == true) {
+            DebugLog.log("The next ${(WatchStretch.AHEAD_M / 1000).toInt()} km of the route line for the watch")
+            sendStretch()
+            pump()
+        }
         requestRoute()
         // The simulated ride's route line starts where the watch is, so it can only go once the watch has a fix.
         Simulator.onWatchReady()
