@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import com.cubevg.navmap.core.AccessDetour
 import com.cubevg.navmap.core.Readiness
 import com.cubevg.navmap.core.Readiness.Blocker
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -65,7 +66,7 @@ class MainScreenTest {
     private val ready = UiState(
         readiness = Readiness.Ready,
         ride = UiState.Ride("Waiting for Google Maps navigation", null, null, null, watchShowing = false, demo = false),
-        setup = UiState.Setup("12 Dec 2026", Readiness.Access.ON, sideloaded = true, notificationsOn = true, key = UiState.Key.WORKING),
+        setup = UiState.Setup("12 Dec 2026", Readiness.Access.ON, accessDetour = AccessDetour.NONE, notificationsOn = true, key = UiState.Key.WORKING),
         watch = fineWatch,
         trial = UiState.Trial.NotStarted,
         canBuy = true,
@@ -76,7 +77,7 @@ class MainScreenTest {
 
     private val fresh = ready.copy(
         readiness = Readiness.Fix(Blocker.TERMS),
-        setup = UiState.Setup(null, Readiness.Access.OFF, sideloaded = true, notificationsOn = false, key = UiState.Key.NONE),
+        setup = UiState.Setup(null, Readiness.Access.OFF, accessDetour = AccessDetour.FIRST_TRY, notificationsOn = false, key = UiState.Key.NONE),
         watch = fineWatch.copy(garmin = Readiness.Garmin.CHECKING, name = null, known = 0, connected = false, navMapInstalled = null, navMapVersion = null),
     )
 
@@ -112,6 +113,7 @@ class MainScreenTest {
         open()
         screen.render(fresh.copy(firstRun = 0)); snap("01-first-run-agree")
         screen.render(fresh.copy(firstRun = 1)); snap("02-first-run-access")
+        screen.render(fresh.copy(firstRun = 1, setup = fresh.setup.copy(accessDetour = AccessDetour.UNLOCK))); snap("02-first-run-unlock")
         screen.render(fresh.copy(firstRun = 2)); snap("03-first-run-try")
         screen.render(fresh); snap("10-ride-fix-terms")
         screen.render(ready.copy(readiness = Readiness.Fix(Blocker.WATCH_AWAY), watch = fineWatch.copy(connected = false))); snap("11-ride-watch-away")
@@ -174,6 +176,27 @@ class MainScreenTest {
             root.findViewById<View>(R.id.fix_button).performClick()
             assertEquals("$blocker", listOf(action), actions)
         }
+    }
+
+    @Test
+    fun aRefusedSwitchIsFollowedByTheWayToUnlockIt() {
+        open()
+        val blocked = fresh.setup.copy(accessDetour = AccessDetour.UNLOCK)
+        screen.render(fresh.copy(firstRun = 1, setup = blocked))
+        assertEquals(root.context.getString(R.string.open_app_info), textOf(R.id.onb_primary))
+        assertTrue(textOf(R.id.onb_body).contains("Allow restricted settings"))
+        // Back from App info, the switch is next.
+        screen.render(fresh.copy(firstRun = 1, setup = blocked.copy(accessDetour = AccessDetour.TRY_AGAIN)))
+        assertEquals(root.context.getString(R.string.onb2_primary), textOf(R.id.onb_primary))
+        // Ride opens App info, not the switch Android refuses.
+        screen.render(ready.copy(readiness = Readiness.Fix(Blocker.ACCESS_OFF), setup = blocked))
+        root.findViewById<View>(R.id.fix_button).performClick()
+        assertEquals(listOf(Action.APP_INFO), actions)
+        tab(R.id.tab_item_setup)
+        assertTrue(shown(R.id.access_tip))
+        // Before Android has refused anything, there is nothing to unlock.
+        screen.render(fresh)
+        assertFalse(shown(R.id.access_tip))
     }
 
     @Test

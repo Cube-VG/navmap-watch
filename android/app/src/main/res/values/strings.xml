@@ -46,6 +46,8 @@
     <string name="fix_access_title">Notification access is off</string>
     <string name="fix_access_detail">NavBridge reads the turn from Google Maps’ navigation notification. Without access there is nothing to show.</string>
     <string name="fix_access_button">Turn it on</string>
+    <string name="fix_unlock_title">Android blocked notification access</string>
+    <string name="fix_unlock_detail">It does that for apps installed from a file. In App info, tap ⋮ › Allow restricted settings, then come back and turn access on.</string>
     <string name="fix_stuck_title">Notification access is on but not working</string>
     <string name="fix_stuck_detail">Android has not connected it. Turn the switch off and on again.</string>
     <string name="fix_stuck_button">Open the switch</string>
@@ -115,7 +117,7 @@
     <string name="row_access_stuck">On, but Android has not connected it. Switch it off and on.</string>
     <string name="allow">Allow</string>
     <string name="fix">Fix</string>
-    <string name="access_tip">Switch greyed out? Android blocks it for apps installed from a file. Open App info, tap ⋮ at the top right, choose “Allow restricted settings”, then try again.</string>
+    <string name="access_tip">Android blocked the switch? It does that for every app installed from a file. Open App info, tap ⋮ at the top right, choose “Allow restricted settings” and confirm, then tap Allow above again.</string>
     <string name="access_tip_button">App info</string>
     <string name="row_link">Watch link</string>
     <string name="row_link_ok">Garmin Connect, your watch and NavMap all answer</string>
@@ -190,6 +192,12 @@
     <string name="onb2_body">Google Maps puts the next turn in its navigation notification. NavBridge reads that one notification and nothing else, and sends the turn to your watch.\n\nOn the next screen, switch NavBridge on.</string>
     <string name="onb2_primary">Turn on notification access</string>
     <string name="onb2_done">Access is on</string>
+    <string name="access_heads_up">If the switch is greyed out or Android says “Restricted setting”, tap OK and come back here: NavBridge shows the way past it.</string>
+    <string name="onb2_unlock_title">Android blocked the switch? Unlock it once.</string>
+    <string name="access_unlock_steps">Android does this for every app installed from a file, not only NavBridge.\n\n1. Tap Open App info below.\n2. Tap ⋮ at the top right, then “Allow restricted settings”, and confirm.\n3. Come back here and switch NavBridge on.</string>
+    <string name="open_app_info">Open App info</string>
+    <string name="onb2_again_title">Now switch NavBridge on.</string>
+    <string name="onb2_again_body">With restricted settings allowed, the switch works. Tap below and switch NavBridge on.\n\nNo “Allow restricted settings” in the ⋮ menu? Try the switch once more first: Android only offers it after refusing the switch.</string>
     <string name="onb3_title">Now try it.</string>
     <string name="onb3_body">Start navigation in Google Maps and your watch asks to open NavMap.\n\nOr see it at home first: the demo sends a short made-up ride to your watch. It does not start your trial.</string>
     <string name="skip">Skip</string>
@@ -225,9 +233,9 @@
     <string name="share_no_maps">Google Maps isn’t installed</string>
 
     <!-- The ride notification -->
-    <string name="service_title">NavBridge is on</string>
-    <string name="service_text">Sends Google Maps’ turns to your watch, also with the phone screen off.</string>
-    <string name="service_channel">NavBridge running</string>
+    <string name="service_title">Sending turns to your watch</string>
+    <string name="service_text">Goes away by itself a few minutes after navigation ends.</string>
+    <string name="service_channel">Ride in progress</string>
 
     <!-- Admin -->
     <string name="last_notification">Last Google Maps notification</string>

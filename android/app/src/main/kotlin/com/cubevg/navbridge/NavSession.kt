@@ -81,6 +81,9 @@ object NavSession : CiqBridge.Listener {
     var polls = 0
         private set
 
+    /** A ride is on: NavBridgeService keeps running while this is true. */
+    val busy get() = active || polling
+
     /** NavMap is open and gets this navigation, by either path. */
     val watchShowing get() = watchReady || polling
     var watch: IQDevice? = null
@@ -230,6 +233,7 @@ object NavSession : CiqBridge.Listener {
 
     private fun begin() {
         active = true
+        NavBridgeService.start(context)
         watchReady = false
         seq = 0
         sent = 0
@@ -520,6 +524,7 @@ object NavSession : CiqBridge.Listener {
             main.postDelayed(pollsStopped, POLL_GONE_MS)
             if (!polling) {
                 polling = true
+                NavBridgeService.start(context)
                 DebugLog.log("NavMap is asking for turns" + if (poll.compact) " (compact)" else "")
             }
             if (active && latest != null && !shown) onShowing()
