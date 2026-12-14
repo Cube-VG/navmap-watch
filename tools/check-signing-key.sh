@@ -8,7 +8,9 @@
 set -euo pipefail
 KEY="${1:-$HOME/.config/navmap/developer_key.der}"
 IQ="${2:-dist/NavMap-publish.iq}"
-STORE_FP="739d3201e585a8850bd7c42b4e926f735bc32f8d168298075c641df057e1b52a"
+# The public key of the developer key retired on 2026-10-17 (a fingerprint once quoted as the store's). Every store
+# version since 3 Nov 2026 is signed with the current key, baf1332d… (tools/verify-publish.sh).
+RETIRED_FP="739d3201e585a8850bd7c42b4e926f735bc32f8d168298075c641df057e1b52a"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -23,11 +25,6 @@ if [ ! -f "$KEY" ]; then
 fi
 KEY_FP=$(hash256 < "$KEY" | awk '{print $1}')
 say "  file SHA-256:       $KEY_FP"
-if [ "$KEY_FP" = "$STORE_FP" ]; then
-    say "  ^ matches the store fingerprint you quoted. Garmin is almost certainly showing the private key file hash."
-else
-    say "  ^ does not match the quoted store fingerprint; that fingerprint may be a different encoding or another key."
-fi
 
 if ! openssl pkey -in "$KEY" -inform DER -pubout -outform DER -out "$TMP/pub.der" 2>/dev/null; then
     say "  Could not read the key as a PKCS#8 DER private key. Is it the .der the build script expects?"
@@ -35,6 +32,9 @@ if ! openssl pkey -in "$KEY" -inform DER -pubout -outform DER -out "$TMP/pub.der
 fi
 PUB_FP=$(hash256 < "$TMP/pub.der" | awk '{print $1}')
 say "  public key SPKI SHA-256: $PUB_FP"
+if [ "$PUB_FP" = "$RETIRED_FP" ]; then
+    say "  ^ this is the key retired on 2026-10-17, not the one the store versions are signed with."
+fi
 
 openssl rsa -pubin -inform DER -in "$TMP/pub.der" -RSAPublicKey_out -outform DER -out "$TMP/pkcs1.der" 2>/dev/null || true
 if [ -f "$TMP/pkcs1.der" ]; then
