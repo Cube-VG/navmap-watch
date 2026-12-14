@@ -1,6 +1,7 @@
 package com.cubevg.navbridge
 
 import android.content.Context
+import com.cubevg.navmap.core.AccessDetour
 
 /** How the user travels: picks the Routes API mode for the route line and the Google Maps navigation mode. */
 enum class TravelMode(val routes: String?, val maps: Char?, val urlMode: String?) {
@@ -131,7 +132,6 @@ object Prefs {
         prefs(context).edit().putString("trial_last_notice", notice).apply()
     }
 
-    /** Battery saver mode: turn arrows and route polyline only, no static map downloads to save phone battery & data. */
     /** First run is over: finished, skipped, or never needed. */
     fun onboarded(context: Context): Boolean = prefs(context).getBoolean("onboarded", false)
 
@@ -139,6 +139,16 @@ object Prefs {
         prefs(context).edit().putBoolean("onboarded", true).apply()
     }
 
+    /** The screen last opened on the way to notification access: what [AccessDetour] shows next. */
+    fun accessOpened(context: Context): AccessDetour.Opened =
+        prefs(context).getString("access_opened", null)?.let { name -> AccessDetour.Opened.entries.firstOrNull { it.name == name } }
+            ?: AccessDetour.Opened.NOTHING
+
+    fun setAccessOpened(context: Context, opened: AccessDetour.Opened) {
+        prefs(context).edit().putString("access_opened", opened.name).apply()
+    }
+
+    /** Battery saver mode: turn arrows and route polyline only, no static map downloads to save phone battery & data. */
     fun ecoMode(context: Context): Boolean = prefs(context).getBoolean("eco_mode", false)
 
     fun setEcoMode(context: Context, enabled: Boolean) {

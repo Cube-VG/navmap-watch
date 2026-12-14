@@ -25,6 +25,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import com.cubevg.navmap.core.AccessDetour
 import com.cubevg.navmap.core.NavKind
 import com.cubevg.navmap.core.Readiness
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -98,9 +99,6 @@ class MainActivity : AppCompatActivity() {
         // Someone who agreed before first run existed has no use for it.
         if (Prefs.consented(this)) Prefs.setOnboarded(this)
         firstRun = savedInstanceState?.getInt(FIRST_RUN, -1)?.takeIf { it >= 0 } ?: if (Prefs.onboarded(this)) null else 0
-
-        // Keeps the process alive with the screen off, so the user doesn't have to set a battery exemption.
-        NavBridgeService.start(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -110,6 +108,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Access is on: if it is ever turned off, the detour starts again from the first try.
+        val granted = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+        if (granted && Prefs.accessOpened(this) != AccessDetour.Opened.NOTHING) Prefs.setAccessOpened(this, AccessDetour.Opened.NOTHING)
         // A NavMap that has never paired can pair now: the user has NavBridge open.
         NavServer.pairing.openWindow()
         CiqBridge.refresh()
@@ -185,8 +186,8 @@ class MainActivity : AppCompatActivity() {
             setup = UiState.Setup(
                 agreedOn = if (agreedAt > 0) DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(agreedAt)) else null,
                 access = access,
-                // Sideloaded apps get the restricted-settings detour; a Play install doesn't need it.
-                sideloaded = Build.VERSION.SDK_INT >= 33 && StoreLinks.canSell(this),
+                // Android 13+ restricts the switch for an app installed from a file, not for a Play install.
+                accessDetour = AccessDetour.of(Build.VERSION.SDK_INT >= 33 && StoreLinks.canSell(this), accessGranted, Prefs.accessOpened(this)),
                 notificationsOn = notificationsOn(),
                 key = when {
                     key.isEmpty() -> UiState.Key.NONE
@@ -243,7 +244,10 @@ class MainActivity : AppCompatActivity() {
         when (action) {
             Action.AGREE -> askConsent()
             Action.OPEN_ACCESS -> openListenerSettings()
-            Action.APP_INFO -> openAppDetails(packageName)
+            Action.APP_INFO -> {
+                Prefs.setAccessOpened(this, AccessDetour.Opened.APP_INFO)
+                openAppDetails(packageName)
+            }
             Action.INSTALL_GARMIN -> openStorePage(garminConnect)
             Action.OPEN_GARMIN -> packageManager.getLaunchIntentForPackage(garminConnect)?.let(::startSafely) ?: openStorePage(garminConnect)
             Action.REFRESH_WATCH -> CiqBridge.refresh()
@@ -284,7 +288,14 @@ class MainActivity : AppCompatActivity() {
                 Consent.agree(this)
                 firstRun = 1
             }
-            1 -> if (state().setup.access == Readiness.Access.ON) firstRun = 2 else openListenerSettings()
+            1 -> {
+                val setup = state().setup
+                when {
+                    setup.access == Readiness.Access.ON -> firstRun = 2
+                    setup.accessDetour == AccessDetour.UNLOCK -> onAction(Action.APP_INFO)
+                    else -> openListenerSettings()
+                }
+            }
             else -> {
                 endFirstRun()
                 Simulator.start()
@@ -475,6 +486,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openListenerSettings() {
+        Prefs.setAccessOpened(this, AccessDetour.Opened.ACCESS)
         val component = ComponentName(this, NavListenerService::class.java).flattenToString()
         val detail = if (Build.VERSION.SDK_INT >= 30) {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)

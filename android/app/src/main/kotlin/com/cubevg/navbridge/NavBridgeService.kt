@@ -10,20 +10,34 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
 /**
- * Keeps NavBridge's process alive while the phone is in a pocket, which is the normal state during a ride. A
- * foreground service is the Android-supported way to do that: the user no longer has to find NavBridge in Settings
- * and set its battery use to Unrestricted.
+ * Keeps NavBridge's process alive and online while a ride is on and the phone is in a pocket. A foreground service
+ * is the Android-supported way to do that, and its notification shows a ride is on, so it runs only then: it starts
+ * when navigation starts or NavMap asks for turns, and stops itself once neither has happened for [IDLE_STOP_MS].
+ *
+ * Android lets it start from the background because the system binds NavBridge's notification listener, which also
+ * keeps the process alive between rides.
  */
 class NavBridgeService : Service() {
     private val main = Handler(Looper.getMainLooper())
-    private val trialCheck = object : Runnable {
+    private var idleSince = 0L
+    private val idleCheck = object : Runnable {
         override fun run() {
-            TrialState.check(this@NavBridgeService)
-            main.postDelayed(this, 15 * 60_000L)
+            val now = SystemClock.elapsedRealtime()
+            if (NavSession.busy) {
+                idleSince = 0L
+            } else if (idleSince == 0L) {
+                idleSince = now
+            } else if (now - idleSince >= IDLE_STOP_MS) {
+                DebugLog.log("No ride for ${IDLE_STOP_MS / 60_000} minutes: the ride notification goes")
+                stopSelf()
+                return
+            }
+            main.postDelayed(this, CHECK_MS)
         }
     }
 
@@ -37,15 +51,16 @@ class NavBridgeService : Service() {
             nm.createNotificationChannel(channel)
         }
         startForeground(ID, notification())
-        main.post(trialCheck)
+        main.post(idleCheck)
     }
 
     override fun onDestroy() {
-        main.removeCallbacks(trialCheck)
+        main.removeCallbacks(idleCheck)
         super.onDestroy()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    // Not restarted after Android kills it: the next navigation notification or poll starts it again, mid-ride or not.
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -68,6 +83,10 @@ class NavBridgeService : Service() {
     companion object {
         private const val CHANNEL = "service"
         private const val ID = 3
+        private const val CHECK_MS = 30_000L
+
+        /** Long enough to ride through a reroute or a stop between two navigations. */
+        const val IDLE_STOP_MS = 3 * 60_000L
 
         fun start(context: Context) {
             try {

@@ -122,10 +122,14 @@ object Alerts {
 
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == RETRY) NavSession.retryOpen()
+        when (intent.action) {
+            RETRY -> NavSession.retryOpen()
+            TRIAL_CHECK -> TrialState.check(context)
+        }
     }
 
     companion object {
         const val RETRY = "com.cubevg.navbridge.RETRY"
+        const val TRIAL_CHECK = "com.cubevg.navbridge.TRIAL_CHECK"
     }
 }

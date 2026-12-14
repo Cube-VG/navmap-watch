@@ -1,14 +1,18 @@
 package com.cubevg.navbridge
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 
 /**
  * The NavMap trial, as the watch reports it in its polls: when it ends, how many days are left, and whether the app
  * has been bought. NavBridge never decides the trial; it mirrors the watch (which Garmin enforces) so the phone can
  * show a status card and remind the user before the app stops opening.
  *
- * Reminders are checked by [NavBridgeService] every 15 minutes rather than armed as alarms: the service is already
- * running with the screen off, and a check cannot be deferred by Doze the way an inexact alarm can.
+ * Each check arms one alarm for the next reminder, so it comes on time between rides. The alarm doesn't wake the
+ * phone: a reminder can wait until the screen is next on. A reboot clears it, and the check the restarted process
+ * makes arms it again.
  */
 object TrialState {
     const val DAY_MS = 24 * 60 * 60 * 1000L
@@ -63,6 +67,7 @@ object TrialState {
         val end = endsAt(context)
         if (end <= 0) return
         val now = System.currentTimeMillis()
+        armNext(context, end * 1000, now)
         val days = daysLeft(context)
         val notice = when {
             now >= end * 1000 -> "ended"
@@ -76,6 +81,14 @@ object TrialState {
             Prefs.setTrialLastNotice(context, notice)
             DebugLog.log("Trial reminder: $notice")
         }
+    }
+
+    /** The 2-day, 1-day and ended reminders are due at these times before [endMs]; the alarm goes off at the next. */
+    private fun armNext(context: Context, endMs: Long, now: Long) {
+        val next = listOf(endMs - 2 * DAY_MS, endMs - DAY_MS, endMs).firstOrNull { it > now } ?: return
+        val intent = Intent(context, ActionReceiver::class.java).setAction(ActionReceiver.TRIAL_CHECK)
+        val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        context.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, next, pending)
     }
 
     fun known(context: Context) = Prefs.trialKnown(context)

@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
+import com.cubevg.navmap.core.AccessDetour
 import com.cubevg.navmap.core.Readiness
 import com.cubevg.navmap.core.Readiness.Blocker
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -42,7 +43,7 @@ data class UiState(
     data class Setup(
         val agreedOn: String?,
         val access: Readiness.Access,
-        val sideloaded: Boolean,
+        val accessDetour: AccessDetour,
         val notificationsOn: Boolean,
         val key: Key,
     )
@@ -189,10 +190,27 @@ class MainScreen(
             }
             1 -> {
                 val on = s.setup.access == Readiness.Access.ON
-                title.setText(R.string.onb2_title)
-                body.text = context.getString(R.string.onb2_body) +
-                    if (s.setup.sideloaded && !on) "\n\n" + context.getString(R.string.access_tip) else ""
-                primary.setText(if (on) R.string.next else R.string.onb2_primary)
+                val detour = s.setup.accessDetour
+                title.setText(
+                    when (detour) {
+                        AccessDetour.UNLOCK -> R.string.onb2_unlock_title
+                        AccessDetour.TRY_AGAIN -> R.string.onb2_again_title
+                        else -> R.string.onb2_title
+                    },
+                )
+                body.text = when (detour) {
+                    AccessDetour.UNLOCK -> str(R.string.access_unlock_steps)
+                    AccessDetour.TRY_AGAIN -> str(R.string.onb2_again_body)
+                    AccessDetour.FIRST_TRY -> str(R.string.onb2_body) + "\n\n" + str(R.string.access_heads_up)
+                    AccessDetour.NONE -> str(R.string.onb2_body)
+                }
+                primary.setText(
+                    when {
+                        on -> R.string.next
+                        detour == AccessDetour.UNLOCK -> R.string.open_app_info
+                        else -> R.string.onb2_primary
+                    },
+                )
                 secondary.setText(if (on) R.string.onb2_done else R.string.skip)
                 secondary.isEnabled = !on
             }
@@ -211,9 +229,13 @@ class MainScreen(
     /** One blocker as the Ride card says it: title, detail, button and what the button does. */
     private class FixText(val title: String, val detail: Int, val button: Int, val action: Action)
 
-    private fun fixText(what: Blocker, watchName: String?): FixText = when (what) {
+    private fun fixText(what: Blocker, s: UiState): FixText = when (what) {
         Blocker.TERMS -> FixText(str(R.string.fix_terms_title), R.string.fix_terms_detail, R.string.fix_terms_button, Action.AGREE)
-        Blocker.ACCESS_OFF -> FixText(str(R.string.fix_access_title), R.string.fix_access_detail, R.string.fix_access_button, Action.OPEN_ACCESS)
+        Blocker.ACCESS_OFF -> if (s.setup.accessDetour == AccessDetour.UNLOCK) {
+            FixText(str(R.string.fix_unlock_title), R.string.fix_unlock_detail, R.string.open_app_info, Action.APP_INFO)
+        } else {
+            FixText(str(R.string.fix_access_title), R.string.fix_access_detail, R.string.fix_access_button, Action.OPEN_ACCESS)
+        }
         Blocker.ACCESS_STUCK -> FixText(str(R.string.fix_stuck_title), R.string.fix_stuck_detail, R.string.fix_stuck_button, Action.OPEN_ACCESS)
         Blocker.GARMIN_MISSING ->
             FixText(str(R.string.fix_garmin_missing_title), R.string.fix_garmin_missing_detail, R.string.fix_garmin_missing_button, Action.INSTALL_GARMIN)
@@ -223,7 +245,7 @@ class MainScreen(
             FixText(str(R.string.fix_garmin_update_title), R.string.fix_garmin_update_detail, R.string.fix_garmin_update_button, Action.INSTALL_GARMIN)
         Blocker.NO_WATCH -> FixText(str(R.string.fix_no_watch_title), R.string.fix_no_watch_detail, R.string.fix_no_watch_button, Action.OPEN_GARMIN)
         Blocker.WATCH_AWAY -> FixText(
-            if (watchName != null) context.getString(R.string.fix_away_title, watchName) else str(R.string.fix_away_title_unnamed),
+            s.watch.name?.let { context.getString(R.string.fix_away_title, it) } ?: str(R.string.fix_away_title_unnamed),
             R.string.fix_away_detail,
             R.string.fix_away_button,
             Action.REFRESH_WATCH,
@@ -249,7 +271,7 @@ class MainScreen(
 
         root.findViewById<View>(R.id.card_fix).isVisible = fix != null
         if (fix != null) {
-            val t = fixText(fix, s.watch.name)
+            val t = fixText(fix, s)
             text(R.id.fix_title, t.title)
             text(R.id.fix_detail, str(t.detail))
             root.findViewById<MaterialButton>(R.id.fix_button).apply {
@@ -351,8 +373,8 @@ class MainScreen(
             Readiness.Access.STUCK -> access.set(Mark.TODO, str(R.string.row_access_stuck), R.string.fix, Action.OPEN_ACCESS)
             Readiness.Access.OFF -> access.set(Mark.TODO, str(R.string.row_access_todo), R.string.allow, Action.OPEN_ACCESS)
         }
-        // The tip belongs to the row above it, and only where Android really greys the switch out.
-        root.findViewById<View>(R.id.access_tip).isVisible = setup.access == Readiness.Access.OFF && setup.sideloaded
+        // The tip belongs to the row above it, once Android has refused the switch.
+        root.findViewById<View>(R.id.access_tip).isVisible = setup.accessDetour == AccessDetour.UNLOCK
 
         // The watch link is fine when nothing between Garmin Connect and NavMap is the thing to fix.
         val r = s.readiness

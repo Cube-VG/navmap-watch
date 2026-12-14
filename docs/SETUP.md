@@ -39,10 +39,10 @@ The **Setup** card shows only what is still missing; completed steps disappear.
 |---|---|
 | **Google Maps terms and your location** | Your OK from **Before you start**, if you tapped **Not now** there: tap **Read**. You can withdraw it any time under **Privacy and terms**. |
 | **Notification access** | Lets NavBridge read Google Maps' turn-by-turn notification. |
-| **Switch greyed out?** | Android blocks this switch for apps installed from a file. Open **App info → ⋮ → Allow restricted settings**, then turn on notification access again. (A Play Store install doesn't need this.) |
+| **"Restricted setting"?** | Android 13 and later block this switch for every app installed from a file. Tap **OK** and go back to NavBridge: it then offers **Open App info**. There, tap **⋮ → Allow restricted settings** and confirm, come back, and turn on notification access again. Android only shows that menu item after it has refused the switch once. (A Play Store install doesn't need this.) |
 | **Notifications** | For the trial reminder and when the watch needs a button press. |
 
-NavBridge runs a foreground service, so you no longer need to set its battery use to **Unrestricted**. If the watch keeps disconnecting, check **Garmin Connect → App info → Battery** instead. Location is requested only when you share a place with NavBridge, not during setup.
+During a ride NavBridge shows a "Sending turns to your watch" notification, which keeps it running with the screen off, so you don't need to set its battery use to **Unrestricted**. The notification goes by itself a few minutes after navigation ends; between rides nothing of NavBridge runs except Android's notification access. If the watch keeps disconnecting, check **Garmin Connect → App info → Battery** instead. NavBridge doesn't ask for your location.
 
 Under **I travel by**, pick Auto (default), Car, Motorbike, Bicycle or Walking. Auto mode automatically synchronizes with your navigation mode in Google Maps.
 
