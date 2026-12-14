@@ -22,8 +22,8 @@ android {
         applicationId = "com.cubevg.navbridge"
         minSdk = 26
         targetSdk = 36
-        versionCode = (setting("NAVBRIDGE_VERSION_CODE") ?: "19").toInt()
-        versionName = setting("NAVBRIDGE_VERSION_NAME") ?: "0.19"
+        versionCode = (setting("NAVBRIDGE_VERSION_CODE") ?: "20").toInt()
+        versionName = setting("NAVBRIDGE_VERSION_NAME") ?: "0.20"
         // Must match the id in watch/manifest.xml.
         buildConfigField("String", "WATCH_APP_ID", "\"ab20da3b6a6544eb8cf6feede0824f3f\"")
     }
