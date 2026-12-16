@@ -6,7 +6,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -44,12 +43,10 @@ class NavBridgeService : Service() {
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(CHANNEL, getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW)
-            channel.description = getString(R.string.service_text)
-            channel.setShowBadge(false)
-            nm.createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(CHANNEL, getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW)
+        channel.description = getString(R.string.service_text)
+        channel.setShowBadge(false)
+        nm.createNotificationChannel(channel)
         startForeground(ID, notification())
         main.post(idleCheck)
     }
