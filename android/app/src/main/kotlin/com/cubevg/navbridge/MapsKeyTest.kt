@@ -29,7 +29,6 @@ object MapsKeyTest {
         val fixLabel: String? = null,
         val fixUrl: String? = null,
         val warn: String? = null,
-        val networkError: Boolean = false,
     ) {
         val ok get() = staticOk && routesOk
     }

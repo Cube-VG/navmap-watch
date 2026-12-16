@@ -32,6 +32,9 @@ const RETRY_BATCH = 8;
 // A `paid:` index key is written just before its record. Leave a young one alone so the cron job cannot delete it
 // in the gap between those two writes.
 const INDEX_GRACE_MS = 10 * 60 * 1000;
+// A Razorpay webhook for an order we cannot see yet is retried this long after the payment: KV needs up to 60 s to
+// reach every location. Older unknown orders are not ours (or expired) and are acknowledged.
+const UNKNOWN_ORDER_RETRY_S = 60 * 60;
 
 /**
  * Cloudflare fills in request.cf.country. The header is a fallback for `wrangler dev` and tests; behind Cloudflare
@@ -566,7 +569,13 @@ async function handleWebhook(request, env) {
 
   const requestId = await env.ORDERS.get(`order:${orderId}`);
   if (!requestId) {
-    // Not one of ours, or the record has expired. Acknowledged so Razorpay stops retrying.
+    // Workers KV takes up to 60 s to reach other locations, so a fresh payment's order may not be visible here yet.
+    // Ask Razorpay to retry those; acknowledge old ones (not ours, or expired) so Razorpay stops.
+    const ageSeconds = Date.now() / 1000 - Number(payment?.created_at);
+    if (!(ageSeconds > UNKNOWN_ORDER_RETRY_S)) {
+      console.warn("webhook for an order not visible yet, asking Razorpay to retry", orderId);
+      return json({ ok: false, note: "order not visible yet, retry" }, 503);
+    }
     console.warn("webhook for an unknown order", orderId);
     return json({ ok: true, note: "unknown order" });
   }
@@ -625,7 +634,10 @@ function logMove(record, from, cause, extra = {}) {
  * through here: it is written down as `paid` first and only then is Garmin asked to unlock. A repeat of the same
  * news changes nothing, so a redelivered webhook is harmless.
  */
-async function recordPayment(record, env, { paymentId = null, source = "unknown" } = {}) {
+async function recordPayment(callerRecord, env, { paymentId = null, source = "unknown" } = {}) {
+  // The caller read its copy before a provider call that can take seconds; a webhook may have moved the request on
+  // since. Decide from what is stored now, so the status never goes backward.
+  const record = (await loadRecord(env, callerRecord.requestId)) ?? callerRecord;
   const { requestId } = record;
   const from = record.status;
   const to = nextStatus(from, "payment_confirmed");
@@ -673,6 +685,9 @@ async function tryUnlock(record, env, { now = Date.now(), mayGiveUp = false } = 
     return { status: record.status, already: false, garminStatus };
   }
 
+  // The Garmin call can take 10 s, and a webhook may have unlocked the request meanwhile. Decide from what is
+  // stored now, so a give-up never overwrites an unlock.
+  record = (await loadRecord(env, record.requestId)) ?? record;
   const from = record.status;
   const to = nextStatus(from, cause);
   if (!to) {
@@ -699,7 +714,16 @@ async function retryPaid(env, now = Date.now()) {
   for (const { name } of keys) {
     const requestId = name.slice("paid:".length);
     try {
-      const record = await loadRecord(env, requestId);
+      const raw = await env.ORDERS.get(`req:${requestId}`);
+      let record = null;
+      try {
+        record = raw ? parseRecord(raw) : null;
+      } catch (error) {
+        // Unreadable (e.g. hand-edited to an unknown status). Drop the index so it stops filling every batch.
+        console.error({ event: "unreadable_paid_record", requestId, error: String(error?.message ?? error) });
+        await env.ORDERS.delete(name);
+        continue;
+      }
       if (record?.status === "paid") {
         await tryUnlock(record, env, { now, mayGiveUp: true });
         continue;
