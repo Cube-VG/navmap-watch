@@ -214,7 +214,7 @@ There is no database in this project. Nothing to consolidate.
 
 | Item | State | Action |
 |---|---|---|
-| docs/design/verify/ (10 PNG) | emulator screenshots, now published at navmap.download/design/verify/ | move out of the deployed tree |
+| docs/design/verify/ (10 PNG) | emulator screenshots; the screen tests redraw every state on each CI run (artifact "screens") | removed |
 | docs/design/ (6.9 MB) | mockups and renders | decide: keep public or move out of docs/ |
 | PLAN.md | last rewritten 2026-11-07, predates 0.18 and 0.19 | fold into README or delete |
 | NavMap.iq, NavMap.prg, NavBridge.apk, dist/, .jdk17 (310 MB), android/.gradle | local artefacts, gitignored | make clean, or leave; they only confuse a read of the tree |
