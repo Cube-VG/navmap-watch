@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Test;
 
@@ -80,10 +81,10 @@ function testLongRoute(logger as Test.Logger) as Boolean {
 (:test)
 function testLine(logger as Test.Logger) as Boolean {
     var m = new NavModel();
-    var ok = m.splitLine("150|555|42|150 m", 5) == null;
-    ok = ok && T.same(m.splitLine("150|555|42|150 m|Arrive 10:01|Turn right onto Café Road", 5), ["150", "555", "42", "150 m", "Arrive 10:01", "Turn right onto Café Road"]);
-    ok = ok && T.same(m.splitLine("-1|-1234567|0|||Exit | left", 5), ["-1", "-1234567", "0", "", "", "Exit | left"]);
-    ok = ok && T.same(m.splitLine("2300|2147483647|1073741823|2.3 km|12 min|", 5), ["2300", "2147483647", "1073741823", "2.3 km", "12 min", ""]);
+    var ok = splitLine("150|555|42|150 m", 5) == null;
+    ok = ok && T.same(splitLine("150|555|42|150 m|Arrive 10:01|Turn right onto Café Road", 5), ["150", "555", "42", "150 m", "Arrive 10:01", "Turn right onto Café Road"]);
+    ok = ok && T.same(splitLine("-1|-1234567|0|||Exit | left", 5), ["-1", "-1234567", "0", "", "", "Exit | left"]);
+    ok = ok && T.same(splitLine("2300|2147483647|1073741823|2.3 km|12 min|", 5), ["2300", "2147483647", "1073741823", "2.3 km", "12 min", ""]);
     return ok;
 }
 
@@ -189,4 +190,163 @@ function testMapSize(logger as Test.Logger) as Boolean {
         ok = ok && v.mapSize(h, 2) >= h + h / 10 && v.mapSize(h, 1) > v.mapSize(h, 2) && v.mapSize(h, 0) > v.mapSize(h, 1);
     }
     return ok;
+}
+
+// A real trip from the cloud bridge (its test/fixtures/city.json: 10.6 km across Bengaluru, starting with a U-turn).
+(:test)
+module City {
+    function data() as Dictionary {
+        return {"t" => "trip", "rv" => 5, "m0" => 0, "tol" => 2, "end" => 1,
+            "P" => "ioenA}qmxMdDArBXKZuA[iACwFToA?qIQ}@K_@KWBOQBSIc@e@uFs@_FUmC@}BVyJFuHZwEHgD\\_Bd@wAdAqBzDmGnDuGjJ{NASDKRMR@PP?Vh@XxElAvANzAE``@qCb@Gl@[BkCCi@Te@`By@lC}@`EeBT?xDj@fFj@dAw@Xi@^sCH{CZcCA]d@qEFkA@eBQiBe@eAXa@DQz@yK`BmJr@wBfA_CpDuGPSnBeIlAmCjAyAf@cAlAyEBQdJlAlD\\zLt@rFNZ?n@KlD{@|E}AnASfK}BtDs@rBYt@S`HmAdGmAbCq@rJiEzEkBz[yNcJoUO}@GiB@i@WwBWa@yA}Ak@YaB_@`A{Bh@w@fAaCjB_Dz@kB~GqM]QoAcAa@g@NSFH",
+            "S" => ["2|UTURN_RIGHT|1157|159|26|Make a U-turn",
+                "10|ROUNDABOUT_LEFT|1076|534|82|2nd exit: Sheshadri Rd",
+                "15|TURN_RIGHT|1047|195|28|Take the flyover",
+                "17|SLIGHT_RIGHT|1033|203|14|Sheshadri Rd",
+                "28|ROUNDABOUT_LEFT|929|1534|103|3rd exit: Nrupathunga Rd",
+                "41|ROUNDABOUT_LEFT|839|973|90|1st exit: Kasturba Rd",
+                "43|SLIGHT_RIGHT|824|99|15|Devanga Hostel Rd",
+                "50|MERGE|748|545|77|Mission Rd",
+                "55|SLIGHT_LEFT|710|317|38|After Corporation Bank",
+                "61|TURN_RIGHT|664|331|46|Langford Rd",
+                "74|TURN_RIGHT|472|1322|192|Hosur Rd",
+                "94|TURN_LEFT|199|2805|273|20th Main Rd",
+                "103|TURN_RIGHT|101|801|98|After SBM Toilet",
+                "109|TURN_LEFT|31|669|70|After Lords & Kings Eyecare & Eyelounge",
+                "112|UTURN_RIGHT|15|106|16|U-turn at 8th Main Rd",
+                "114|ARRIVE|0|21|15|Forum"],
+            "A" => {"UTURN_RIGHT" => "B?@@QY@@O[@@M]@@L^@@K_@@J`A@Ia@AHSWb@AHQYbAAGPZcNAGO[c@AGORl@AGOSk@AGOTj@AGOUi@AGOVh@AGOWg@AGOXf@AGOYe@AGOZd@AGO[c@AGO\\b@AGO]a@AGO^`C@GO@@HN", "ROUNDABOUT_LEFT" => "J?@ALMZ\\@AKMV`@AJMTb@AIMSc@BHMRW_d@BGMQUae@BFMPTbf@BEMPScf@BDMOScg@ACRdg@ABSdg@AATdgAA@Tdh@AATdg@ABTdg@ACUdg@ADVcg@AEWcf@AFXbf@BGMN]ae@BHMO^_d@AIMOc@AJMPb@AKMQ`@ALMS_@@T_I@W_", "TURN_RIGHT" => "H?@@^_@@^`@@^a@@^b@@^c@@^d@@^e@@^f@@^g@@Kh@@Ji@@IjA@Ik@@Ij@@Ii@@Ih@AIQ^g@AIQ^f@AIQ^e@AIQ^d@AIQ^c@AIQ^b@AIQ^a@AIQ^`@AIQ^_K@IQ@@JP", "SLIGHT_RIGHT" => "E?@@Tg@@Ug@@Vg@@Wg@@Xg@@YgA@Zg@@Yg@@Xg@@Wg@@Vg@@Ug@AT_ag@AS^bg@AR]cg@AQ\\dg@AP[eg@AOZfg@@NY@@MX@@LW@@LV@@LUP@LT@@MS", "MERGE" => "C?@@VX@@UY@@TZ@@S[@@R\\@@Q]@@P^@@O_@@N`@@Ma@@Lb@@Kc@@JdK@S[@@R[A@Q[@@P[@@O\\@@N]@AMXY]@AMWZ^@ALV[_@AKU\\`@AJU]a@AIT]a@AIS^b@AHR_c@AGQ`d@AGQae@AGPae@AGObd@@HN", "SLIGHT_LEFT" => "E?@@GZ@@GY@@GX@@GW@@GV@@GUA@GT@@GU@@GV@@GW@@GX@@GY@AGMOZ@AGLP[@AGKQ\\@AGJR]@AGIS^@AGHT_@@U`@@Va@@Wb@@Xb@@YbP@Zb@@[a", "TURN_LEFT" => "H?@@OP@@NP@@MP@@LP@@KP@@JP@@IP@@HP@@GP@@Fc@@Ed@@DeA@Ce@@De@@Ee@@Fe@AGP]e@AHP]e@AIP]e@AJP]e@AKP]e@ALP]e@AMP]e@ANP]e@AOP]eK@]e@@^d", "ARRIVE" => "C?@@S[@@Q]@@O_@@N`@@MaA@Lb@@Kc@AKUYcAAJS[dCAJR\\dAAJS[d@AKUYc@@KcA@Lb@@Ma@@N`A@O_A@P^B@Q]A@R\\A@S[A@TZA@UYA@VXC?"}};
+    }
+}
+
+(:test)
+module Ride {
+    var speed as Float = 10.0;
+
+    // Rides the trip's own line at this speed, a fix a second, each up to 8 m off. Every turn must come up in order, count
+    // down to nothing, and give way to the next one as soon as it is passed.
+    function along(m as NavModel, logger as Test.Logger) as Array<String> {
+        var tr = m.trip as Trip;
+        var r = tr.line as Array<Number>;
+        var seen = [tr.text] as Array<String>;
+        var last = tr.turn;
+        var before = 0;
+        var c = Math.cos(r[0] * Math.PI / 18000000.0).toFloat();
+        var carry = 0.0;
+        var n = 0;
+        for (var i = 0; i + 3 < r.size(); i += 2) {
+            var dx = (r[i + 3] - r[i + 1]) * c * 1.1132;
+            var dy = (r[i + 2] - r[i]) * 1.1132;
+            var len = Math.sqrt(dx * dx + dy * dy).toFloat();
+            var heading = Math.atan2(dx, dy).toFloat();
+            var d = carry;
+            while (d < len) {
+                n++;
+                var off = ((n * 37) % 15) - 7;
+                var la = r[i] + (r[i + 2] - r[i]) * d / len + off;
+                var lo = r[i + 1] + (r[i + 3] - r[i + 1]) * d / len - off;
+                var state = tr.step(la.toNumber(), lo.toNumber(), speed, heading, 1000);
+                if (state == TRIP_OFF) {
+                    logger.debug("off the line at fix " + n);
+                    seen.add("OFF");
+                    return seen;
+                }
+                if (tr.turn != last) {
+                    if (before > 40) {
+                        logger.debug("turn " + last + " left " + before + " m early");
+                        seen.add("EARLY");
+                    }
+                    last = tr.turn;
+                    seen.add(tr.text);
+                }
+                before = tr.meters;
+                if (state == TRIP_DONE) {
+                    seen.add("DONE");
+                    return seen;
+                }
+                d += speed;
+            }
+            carry = d - len;
+        }
+        return seen;
+    }
+}
+
+(:test)
+function testTripTurnByTurn(logger as Test.Logger) as Boolean {
+    var m = new NavModel();
+    m.onPhoneMessage(City.data());
+    while (m.decoding()) {
+        m.decodeStep();
+    }
+    var tr = m.trip;
+    if (tr == null) {
+        return false;
+    }
+    var ok = tr.meters == 0 && !tr.wantsMore() && m.routeVersion == 5;
+    ok = ok && m.buildArrowRuns(tr.arrowText()) != null;
+    var seen = Ride.along(m, logger);
+    var turns = City.data()["S"] as Array<String>;
+    logger.debug("saw " + seen);
+    ok = ok && seen.size() == turns.size() + 1 && seen[seen.size() - 1].equals("DONE");
+    for (var i = 0; ok && i < turns.size(); i++) {
+        ok = seen[i].equals((splitLine(turns[i], 5) as Array<String>)[5]);
+    }
+    return ok;
+}
+
+// Off the line, a new route is wanted after 4 fixes, not for one bad one; back on it, no longer.
+(:test)
+function testTripOffLine(logger as Test.Logger) as Boolean {
+    var m = new NavModel();
+    m.onPhoneMessage(City.data());
+    var tr = m.trip as Trip;
+    var r = tr.line as Array<Number>;
+    var ok = tr.step(r[0], r[1], 5.0, 3.1, 1000) == TRIP_ON;
+    ok = ok && tr.step(r[0] + 200, r[1] - 200, 5.0, 3.1, 1000) == TRIP_ON;
+    ok = ok && tr.step(r[0], r[1], 5.0, 3.1, 1000) == TRIP_ON;
+    for (var i = 0; i < 3; i++) {
+        ok = ok && tr.step(r[0] + 200, r[1] - 200, 5.0, 3.1, 1000) == TRIP_ON;
+    }
+    ok = ok && tr.step(r[0] + 200, r[1] - 200, 5.0, 3.1, 1000) == TRIP_OFF;
+    return ok && tr.step(r[0], r[1], 5.0, 3.1, 1000) == TRIP_ON;
+}
+
+// Starting in a yard 100 m from the road is on the way, not lost. Going another 80 m away from it is.
+(:test)
+function testTripStartsOffRoad(logger as Test.Logger) as Boolean {
+    var m = new NavModel();
+    m.onPhoneMessage(City.data());
+    var tr = m.trip as Trip;
+    var r = tr.line as Array<Number>;
+    var ok = true;
+    for (var i = 0; i < 10; i++) {
+        ok = ok && tr.step(r[0] + 90, r[1] - i, 1.5, 3.1, 1000) == TRIP_ON;
+    }
+    ok = ok && tr.turn == 0 && tr.meters > 100;
+    for (var i = 0; i < 3; i++) {
+        ok = ok && tr.step(r[0] + 170, r[1], 1.5, 0.0, 1000) == TRIP_ON;
+    }
+    ok = ok && tr.step(r[0] + 170, r[1], 1.5, 0.0, 1000) == TRIP_OFF;
+    // Once on the road, the usual distance counts.
+    ok = ok && tr.step(r[0], r[1], 1.5, 3.1, 1000) == TRIP_ON;
+    for (var i = 0; i < 3; i++) {
+        tr.step(r[0] + 90, r[1], 1.5, 3.1, 1000);
+    }
+    return ok && tr.step(r[0] + 90, r[1], 1.5, 3.1, 1000) == TRIP_OFF;
+}
+
+(:test)
+function testTripAnswers(logger as Test.Logger) as Boolean {
+    var m = new NavModel();
+    m.onPhoneMessage({"t" => "pair", "c" => "482913"});
+    var ok = "482913".equals(m.pairCode) && !m.phoneAnswered;
+    m.onPhoneMessage({"t" => "err", "i" => "Google found no route"});
+    ok = ok && m.pairCode == null && m.phoneAnswered && m.trouble.equals("Google found no route");
+    // Half an answer is no trip.
+    m.onPhoneMessage({"t" => "trip", "rv" => 5, "P" => "abc"});
+    ok = ok && m.trip == null && !m.decoding();
+    m.onPhoneMessage(City.data());
+    ok = ok && m.trip != null && m.trouble.length() == 0;
+    ok = ok && distanceText(4, false).equals("0 m") && distanceText(347, false).equals("350 m") && distanceText(996, false).equals("1.0 km") && distanceText(12400, false).equals("12 km");
+    return ok && distanceText(100, true).equals("350 ft") && distanceText(1609, true).equals("1.0 mi");
 }

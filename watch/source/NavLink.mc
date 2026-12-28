@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.Math;
@@ -9,6 +10,14 @@ import Toybox.WatchUi;
 // plain HTTP is allowed to 127.0.0.1, so this is the same path the map pictures take. It doesn't depend
 // on Connect IQ phone messages, which Garmin Connect for Android stopped delivering (bug CIQQA-4631).
 const NAV_URL = "http://127.0.0.1:18165/nav";
+
+// Apple lets no app read Google Maps' turns, so on an iPhone there is no NavBridge. There our own server answers
+// (bridge/), with the whole trip at once instead of turn after turn: see Trip.
+(:transmit) const CLOUD_URL = "https://navmap.download/iphone/nav";
+(:noTransmit) const CLOUD_URL = "http://127.0.0.1:18166/iphone/nav";   // the simulator build: bridge/tools/dev.mjs
+const CLOUD_IDLE_MS = 1700;     // waiting for a place to be shared
+const CLOUD_TRIP_MS = 15000;    // on a trip: only to hear of another place, or of a stop
+const REROUTE_GAP_MS = 10000;   // doubled for each new route we don't stay on for a minute, up to eight times
 
 // One poll. As with ImageReq, each has its own callback object, so an answer that comes after NavLink gave up on
 // it and asked again is recognised and dropped: it may be older than what is on screen.
@@ -42,10 +51,120 @@ class NavLink {
     private var _reqId as Number = 0;   // of the poll whose answer is awaited or was last taken
     private var _sentAt as Number = 0;
     private var _nextAt as Number = 0;
+    // Who answers: NavBridge or the cloud bridge, kept in storage as "via" once one has, so the next start asks the
+    // right one first. Until then, and after VIA_FAILS without an answer from NavBridge, both are asked in turn.
+    var cloud as Boolean = false;                 // the last question went to the cloud bridge
+    var phoneAsleep as Boolean = false;           // it got no further than the phone: Garmin Connect isn't running there
+    private var _newCode as String? = null;       // "np" for the next question: "1" asks for a pairing code, "0" ends it
+    private var _via as String? = null;           // "phone", "cloud" or null
+    private const VIA_FAILS = 12;
+    private var _rerouteAt as Number = 0;         // not before this
+    private var _reroutes as Number = 0;
+    private var _reroutedAt as Number = 0;
 
     function initialize(model as NavModel) {
         _m = model;
         session = System.getTimer();
+        var via = Application.Storage.getValue("via");
+        if (via instanceof String) {
+            _via = via;
+        } else if (Keys.mapsKey() != null) {
+            _via = "phone";                       // paired with NavBridge before there was a cloud bridge
+        }
+        cloud = "cloud".equals(_via);
+    }
+
+    // The cloud bridge knows this watch: it may have our position, and says what we wait for.
+    function viaCloud() as Boolean {
+        return "cloud".equals(_via);
+    }
+
+    // The menu button, while nothing is being shown: a paired watch shows a code again for another iPhone, or stops.
+    function toggleCode() as Void {
+        if (_m.pairCode != null) {
+            _newCode = "0";
+        } else if (viaCloud() && _m.trip == null) {
+            _newCode = "1";
+        } else {
+            return;
+        }
+        cloud = true;
+        _nextAt = 0;
+    }
+
+    private function settle(via as String) as Void {
+        if (!via.equals(_via)) {
+            _via = via;
+            try {
+                Application.Storage.setValue("via", via);
+            } catch (e) {
+                // Storage full: found out again at the next start.
+            }
+        }
+    }
+
+    // After an answer or a failure: who is asked next.
+    private function chooseNext() as Void {
+        var via = _via;
+        if (via == null || ("phone".equals(via) && fails >= VIA_FAILS && !_m.navActive)) {
+            cloud = !cloud;
+        } else {
+            cloud = "cloud".equals(via);
+        }
+    }
+
+    // What the cloud bridge is asked, or null when there is nothing to ask it yet.
+    private function cloudParams(now as Number) as Dictionary<String, String>? {
+        var trip = _m.trip;
+        var params = {"k" => Keys.token(), "kf" => Keys.mapsKeyTail(), "rv" => (trip != null ? trip.version : 0).toString()} as Dictionary<String, String>;
+        if (_m.doneTrip != 0) {
+            params["dn"] = _m.doneTrip.toString();
+        }
+        if (trip != null) {
+            if (_m.offTrip) {
+                if (now < _rerouteAt) {
+                    return null;
+                }
+                params["off"] = "1";
+            } else if (trip.wantsMore()) {
+                params["mt"] = trip.along().toString();
+                return params;                    // where on the trip is enough
+            } else {
+                if (now - _reroutedAt > 60000) {
+                    _reroutes = 0;
+                }
+                return now - _sentAt >= CLOUD_TRIP_MS ? params : null;
+            }
+        }
+        var newCode = _newCode;
+        if (newCode != null) {
+            params["np"] = newCode;
+            return params;
+        }
+        // A position the watch had when NavMap opened is recent enough to start from (see NavModel.initialize).
+        var lat = _m.lat;
+        var lon = _m.lon;
+        if (viaCloud() && lat != null && lon != null) {
+            params["la"] = Math.round(lat * 100000.0d).toNumber().toString();
+            params["lo"] = Math.round(lon * 100000.0d).toNumber().toString();
+            if (_m.speed > 2.0) {
+                params["hd"] = ((Math.toDegrees(_m.heading).toNumber() + 360) % 360).toString();
+            }
+        }
+        return params;
+    }
+
+    private function askCloud(now as Number) as Void {
+        var params = cloudParams(now);
+        if (params == null) {
+            return;
+        }
+        if (params.hasKey("off")) {
+            _rerouteAt = now + (REROUTE_GAP_MS << (_reroutes > 3 ? 3 : _reroutes));
+            _reroutes++;
+            _reroutedAt = now;
+        }
+        send(CLOUD_URL, params, now);
     }
 
     // Adaptive polling: NavModel.liveMeters counts down from the watch's own GPS, so polls to the phone
@@ -88,6 +207,10 @@ class NavLink {
         if (now < _nextAt || !System.getDeviceSettings().phoneConnected) {
             return;
         }
+        if (cloud) {
+            askCloud(now);
+            return;
+        }
         var app = getApp();
         var mapErr = -1;
         var lastMapErr = app.mapErr;
@@ -106,11 +229,15 @@ class NavLink {
         if (cr != null) {
             params["cr"] = cr.toString();
         }
+        send(NAV_URL, params, now);
+    }
+
+    private function send(url as String, params as Dictionary<String, String>, now as Number) as Void {
         _inFlight = true;
         _sentAt = now;
         _reqId++;
         try {
-            Communications.makeWebRequest(NAV_URL, params, {
+            Communications.makeWebRequest(url, params as Dictionary<Object, Object>, {
                 :method => Communications.HTTP_REQUEST_METHOD_GET,
                 :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
             }, new NavReq(self, _reqId).method(:onAnswer));
@@ -125,6 +252,10 @@ class NavLink {
             return;
         }
         _inFlight = false;
+        if (cloud) {
+            onCloud(code, data);
+            return;
+        }
         var urgent = false;   // a buzz: show the turn with it, not up to a second later
         if (code == 200 && data instanceof Dictionary) {
             if (fails > 0 || !_m.phoneAnswered) {
@@ -139,14 +270,49 @@ class NavLink {
                 urgent = true;
             }
             _nextAt = _sentAt + pollIntervalMs() - 300;
+            settle("phone");
         } else {
             refused = code == 403;
             fails++;
             if (fails <= 3) {
                 System.println("nav " + code);
             }
-            _nextAt = System.getTimer() + 5000;
+            _nextAt = System.getTimer() + (_via == null ? 1000 : 5000);
+            if (refused) {
+                settle("phone");   // NavBridge is there, just not paired yet
+            }
         }
+        chooseNext();
         getApp().redraw(urgent);
+    }
+
+    private function onCloud(code as Number, data as Dictionary or String or PersistedContent.Iterator or Null) as Void {
+        var now = System.getTimer();
+        phoneAsleep = code < 0 && code > -200;        // Bluetooth's own error codes, see Toybox.Communications
+        if (code == 200 && data instanceof Dictionary) {
+            fails = 0;
+            _newCode = null;
+            _m.onPhoneMessage(data);
+            if (_m.pairCode == null) {
+                settle("cloud");
+                _m.doneTrip = 0;
+                _nextAt = _sentAt + CLOUD_IDLE_MS;
+            } else {
+                _via = null;       // not paired with it (any more): NavBridge may be there instead
+                _nextAt = now + 1500;
+            }
+            getApp().decodeSoon();
+        } else {
+            fails++;
+            System.println("cloud " + code);
+            _nextAt = now + (_via == null ? 1500 : 5000);
+            if (_m.offTrip) {
+                // It never got there, so it doesn't count: again as soon as the phone is back.
+                _rerouteAt = _nextAt;
+                _reroutes = _reroutes > 0 ? _reroutes - 1 : 0;
+            }
+        }
+        chooseNext();
+        getApp().redraw(true);
     }
 }

@@ -1,0 +1,193 @@
+{
+  "routes": [
+    {
+      "legs": [
+        {
+          "steps": [
+            {
+              "distanceMeters": 158,
+              "staticDuration": "46s",
+              "polyline": {
+                "encodedPolyline": "ioenA}qmxMh@Az@A~@@n@Fp@JPD"
+              },
+              "navigationInstruction": {
+                "maneuver": "DEPART",
+                "instructions": "Head south on Gubbi Thotadappa Rd"
+              }
+            },
+            {
+              "distanceMeters": 534,
+              "staticDuration": "147s",
+              "polyline": {
+                "encodedPolyline": "ofenAeqmxMKZe@O[ESEWAq@AE?]@S?O@c@BkCLgA?G?YCaCE]?M?aAAc@Cc@AKCq@G_@K"
+              },
+              "navigationInstruction": {
+                "maneuver": "UTURN_RIGHT",
+                "instructions": "Make a U-turn\nPass by Donne Biryani Mane (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 194,
+              "staticDuration": "51s",
+              "polyline": {
+                "encodedPolyline": "scfnA}qmxMC@C@C?C?C?C?CACAAAACACAC?C?C?C@C@CIc@QyBEWAG?EAEAOC_@?GAEAQ"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At Sangolli Rayanna Cir, take the 2nd exit onto Sheshadri Rd"
+              }
+            },
+            {
+              "distanceMeters": 203,
+              "staticDuration": "26s",
+              "polyline": {
+                "encodedPolyline": "gffnAy{mxMIe@G_@AC?CGa@AGE]OiAG_A?EK{@AK"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover"
+              }
+            },
+            {
+              "distanceMeters": 1532,
+              "staticDuration": "186s",
+              "polyline": {
+                "encodedPolyline": "qhfnAggnxM@s@@i@A_@DmB?A@c@HsC@]@U@]?]@iA?S?Q@eA@e@@{@Be@?KFq@Fg@FkA@mABq@Bg@DWH_@Lg@J[J]L]dAqBJMnD_GpA{Bn@oALUPYLYj@w@z@wALSt@iAjAeB~@{Ar@kA"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_SLIGHT_RIGHT",
+                "instructions": "Slight right to stay on Sheshadri Rd"
+              }
+            },
+            {
+              "distanceMeters": 971,
+              "staticDuration": "162s",
+              "polyline": {
+                "encodedPolyline": "gkenA_wpxMAE?E?G@EBEBC@A@ADCDAD?D?F@@@@@DBBBBD@D?F?DABh@Xn@R~@RFDf@Lx@PRBN@j@HB?@?@?b@AF?n@Ch@ExBQf@E~@IXCNAB?\\C^Cp@GNAJAH?tAKz@E`AGhCQfBQVCrBMb@GTIVQ"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At the roundabout, take the 3rd exit onto Nrupathunga Rd\nPass by Reserve Bank of India (on the left in 500m)"
+              }
+            },
+            {
+              "distanceMeters": 99,
+              "staticDuration": "27s",
+              "polyline": {
+                "encodedPolyline": "}wcnAeypxMBkC?OCY"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At Corporation Cir, take the 1st exit onto Kasturba Rd\nPass by the church (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 544,
+              "staticDuration": "138s",
+              "polyline": {
+                "encodedPolyline": "}wcnA{~pxMDMBE@C@CBC@C@ADCBABCBAJEJGh@WLGZMbA[l@St@]l@Un@[HEHEHCFCB?BA@?B?B?B?F?d@FB@RBNBFBL@n@Jd@FlANv@JdAJZB"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_SLIGHT_RIGHT",
+                "instructions": "Slight right onto Devanga Hostel Rd\nPass by Hotel Geo (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 316,
+              "staticDuration": "68s",
+              "polyline": {
+                "encodedPolyline": "}{bnAgdqxMPKn@g@BCDKDGLU@ODUHg@BODa@BS@S@W@_@?S@O@k@Jw@D_@D[BO"
+              },
+              "navigationInstruction": {
+                "maneuver": "MERGE",
+                "instructions": "Merge onto Mission Rd/P. Kalinga Rao Rd\nContinue to follow Mission Rd\nPass by Car Trendz (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 330,
+              "staticDuration": "83s",
+              "polyline": {
+                "encodedPolyline": "wvbnA}tqxMAU?GBQJw@BUFm@@I?C@M@MBY@W@O@O@S?O@[?M?S?WASAOAQCUAGEUM[KUKS"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_SLIGHT_LEFT",
+                "instructions": "Slight left after Corporation Bank (on the left)\nPass by Indian Oil Bangalore Divisional Office (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 1320,
+              "staticDuration": "345s",
+              "polyline": {
+                "encodedPolyline": "awbnAogrxMXa@DQ?E@G@IF}@Do@BYFs@@SBYFw@LoA@K?C@G@E?CD[BKBMBKBOJa@BQNgAF[DWDSReADM`@mAJ[Tg@p@wADGVe@\\m@\\q@RY@CVc@JQLWN[PSFSHYNk@@IFWVmAH_@XgAFS@AXw@^s@P_@T[T[^a@LYXi@XiA\\qAFOLm@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Langford Rd\nPass by S Indian Bank ATM (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 2800,
+              "staticDuration": "490s",
+              "polyline": {
+                "encodedPolyline": "c{anAyltxMBQlDd@vDf@b@DjAJH@@?p@H|AJD?H@b@Bx@FL@b@BV@H@~AHz@F`BDzAFd@?N@J?N?n@KnA]|A]nAc@b@OBAXIREZIZMnASh@MrAYLGzFmAtAWNCnAWv@Kz@Mt@Sp@K`F_ALAx@QbB_@dAQ`@I`@Kv@Uh@ONGHCp@[b@STI`@WfCgAbAc@zEkB`Ag@xAo@rB{@^S|BcAhEqBRIh@WZMLGzDcB"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Hosur Rd\nPass by Anepalya (on the left in 650m)"
+              }
+            },
+            {
+              "distanceMeters": 798,
+              "staticDuration": "176s",
+              "polyline": {
+                "encodedPolyline": "sg}mAqtuxMIUWu@o@_Bi@sAi@uAm@}AMWGSQa@_@{@Qa@Wo@GMIUEOEKEQESAUAAEgA?WAI@i@Iw@Ea@?GEMAGEIQWk@m@IKc@c@k@YEAEAuA["
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto 20th Main Rd/80 Feet Rd/Ganapathi Temple Rd\nPass by Tenzin Kitchen (Tibetan Restaurant) (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 667,
+              "staticDuration": "126s",
+              "polyline": {
+                "encodedPolyline": "e|}mAe{vxMDQRa@f@gAh@w@fAaCVe@l@cAd@u@r@{AFOXe@b@_AbDcGf@aATe@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right after SBM Toilet (on the right)\nPass by Central Bank of India - Koramangala Branch (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 106,
+              "staticDuration": "29s",
+              "polyline": {
+                "encodedPolyline": "ih}mAy{wxMQIKGIGe@_@_@[a@g@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left after Lords & Kings Eyecare & Eyelounge (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 21,
+              "staticDuration": "27s",
+              "polyline": {
+                "encodedPolyline": "yl}mAw_xxMNSFH"
+              },
+              "navigationInstruction": {
+                "maneuver": "UTURN_RIGHT",
+                "instructions": "Make a U-turn at 8th Main Rd"
+              }
+            }
+          ]
+        }
+      ],
+      "distanceMeters": 10593,
+      "duration": "1183s",
+      "polyline": {
+        "encodedPolyline": "ioenA}qmxMh@Az@A~@@n@Fp@JPDKZe@O[ESEWAq@AE?]@S?O@c@BkCLgA?G?YCaCE]?M?aAAc@Cc@AKCq@G_@KC@C@C?C?C?C?CACAAAACACAC?C?C?C@C@CIc@QyBEWAG?EAEAOC_@?GAEAQIe@G_@AC?CGa@AGE]OiAG_A?EK{@AK@s@@i@A_@DmB?A@c@HsC@]@U@]?]@iA?S?Q@eA@e@@{@Be@?KFq@Fg@FkA@mABq@Bg@DWH_@Lg@J[J]L]dAqBJMnD_GpA{Bn@oALUPYLYj@w@z@wALSt@iAjAeB~@{Ar@kAAE?E?G@EBEBC@A@ADCDAD?D?F@@@@@DBBBBD@D?F?DABh@Xn@R~@RFDf@Lx@PRBN@j@HB?@?@?b@AF?n@Ch@ExBQf@E~@IXCNAB?\\C^Cp@GNAJAH?tAKz@E`AGhCQfBQVCrBMb@GTIVQBkC?OCYDMBE@C@CBC@C@ADCBABCBAJEJGh@WLGZMbA[l@St@]l@Un@[HEHEHCFCB?BA@?B?B?B?F?d@FB@RBNBFBL@n@Jd@FlANv@JdAJZBPKn@g@BCDKDGLU@ODUHg@BODa@BS@S@W@_@?S@O@k@Jw@D_@D[BOAU?GBQJw@BUFm@@I?C@M@MBY@W@O@O@S?O@[?M?S?WASAOAQCUAGEUM[KUKSXa@DQ?E@G@IF}@Do@BYFs@@SBYFw@LoA@K?C@G@E?CD[BKBMBKBOJa@BQNgAF[DWDSReADM`@mAJ[Tg@p@wADGVe@\\m@\\q@RY@CVc@JQLWN[PSFSHYNk@@IFWVmAH_@XgAFS@AXw@^s@P_@T[T[^a@LYXi@XiA\\qAFOLm@BQlDd@vDf@b@DjAJH@@?p@H|AJD?H@b@Bx@FL@b@BV@H@~AHz@F`BDzAFd@?N@J?N?n@KnA]|A]nAc@b@OBAXIREZIZMnASh@MrAYLGzFmAtAWNCnAWv@Kz@Mt@Sp@K`F_ALAx@QbB_@dAQ`@I`@Kv@Uh@ONGHCp@[b@STI`@WfCgAbAc@zEkB`Ag@xAo@rB{@^S|BcAhEqBRIh@WZMLGzDcBIUWu@o@_Bi@sAi@uAm@}AMWGSQa@_@{@Qa@Wo@GMIUEOEKEQESAUAAEgA?WAI@i@Iw@Ea@?GEMAGEIQWk@m@IKc@c@k@YEAEAuA[DQRa@f@gAh@w@fAaCVe@l@cAd@u@r@{AFOXe@b@_AbDcGf@aATe@QIKGIGe@_@_@[a@g@NSFH"
+      }
+    }
+  ]
+}

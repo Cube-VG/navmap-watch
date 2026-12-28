@@ -9,7 +9,7 @@ Detail lives in the files this one points at; this is the map.
 
 Two apps. **NavMap** on a Garmin watch shows Google Maps' next turn, an arrow and a live map while **NavBridge** on an
 Android phone reads the navigation notification and serves it. Nineteen circular AMOLED watches are supported; phones
-run Android 8 or newer. iOS cannot work (see `KNOWN-ISSUES.md` §4).
+run Android 8 or newer. An iPhone works without NavBridge (beta, see `bridge/README.md`).
 
 ## Where things stand
 
@@ -64,7 +64,7 @@ unlocks.
 - **Play Billing inside NavBridge** — built, tested, then dropped when the model moved to Garmin. Branch closed.
 - **Route-line paywall** — pointless now: NavBridge is free and the watch trial gates the whole app.
 - **Garmin merchant account for a paid app** — no trial, so it cannot express "seven days free".
-- **iOS support** — impossible without a separate app that does its own routing.
+- **An iPhone app**: not needed, the watch guides itself there (`bridge/README.md`).
 - **Redis, a job queue, OpenTelemetry, a database** — there is no server or database to put them in. See
   `docs/PERFORMANCE.md` for the full triage of the generic performance checklist.
 - **Precompiled `.prg`/`.iq` downloads** — still deliberately not published; source builds only.

@@ -1,0 +1,127 @@
+{
+  "routes": [
+    {
+      "legs": [
+        {
+          "steps": [
+            {
+              "distanceMeters": 91,
+              "staticDuration": "73s",
+              "polyline": {
+                "encodedPolyline": "coenAizqxMAGCO?CEMEKGKMMQMe@c@"
+              },
+              "navigationInstruction": {
+                "maneuver": "DEPART",
+                "instructions": "Head east"
+              }
+            },
+            {
+              "distanceMeters": 20,
+              "staticDuration": "14s",
+              "polyline": {
+                "encodedPolyline": "crenAk~qxMFGPS"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right"
+              }
+            },
+            {
+              "distanceMeters": 159,
+              "staticDuration": "113s",
+              "polyline": {
+                "encodedPolyline": "iqenAg_rxMOQCC?AAA?A?A@A?A?A@ABC@CHI`@e@d@g@`@a@f@o@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left"
+              }
+            },
+            {
+              "distanceMeters": 501,
+              "staticDuration": "422s",
+              "polyline": {
+                "encodedPolyline": "ylenA_frxM_AcAAAAAAA?AAAAA?AYc@IUISE[?GAE?C?A?A?ABe@?C?C@W?I@]@Q?M?K?MAMAI?GCUCSCQEQAG?A?C?AAC?E?W@EFgA?MFu@@K@K@I?OFKl@qB"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left"
+              }
+            },
+            {
+              "distanceMeters": 21,
+              "staticDuration": "18s",
+              "polyline": {
+                "encodedPolyline": "{nenA}`sxMMU"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Kasturba Rd"
+              }
+            },
+            {
+              "distanceMeters": 12,
+              "staticDuration": "30s",
+              "polyline": {
+                "encodedPolyline": "ioenAsasxMFMDC"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Lavelle Road/Queens Rd"
+              }
+            },
+            {
+              "distanceMeters": 173,
+              "staticDuration": "185s",
+              "polyline": {
+                "encodedPolyline": "{nenAebsxMGEVKCMB{D@SB}@?M?E"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Mahatma Gandhi Rd\nPass by the cathedral (on the right in 140m)"
+              }
+            },
+            {
+              "distanceMeters": 121,
+              "staticDuration": "92s",
+              "polyline": {
+                "encodedPolyline": "enenAglsxM~@eAX[V[X]"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_SLIGHT_RIGHT",
+                "instructions": "Slight right onto Link Rd"
+              }
+            },
+            {
+              "distanceMeters": 679,
+              "staticDuration": "566s",
+              "polyline": {
+                "encodedPolyline": "yienAcqsxM?Qn@gD@KFc@D[F_@Fa@?An@aD@G?EViB@IBK@IL_AHc@@CLaA@GJk@@IF]J{@PeA@IT{AJm@F]"
+              },
+              "navigationInstruction": {
+                "maneuver": "NAME_CHANGE",
+                "instructions": "Continue onto Church St\nPass by The Konkan (Est. 2017) (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 315,
+              "staticDuration": "239s",
+              "polyline": {
+                "encodedPolyline": "m`enAawtxMb@Jf@Jt@PHBdCh@`@Jz@NRPLBv@N\\Et@E"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Brigade Rd\nDestination will be on the right"
+              }
+            }
+          ]
+        }
+      ],
+      "distanceMeters": 2093,
+      "duration": "1751s",
+      "polyline": {
+        "encodedPolyline": "coenAizqxMAGCO?CEMEKGKMMQMe@c@FGPSOQCC?AAA?A?A@A?A?A@ABC@CHI`@e@d@g@`@a@f@o@_AcAAAAAAA?AAAAA?AYc@IUISE[?GAE?C?A?A?ABe@?C?C@W?I@]@Q?M?K?MAMAI?GCUCSCQEQAG?A?C?AAC?E?W@EFgA?MFu@@K@K@I?OFKl@qBMUFMDCGEVKCMB{D@SB}@?M?E~@eAX[V[X]?Qn@gD@KFc@D[F_@Fa@?An@aD@G?EViB@IBK@IL_AHc@@CLaA@GJk@@IF]J{@PeA@IT{AJm@F]b@Jf@Jt@PHBdCh@`@Jz@NRPLBv@N\\Et@E"
+      }
+    }
+  ]
+}

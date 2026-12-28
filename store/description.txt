@@ -1,4 +1,4 @@
-NavMap puts Google Maps turn-by-turn guidance and a live map view on your Garmin watch while Google Maps navigates on your Android phone.
+NavMap puts Google Maps turn-by-turn guidance and a live map view on your Garmin watch while Google Maps navigates on your Android phone. With an iPhone (beta), share a place from Google Maps and the watch guides you there itself.
 
 Glance at your wrist for the next turn arrow, street name, distance, ETA, and a high-contrast map that rotates with your direction of travel. Keep your hands on the bars and your phone in your pocket.
 
@@ -6,7 +6,7 @@ FREE TRIAL AND PRICE
 NavMap is free for seven days, starting on your first navigation. NavBridge shows the days left and reminds you before it ends. After the trial, one payment unlocks the watch app for your Garmin account. NavBridge, the Android companion app, is free. The price is shown before payment: US$1.99 outside India, or ₹199 in India.
 
 FEATURES
-- High-contrast, sunlight-readable map view built for circular AMOLED displays, with a warm paper ground, crisp roads, and clear water.
+- High-contrast, sunlight-readable map view built for circular AMOLED displays.
 - Google Maps turn arrows, street names, remaining distance, and ETA on your wrist.
 - Speed-timed haptics: an advance buzz about 25 seconds before a turn, and a short urgent buzz about 6 seconds before.
 - Blue route line ahead of you. Start from Google Maps' Share menu and choose Navigate with NavMap.
@@ -25,19 +25,20 @@ COMPATIBILITY (19 GARMIN AMOLED MODELS)
 Memory-in-Pixel (MIP) watches such as fēnix 7, Forerunner 255/955, and Instinct are not supported because of their 64-color hardware palette. NavMap requires Connect IQ 5.0 or newer and a circular AMOLED display.
 
 REQUIREMENTS
-- An Android phone (Android 8.0 or newer) with Google Maps and Garmin Connect installed.
-- The NavBridge companion app, free from navmap.download.
+- An Android phone (Android 8.0 or newer) or an iPhone (beta), with Google Maps and Garmin Connect installed.
+- On Android, the NavBridge companion app, free from navmap.download. An iPhone needs no extra app.
 - Your own Google Cloud Maps Static API and Routes API key. Google's current free monthly allowance applies; usage beyond it is billed by Google to your account.
-- iOS is not supported: Apple does not allow an app to read another app's navigation notifications.
+- On an iPhone the watch follows its own route from Google, not a navigation running in Google Maps on the phone.
 
 SETUP
 1. Install NavBridge on Android, then install NavMap from the Connect IQ Store.
 2. Open both apps to pair them.
 3. Start navigation in Google Maps, then open NavMap on the watch.
 4. For the blue route line, open a place in Google Maps, tap Share, and choose Navigate with NavMap.
+iPhone: open NavMap on the watch and enter its code at navmap.download/iphone.
 
 PRIVACY
-NavMap and NavBridge have no NavMap servers and no NavMap analytics. Location and route requests go directly from your phone to Google Maps Platform using your own API key. If the phone app crashes, a crash report (stack trace, device model, Android version, app version) is sent through Google Firebase Crashlytics; no destinations, street names, log text or map key are attached. NavMap and NavBridge do not store your route history.
+On Android there are no NavMap servers: location and route requests go directly from your phone to Google Maps Platform using your own API key. With an iPhone, our server receives the place you share and the watch's position to get the route; the position is never stored. There are no analytics. If the phone app crashes, a crash report (stack trace, device model, Android version, app version) is sent through Google Firebase Crashlytics; no destinations, street names, log text or map key are attached. NavMap and NavBridge do not store your route history.
 
 Website and setup guide: https://navmap.download
 Privacy policy: https://navmap.download/privacy.html
