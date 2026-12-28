@@ -75,7 +75,7 @@
       <nav class="toc" aria-label="On this page"><a href="#s-1-privacy-and-data-handling">1. Privacy and Data Handling</a><a href="#s-2-permissions">2. Permissions</a><a href="#s-3-payment-and-checkout-records">3. Payment and Checkout Records</a><a href="#s-4-third-party-services-and-terms">4. Third-Party Services and Terms</a><a href="#s-5-safety-disclaimer">5. Safety Disclaimer</a><a href="#s-6-independence-and-trademarks">6. Independence and Trademarks</a></nav>
       <article class="prose">
 <p>Last updated: December 2026</p>
-<p>NavMap (the Connect IQ watch app) and NavBridge (the Android companion app) provide turn-by-turn guidance and map display on supported Garmin AMOLED smartwatches using Google Maps navigation notifications from your Android device.</p>
+<p>NavMap (the Connect IQ watch app) and NavBridge (the Android companion app) provide turn-by-turn guidance and map display on supported Garmin AMOLED smartwatches using Google Maps navigation notifications from your Android device, or, with an iPhone (beta), a route from Google.</p>
 <h2 id="s-1-privacy-and-data-handling">1. Privacy and Data Handling</h2>
 <ul>
 <li><strong>Your Location Data</strong>: NavBridge asks for your express, prior, revocable consent before obtaining or transmitting your location coordinates. Location data is ephemeral and used solely to fetch static map images and route lines for your current navigation session.</li>
@@ -91,6 +91,14 @@ Apart from these, NavBridge does not send your location, routes, destinations, o
 <li><strong>No Tracking or History</strong>: NavBridge and NavMap do not store or track where you have been. No route history or location log is recorded on your device or externally.</li>
 <li><strong>Crash Reports</strong>: If NavBridge crashes, it sends a crash report to Google Firebase Crashlytics. Google (Firebase) processes these reports for us. A report contains the stack trace, the device model, the Android version, the NavBridge version and a random id for this install (it is not your name, phone number or Google account, and it changes if you reinstall). Nothing else is attached: no log text, no destinations, no street names and no Google Maps key. Only real crashes are reported. NavBridge has no analytics and no performance monitoring.</li>
 <li><strong>Revocation</strong>: You can withdraw your consent at any time inside NavBridge by opening the app and tapping <strong>Withdraw consent</strong> under <em>Privacy and terms</em>. NavBridge immediately clears all stored coordinates from memory, and the watch forgets your key and active route line.</li>
+<li><strong>iPhone (beta)</strong>: There is no NavBridge on an iPhone, so our own server, which runs on Cloudflare, does its work.
+<ul>
+<li><em>What it receives.</em> The place you share, and your watch's position while it waits for a place and when it needs a new route. It sends both to Google's Routes API with your own key.</li>
+<li><em>What it keeps.</em> Your Google Maps key (encrypted), the pairing, your way of travel and your language, until you disconnect. The destination and route are deleted when you arrive or stop, and after 12 hours at the latest. Your position is held in memory only: it is never stored or logged.</li>
+<li><em>Wrong pairing codes</em> are counted per internet address for 10 minutes, to stop guessing.</li>
+<li><em>Withdrawing consent.</em> <strong>Disconnect and delete</strong> on <a href="https://navmap.download/iphone">navmap.download/iphone</a> deletes all of it at once.</li>
+</ul>
+</li>
 </ul>
 <h2 id="s-2-permissions">2. Permissions</h2>
 <ul>
