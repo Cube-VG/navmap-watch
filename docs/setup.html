@@ -67,7 +67,7 @@
             <h1>A little setup.<br>A lot of places to go.</h1>
             <p class="lede">Connect NavMap on your Garmin to NavBridge on Android, add your Google Maps key if you want map backgrounds, and try your first route.</p>
           </div>
-          <p class="mono page-head__meta">9 sections · about 5 minutes<br>Android 8.0+ · 19 watches</p>
+          <p class="mono page-head__meta">8 sections · about 5 minutes<br>Android 8.0+ · 19 watches</p>
         </div>
       </div>
     </section>
@@ -80,7 +80,6 @@
         <a href="#permissions">Phone permissions</a>
         <a href="#pair">Pair and test</a>
         <a href="#navigate">Start navigating</a>
-        <a href="#iphone">iPhone (beta)</a>
         <a href="#developers">Build from source</a>
         <a href="#help">Troubleshooting</a>
       </nav>
@@ -93,7 +92,7 @@
         </ol>
 
         <h2 id="before-you-start">Before you start</h2>
-        <p>You need a <a href="./#watches">supported Garmin AMOLED watch</a>, an Android phone running Android 8.0 or newer, and <strong>Google Maps</strong> and <strong>Garmin Connect</strong> installed. Pair the watch in Garmin Connect first. With an iPhone, go to <a href="#iphone">iPhone (beta)</a> instead.</p>
+        <p>You need a <a href="./#watches">supported Garmin AMOLED watch</a>, an Android phone running Android 8.0 or newer, and <strong>Google Maps</strong> and <strong>Garmin Connect</strong> installed. Pair the watch in Garmin Connect first.</p>
         <p>Map images and route lines also need your own Google Cloud project with billing enabled. Google provides monthly free usage caps; charges apply beyond those caps. <a href="https://developers.google.com/maps/billing-and-pricing/pricing">Review the current Google Maps pricing.</a></p>
         <p class="inline-note">NavMap is available on the <a href="https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab">Connect IQ Store</a>. Developers can instead <a href="#developers">build the watch app from source</a>. NavBridge is free.</p>
 
@@ -143,17 +142,6 @@
         <h3>While you travel</h3>
         <p>NavMap gives a long buzz about 25 seconds before a turn and three short buzzes about 6 seconds before, based on your speed. Between turns the display may dim to the next arrow and distance. Raise your wrist or press a button to see the map.</p>
         <p>New map images and rerouting need internet. Existing turn guidance can continue while Google Maps still provides notifications, and an already-received route can stay visible. Your phone must stay connected to the watch.</p>
-
-        <h2 id="iphone">iPhone <span class="prose__optional">beta</span></h2>
-        <p>There is no app to install on an iPhone. You need the watch, Garmin Connect, Google Maps and <a href="#maps-key">your own Google Maps key</a> with the Maps Static API and the Routes API turned on.</p>
-        <ol>
-          <li>Open <strong>NavMap</strong> on the watch. After a few seconds it shows a six-digit code. If it doesn’t, hold the watch’s menu button (UP on a Forerunner).</li>
-          <li>On the iPhone, open <a href="https://navmap.download/iphone">navmap.download/iphone</a> in Safari. Enter the code and your key, and tap <strong>Connect</strong>.</li>
-          <li>Follow the steps there to make the <strong>NavMap</strong> shortcut. You do this once.</li>
-          <li>To go somewhere, open the place in Google Maps, tap <strong>Share</strong>, then <strong>NavMap</strong>. Open NavMap on the watch, and the first turn appears as soon as it has GPS.</li>
-        </ol>
-        <p>The watch keeps the route and follows it with its own GPS, so turns go on without internet. New routes and map pictures need the phone. If the watch says <strong>Open Garmin Connect</strong>, open that app on the iPhone once: iOS had put it to sleep.</p>
-        <p class="inline-note">The watch follows its own route from Google, not a navigation you start in Google Maps on the iPhone. After a wrong turn the two can choose different roads.</p>
 
         <h2 id="developers">Build from source</h2>
         <p>The source is public. Developers can use the Connect IQ SDK to build NavMap for a supported device. The build guide covers signing, device selection and installing your own build.</p>
