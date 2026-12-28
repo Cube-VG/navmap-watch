@@ -6,7 +6,7 @@ FREE TRIAL AND PRICE
 NavMap is free for seven days, starting on your first navigation. NavBridge shows the days left and reminds you before it ends. After the trial, one payment unlocks the watch app for your Garmin account. NavBridge, the Android companion app, is free. The price is shown before payment: US$1.99 outside India, or ₹199 in India.
 
 FEATURES
-- High-contrast, sunlight-readable map view built for circular AMOLED displays, with a warm paper ground, crisp roads, and clear water.
+- High-contrast, sunlight-readable map view built for circular AMOLED displays.
 - Google Maps turn arrows, street names, remaining distance, and ETA on your wrist.
 - Speed-timed haptics: an advance buzz about 25 seconds before a turn, and a short urgent buzz about 6 seconds before.
 - Blue route line ahead of you. Start from Google Maps' Share menu and choose Navigate with NavMap.
