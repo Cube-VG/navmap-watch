@@ -30,13 +30,16 @@ working software.
 **Mitigation:** stated plainly in `docs/refunds.html`. Refunds are given in good faith, and repeated requests can be
 declined.
 
-## 4. iOS is not supported and is not planned
+## 4. On an iPhone, NavMap doesn't follow Google Maps' own navigation
 
-iOS does not let any app read another app's notifications, so NavBridge cannot see Google Maps' turns there. Every
-"workaround" (Live Activities, ANCS, Accessibility, Shortcuts) is closed to third-party apps. The only way to build
-it would be a separate app that does its own routing, which is a different product.
+iOS does not let any app read another app's notifications, so a navigation running in Google Maps on an iPhone can't be
+shown on the watch. NavMap gets its own route from Google instead and the watch follows it (`bridge/`, `watch/source/Trip.mc`).
+After a wrong turn the two can choose different roads.
 
-**Mitigation:** the README and the site say so before someone buys the watch app.
+iOS may also put Garmin Connect to sleep, and then the watch's requests get no further than the phone (error -104). Turns
+go on, because the watch has the route; map pictures and new routes wait until Garmin Connect is opened.
+
+**Mitigation:** the site says both. The watch says "Open Garmin Connect" when that is the reason.
 
 ## 5. A fresh build machine needs all 19 device files
 
