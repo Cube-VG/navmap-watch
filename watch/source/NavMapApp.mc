@@ -35,6 +35,7 @@ class NavMapApp extends Application.AppBase {
     // The 1 s timer is the app's, not the view's: it goes on behind "Exit NavMap?", and so do the polls and buzzes.
     private var _timer as Timer.Timer? = null;
     private var _view as MapView? = null;
+    private var _decodeTimer as Timer.Timer? = null;   // runs while a route line is being decoded
     var askedAt as Number? = null;   // System.getTimer() when "Exit NavMap?" went up; null when it isn't showing
     private const ASK_MS = 10000;    // unanswered this long, it goes away again
 
@@ -183,7 +184,7 @@ class NavMapApp extends Application.AppBase {
         }
         Application.Storage.deleteValue("run");   // closed normally: see onStart
         Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
-        if (model.phoneAnswered) {
+        if (model.phoneAnswered && !link.viaCloud()) {
             // With how long NavMap ran and why it closes: with no "why", the watch closed it, and NavBridge asks it
             // to open NavMap again if Google Maps is still navigating.
             var bye = {"t" => "bye", "id" => link.session, "up" => (System.getTimer() - _startedAt) / 1000} as Dictionary<String, String or Number>;
@@ -204,6 +205,7 @@ class NavMapApp extends Application.AppBase {
         var timer = new Timer.Timer();
         timer.start(method(:onTick), 1000, true);
         _timer = timer;
+        link.tick();   // the first question now, not a second from now
         return [view, new MapDelegate(view)];
     }
 
@@ -236,7 +238,7 @@ class NavMapApp extends Application.AppBase {
             model.alertUser();
         }
         model.keepAwake();
-        model.decodeStep();
+        decodeSoon();
         var view = _view;
         if (view != null) {
             view.maybeFetch();
@@ -244,8 +246,32 @@ class NavMapApp extends Application.AppBase {
         redraw(urgent);
     }
 
+    // A long line is decoded in slices, because the watch stops an app that runs too long at once: 50 ms apart, so it is
+    // there in a blink rather than after a few ticks of the 1 s timer.
+    function decodeSoon() as Void {
+        if (model.decoding() && _decodeTimer == null) {
+            var timer = new Timer.Timer();
+            timer.start(method(:onDecode), 50, true);
+            _decodeTimer = timer;
+        }
+    }
+
+    function onDecode() as Void {
+        model.decodeStep();
+        var timer = _decodeTimer;
+        if (!model.decoding() && timer != null) {
+            timer.stop();
+            _decodeTimer = null;
+            redraw(true);
+        }
+    }
+
     function onPosition(info as Position.Info) as Void {
         model.onPosition(info);
+        // On a trip of our own each fix brings the exact distance: buzz with it, not up to a second later.
+        if (model.trip != null && model.updateLive()) {
+            model.alertUser();
+        }
         _gpsAt = System.getTimer();
         frame();
     }

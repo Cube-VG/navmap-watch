@@ -1,0 +1,622 @@
+{
+  "routes": [
+    {
+      "legs": [
+        {
+          "steps": [
+            {
+              "distanceMeters": 158,
+              "staticDuration": "46s",
+              "polyline": {
+                "encodedPolyline": "ioenA}qmxMh@Az@A~@@n@Fp@JPD"
+              },
+              "navigationInstruction": {
+                "maneuver": "DEPART",
+                "instructions": "Head south on Gubbi Thotadappa Rd"
+              }
+            },
+            {
+              "distanceMeters": 534,
+              "staticDuration": "147s",
+              "polyline": {
+                "encodedPolyline": "ofenAeqmxMKZe@O[ESEWAq@AE?]@S?O@c@BkCLgA?G?YCaCE]?M?aAAc@Cc@AKCq@G_@K"
+              },
+              "navigationInstruction": {
+                "maneuver": "UTURN_RIGHT",
+                "instructions": "Make a U-turn\nPass by Donne Biryani Mane (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 194,
+              "staticDuration": "51s",
+              "polyline": {
+                "encodedPolyline": "scfnA}qmxMC@C@C?C?C?C?CACAAAACACAC?C?C?C@C@CIc@QyBEWAG?EAEAOC_@?GAEAQ"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At Sangolli Rayanna Cir, take the 2nd exit onto Sheshadri Rd"
+              }
+            },
+            {
+              "distanceMeters": 203,
+              "staticDuration": "26s",
+              "polyline": {
+                "encodedPolyline": "gffnAy{mxMIe@G_@AC?CGa@AGE]OiAG_A?EK{@AK"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover"
+              }
+            },
+            {
+              "distanceMeters": 1532,
+              "staticDuration": "186s",
+              "polyline": {
+                "encodedPolyline": "qhfnAggnxM@s@@i@A_@DmB?A@c@HsC@]@U@]?]@iA?S?Q@eA@e@@{@Be@?KFq@Fg@FkA@mABq@Bg@DWH_@Lg@J[J]L]dAqBJMnD_GpA{Bn@oALUPYLYj@w@z@wALSt@iAjAeB~@{Ar@kA"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_SLIGHT_RIGHT",
+                "instructions": "Slight right to stay on Sheshadri Rd"
+              }
+            },
+            {
+              "distanceMeters": 1025,
+              "staticDuration": "175s",
+              "polyline": {
+                "encodedPolyline": "gkenA_wpxMAE?E?G@EBEBC@AWi@GQ]y@eAmCu@iBEMqAwCIY_@u@Q[USKKoAiAOOuAqAc@c@gD{CmC_CaBkBwBoBWS"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At the roundabout, take the 1st exit onto Dr Ambedkar Rd\nPass by Karnataka High Court Park (on the right in 600m)"
+              }
+            },
+            {
+              "distanceMeters": 305,
+              "staticDuration": "57s",
+              "polyline": {
+                "encodedPolyline": "onfnAadrxMGAIAEAGAC?A?A?A?C?C@C?KFIXGXIVCHMj@Ib@WlAGZGXI`@ENCJGNGJEHEBCBE@C@MDMBE@G@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Raj Bhavan Rd\nPass by the gas station (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 152,
+              "staticDuration": "24s",
+              "polyline": {
+                "encodedPolyline": "yvfnAwvqxM]Io@McAUSE_B_@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_SLIGHT_RIGHT",
+                "instructions": "Slight right onto Ali Asker Rd"
+              }
+            },
+            {
+              "distanceMeters": 1292,
+              "staticDuration": "258s",
+              "polyline": {
+                "encodedPolyline": "__gnAkyqxMLa@Li@Ty@XcAFSDSNm@No@Lo@Lk@Ng@@MDQF_@J[Ni@LYVcARu@Ja@^kBV_Av@_Df@uBNs@Pq@No@Lg@ZqA^cBNi@BOXgAHSNo@Lk@Nm@J]h@}BNm@Pu@@A^{A"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Infantry Rd\nPass by Prestige Nebula (on the right in 450m)"
+              }
+            },
+            {
+              "distanceMeters": 164,
+              "staticDuration": "33s",
+              "polyline": {
+                "encodedPolyline": "sffnAo_txM~A^HBl@Nj@LTF~@R"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right after Kottakkal Arya Vaidyasala Agency (BAVS) - Shivaji Nagar, Bangalore (on the left)\nPass by Larsen & Toubro (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 1252,
+              "staticDuration": "201s",
+              "polyline": {
+                "encodedPolyline": "y}enAq|sxMR}@jAoFd@gBXuAn@uCJe@n@mCFWDWz@yDDOrAsFnAsFBO@G^}At@aDp@uCdAgE"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Cubbon Rd\nPass by the church (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 110,
+              "staticDuration": "33s",
+              "polyline": {
+                "encodedPolyline": "egenA_avxM{D}@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Dickenson Rd\nPass by Cadd Centre Training Services (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 623,
+              "staticDuration": "127s",
+              "polyline": {
+                "encodedPolyline": "amenA}bvxMQEBKNk@Rw@Ni@DGBGDILe@DMFWJa@Hc@BOLe@HYBMBKHYFQDQNs@FQNo@@IRu@BGDUHa@BIF]BGJe@DWH]@ILaAFsB"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Ulsoor Rd\nPass by ICICI Prudential Mutual Fund (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 954,
+              "staticDuration": "183s",
+              "polyline": {
+                "encodedPolyline": "gcenAsdwxMi@G]Eu@KMCUCUCMCKAUDYAc@?i@?iABcABcA@Y@C?U?I?EAUCGA_@ISGWKa@OQGMKCEECCGEGCIQo@CMCOIWIQKKKIIISKUKo@SSGk@QEAaA[a@Ki@QQGOGKIOKKK]a@mAkAQWCEACOc@Ik@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Bhaskaran Rd/Kensington Rd\nContinue to follow Kensington Rd\nPass by the lake (on the left in 300m)"
+              }
+            },
+            {
+              "distanceMeters": 855,
+              "staticDuration": "119s",
+              "polyline": {
+                "encodedPolyline": "wofnAizwxMG}@CeAEgAGoASiEE}@Ae@?YBYBYTkB`@eDHw@Fg@J_AJ{@B[B]By@Ag@?_@C_@Eg@Eg@Ec@?E?G?K@G?KHS"
+              },
+              "navigationInstruction": {
+                "maneuver": "NAME_CHANGE",
+                "instructions": "Continue onto D Bhaskaran Rd/Murphy Rd\nPass by the gas station (on the right in 800m)"
+              }
+            },
+            {
+              "distanceMeters": 3758,
+              "staticDuration": "633s",
+              "polyline": {
+                "encodedPolyline": "cnfnAakyxMQUW_@Wi@KUQ_@EMGOGUGWGYCYE]Eg@Ca@OgBQyCCg@?q@O}CAc@Cm@Eg@AIEa@Eg@Ii@EQOm@EOo@gCi@iBI_@GSCMg@oBYaAu@cCGYQo@WcAq@}CK_@Qg@?ACIq@cCe@wAm@qBMa@Ia@e@kBGS[aAk@{BgAkDwAuEEQKYIWQe@c@oAs@oBEKGOs@mBUm@Sk@k@yAQi@IU_AmCoAeDEMg@mA]{@Oa@e@oAYy@Si@IQ]}@K]Oa@Qa@Qc@a@cAYs@Sk@[y@M]y@}Bm@cBk@{Aq@_Bs@iBe@oA[y@Ma@aAeC_@eAa@kAYu@m@aBi@{AM["
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Old Madras Rd/Swami Vivekananda Rd\nPass by Metro Pillar Number 35 (on the left in 1.2 km)"
+              }
+            },
+            {
+              "distanceMeters": 12233,
+              "staticDuration": "1250s",
+              "polyline": {
+                "encodedPolyline": "_}hnAur_yMQg@Oc@Yu@Oc@Oe@[aA[_A]}@u@uBQe@IUO[K[Qe@M[Us@Oc@GWMc@M[oAiDQc@_@iAOc@Qk@Ys@Uq@GQEMa@iAg@uAM][{@CG]aAK[a@gAo@cBg@qAw@sBISg@oAc@qAGSa@gAY_AW}@Qe@EOM_@IQCGO]Ym@EIKWa@_ACEMYSe@OYIQWk@KUGMIQa@_AEI_@u@CE_AmBu@_BEI}BwEwAyC_AkB{@cB{AyCO[OY_@w@[s@[q@_@u@Wu@Wg@Wk@Q]AEo@sAq@wA]u@i@oAYo@]{@[{@_@_Ac@iACCQe@Sk@Y{@CGCMI]Ka@Ig@AAACK}@S}Ac@aDCOQ_BSoBGu@CU?YAi@?oBAuB@i@@sA?K?MAMAG?EAECIEOIMAAIMKOEEQMOKm@c@QKaAu@i@]w@e@oAcAa@a@SSa@_@s@i@e@]i@a@q@g@}A_A{@i@_@Q}BcAy@]cBw@_@QQIMGMGQKMGMIQKKIQMIGSQCACCe@c@a@e@U]U]ISIOSe@g@qAO]Mc@}@cCO_@?AACM[?A_@aAM]KUEOMYIQc@}@GKAEoDwHQ_@Q_@w@_BwBeEc@}@}@iBQ_@gA_CEGmEqImBgEqCsF{@kBaAwB_BgD{@kBYo@m@qA{CmH}CeHSa@Sa@Q_@]s@KUGI]u@gA}BkAkCWi@kAeCiCyFQ]ISmAwCiFeLYo@Yq@i@iAi@gAw@wAoCiEU]oAsBcEmGS[[g@Ua@k@{@S]aCuDuAyBa@o@OSOWa@m@a@o@MQKQU_@{@qAyCwE}BoDeAcBGKIKoAmB{@sAOYqGaKCE}C}EyD_GiAmB}AgCs@kAU]c@s@QYWa@}@wAaBcCwA_Cu@mAU]EGQY}BmDQYOUsCoEKOIKU]?AS[AAWe@cA_Bo@aAeAaBc@s@_@k@c@o@aA{ASYc@m@[e@SYeA{AOUeAgBe@u@GKYg@iB}D"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to stay on Old Madras Rd/Swami Vivekananda Rd\nContinue to follow Old Madras Rd\nPass by the lake (on the left in 5 km)"
+              }
+            },
+            {
+              "distanceMeters": 3398,
+              "staticDuration": "341s",
+              "polyline": {
+                "encodedPolyline": "qbtnAcbryMCGO[eBuDaB{DyA_Dw@aBWg@Ui@GKKWMY_@{@mAeC_@y@O[Q_@KWc@kAg@sAg@uAu@oB}@yCCECGGQGOSk@Qc@GKCKKYy@eBSi@Q]KQ_@k@KQQSW[EEY[m@o@WSSQSQ_Au@m@g@cDeCq@i@aAw@GEi@c@YWyBmBAAk@e@YUsAkAYUk@e@KG[WSQEE[WCCUQAAGGQOIGOQEC_@a@i@g@YYo@k@YYg@e@][[Wi@c@WSuAiA_Aw@iAaA[WUSUU_@_@SSUSOQUSOQQUi@s@_@o@]o@[o@Yq@a@cAi@mAGMSg@q@{AkBeEQ_@Q_@?AgB_EQa@MU"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover\nToll road"
+              }
+            },
+            {
+              "distanceMeters": 4831,
+              "staticDuration": "358s",
+              "polyline": {
+                "encodedPolyline": "wtwnAq{vyMSa@_@}@g@mAa@}@qAuC}@wBaAuBkA}BkA}B]w@[o@[o@Q_@_@w@cAuBaAyBM[O[k@mAk@mA[o@]s@Q_@aAqBSc@Wi@O]a@w@o@qAYm@i@iAcAsBiBuD?CSc@ACUe@EMM_@ISGUI]GWCQGWE_@CWIaB?a@?w@AaDAoBAgBEmCAwAAgA@uB@s@@q@Bi@Bw@Bk@Fs@NgBRqBLwBN_CJwADoA?oAM{BI}@G_@Km@Qq@Mi@Wu@Qe@Oa@MYEIAE{@sBoDgIc@}@gAeCKW]u@oAiCs@sAy@{AuCeFcAmBi@mAi@kAISQ_@AEISCGACOa@M[Ww@Sm@Uk@i@yAs@sBIUg@oAUo@i@{A[}@GWYaAWeBIs@E_AAs@MuACU"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover\nPass by the gas station (on the left in 1.7 km)"
+              }
+            },
+            {
+              "distanceMeters": 891,
+              "staticDuration": "60s",
+              "polyline": {
+                "encodedPolyline": "ypznAky~yMIGGGACEKAICQKw@AQCK?EEQ?CIWCEEGKSKKUSWOEAWGYEa@?]B[FQHE@KFEDQNMPGJITGRCJCNAT@Z@R@NBHDJFJDH@BHJPRLJNJRHRDd@FJ@J@JBXDr@EfAIf@Af@AFA`AE\\AVAF?B?ZC@?R?vDM"
+              },
+              "navigationInstruction": {
+                "maneuver": "RAMP_LEFT",
+                "instructions": "Turn left at NE7 Entry near Hoskote to merge onto NE 7"
+              }
+            },
+            {
+              "distanceMeters": 23300,
+              "staticDuration": "1076s",
+              "polyline": {
+                "encodedPolyline": "edznAgx~yMhB?fGc@pCYjEc@fDYdD[xBObBMRANAb@EfAI`@Eb@ERCxAKTCLAfAKb@EvCU|@ID?nD[bAIrDYb@ENAPCfAIj@G~@ITCTA|E_@v@Gv@I|BOvBKd@Cl@Cv@Cx@CxAEzBEX?\\?vDBv@?r@BfA@X@n@@j@BfAD`@@dDN`BFlEPpDJrCHv@B~@BtNVfABb@@b@@nLR`CDZ?f@@n@B|HLp@@B?~A@xBE`BKx@I`C[XGNC\\K\\KVGhA]p@Ul@Sr@W`@Ur@[h@YVS^UXS^Yf@c@`@]tAsAPQPSx@aA^s@BCVa@Zg@\\q@d@aAb@kA@CNc@V{@FSBKT{@ZcBJs@L_A?GLyAFcABaB?C?gB?CAc@Ae@?IAYAc@CqAA[Cy@KmDEeBQmF?OEeAEuACs@Ak@Aa@Ag@Ac@_@gOGyBCs@Cu@I_CE{BKuEK}DEiAC]A]C{AI{BCkAAc@M}ECaAAUGmBM{EIwCCeACc@?G?CAY?EO{FA[IgCEoBOkGGoBGoBA[?YEeA?AEkBCo@C}@KsDCeAAK?YEgAE}AA[Am@KwDIkCCeAGoBAm@AO?SYkKAGGgC?KAUCu@C}@?A?E?CC_ASaHAe@?GMeEAs@AG?[Ck@GiCCm@A]?GA[IkBAe@?AA{@A_@CkAAWA[GgC?CIoCASAWImCA_@?KAYEkBA]I{CEcACaAAcACi@A_@?CGcCGy@Cq@Ck@GsAGeAAGEs@QgCMwAOiBWaDQyBKwAUuCQoBCU?ACa@Ee@C[Ek@AMAQm@uHS}BAGAKAMKqAOmBI{@KoAUwCAKAUOyBEq@Ce@CW?KUyDAs@IqAAO?GAYCo@KqCAK?OCk@UkLAyAAYA}A?e@?e@?Q?{@AiA?G?kA?iA?Q@g@?G?S@mA?S?a@BsA?ELgM@}@B{B?O?E@uA@gC@M?O@iD@M?G@sC?M?MBeC?s@?E@O@c@@e@HcE@I?MBmC@s@@[@c@@e@DiB@i@?G?KByA?M?_@ByC@U?I?KAM?e@?S@s@@oB?Q?CBiBNaPBwC?G?M@O?U@iAB_A?O?e@@S?c@BiA@iA?UByB?C?c@BiABmA?cA@U?k@@eA@s@@s@?e@@[@oA?A@UBgE@wAB{B@W?c@@m@BkC?I?Y@e@D{E?I@[DwD@iA?W?e@DsC@iA?ADsC@]@s@@M@a@@W@U@U?GFiA@KBc@@YDo@BWHiAFu@B[PeC\\gENuBLeBDm@?ADc@H}AJkB?QD}@?KBc@FoB@K@WFoBBk@HcCDw@JcDLwDBq@FsA?QRaG@c@?CBa@BiADy@JaDLwD@U@OJwDBc@DqAFeB@c@@KB}@NwDNwD@a@?C@UFwABk@@QDmBBm@@YLuDHqCF{A?MBg@H}BBc@@e@JqCDaAD_B@WDgAJsCFoBBc@@e@FgBBi@@_@Bg@LwDTiETqCFe@\\wC\\{BTuAb@}BBOr@}CNm@\\oAR{@l@cC@E@EFWJa@ZoAR}@X}ANgATqB?GHkADiADiA?aAA{@CyAEeAIaB?IWkFAMOwCA_@Ca@KiCGoAKgBIoCE_C?mB@aBHqCHaBJqA`@cELy@R{ABK\\oB@Kn@yD?AFc@Hc@Fa@Ly@BMJk@Lu@NaABMPcAPiABOHm@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to stay on NE 7\nToll road"
+              }
+            },
+            {
+              "distanceMeters": 72829,
+              "staticDuration": "3007s",
+              "polyline": {
+                "encodedPolyline": "_kqnAm|`{MPeABMLiAHg@?KLoB?CDi@?EFaABsABe@N_FDiA@m@BaAFoB@[@m@HoBFoB@OLcCBiAJsC?O@_@DiAJgDBmADwAH_CL_FDaBD}ABmA@gB?W@W?kA@kA?yB@gB@uC?E?e@?eA@{A?sA?{B@iA?}@?U?WBkCBgBDoABw@@c@H}@JuARoC@Gh@gGReBBYBe@`@wEHaALgBLsCFaD@{C?a@?}@?q@@{@AiBBwB?m@@yE@}E?}@@_C?y@?o@?K?i@@s@?eDBqD?A?a@?uC@yB?aA?c@?eA@qB?_@?]?u@Ag@?]@W?e@@Q@uD?q@Au@?yCAaA?eA?oAAiA?k@?i@C}F?c@AmA@gB?oACuAEqACoAMeCOwCGkAIsAKcAKqAE[ASCUWoCYcDAECUKmAc@eFU{BQwBEa@Ec@S{BQaBKsAGy@CWQ_BSyBSqBOiBI_AI{@OiBUmCKaBIwBEcAGoBEsAEkBCuB?UEoBGeDGcECsBAe@CgA?ECyAEkBEsBEqBGuBEiACoAAeAIuCEsAKqESgIA{@Ay@CiAC_BA_C?iCBoE@}@BsBFyCFkD?A@c@JyDDoDHuDFmCD{B@a@TwKTiLFuCDmB@o@@gB@s@?{B@kC?s@?a@@sB?yB?g@@g@?aB?iC?M@iC?_@?E?iA?yABeED{C@cAB}@NaEBw@H{BNuBH{ALkBTqDX_FHyAFy@JoCLaEBcBDoC?E?MHwC@a@@y@HiCBsB@sA@s@HsDPaJBo@PeEPqB^oDPmAR_ALu@f@uBFSDUz@{Ct@qClAwEHWJa@h@kBr@kCb@aBJa@XgAb@aBj@sBn@_C|@mDJ[DO`AkDhAiEzAuFFUFU^wAlAgE`@wAfAoDLc@H_@@ALa@Ru@VaAPy@XyAPgAHo@NyANcBL{AJ}ANqBJwANeCFoAB]B]F{BDuBByCGuBAiDIcG?MI}EAgACaAAgB@qC@uADeB@Y@[JcBJ}ANmBXiCL_ANaAh@qDdBcK`AeGt@yEz@iFn@sDv@uEPkANy@N}@P}@hAiHV_B`@gCr@iEBSHa@^iCd@uCbAkGh@kDVoBHq@V}BTwCz@yLDq@Fo@HmABg@Dy@LwBJuANoB@UBUFiAHu@NmBFu@LuADi@Dc@H_AHu@RcBHw@LgAJy@JcABUHq@VuBJy@@ITgBHeARyAL}@JiAVoBLmAPiANuARoBNkARcBVcCTyBp@}ENkANcALaADS@OV_B~B}NRkAn@aEReATsA`@{BPgADQDSBQ|@qF^iCTuAJw@n@wDf@gD~@yFNsArAoIj@wDJ{@Fm@Bg@Dq@@[?C@U@O@g@@gA?e@?c@AyACg@ImBIsBCg@G}ACYQsDEy@QsDMwBOcEKwBQ{DCc@AUASCe@Cg@Eq@Eo@Aq@Cg@Ae@EaBEmAAeA?g@AUAUEoBO_HE_DGaDA}@Cs@?CCeAEuCEuAEuCAc@Ae@UiMA_@A]Ak@GkCC{AAs@Ac@E_BAaAA}@Ey@AoBASAeAIwCCeACiA?g@A_BAS?K?Q?S?U?_@?a@@_@D_A@g@@g@H}ABm@Dq@F{@Ds@HgALcBTsDd@yGDm@Di@Di@Fi@Fi@Fi@Fi@De@Hi@NiAXaBZmB?EDSBSDSDWFYjBeLj@oDx@uEp@{Dr@eELs@PiAN}@Lm@Jk@j@eDPeA@G@EDU@MZqBBOFa@@A`@cC@IFc@Ha@?AFc@BO`@yBHa@D[@Ml@iE@KLgAFc@?ABSZiDBYDc@?A@OPaB?GJaAB[?AFc@@KNsAFg@?CNyARoBfB{QbAwJRwBLiA?ARgBf@qFj@qEf@yCh@qCd@_C`@gBZoAb@uAZqAl@kBXu@Vw@|@iCp@gBlAoC\\w@\\w@P_@N]\\u@`@_AvAaD^_AvByETm@h@mAFMN]d@}@r@eBd@sATm@Le@^wAFQ?ATqAV}APyADk@Dm@Du@@w@?O?a@?wDAcA?wCAkBAgBAeBAaB?cB?_B@uBFyBBoA@S@q@H{BFkB@Y?WJcCBkAFiBBgAHyBr@{V@_@?[B}@HkBB_BDaA@e@@c@HiCHsBJoBRcCNqAHe@NiAVoBLo@DS`@uBNo@ZiA^sApBaGHSHURi@\\aAn@eBXu@Nc@\\_APi@Tm@h@}APi@HU@GRu@Rs@F[BOXiBDSPuAJcBHeBB{A?SCgBEoAIqA]}EGeAKsAGw@GgAa@kFGoAG{AAg@K_DA{@EiACgACgAAc@CiAAgA?AQkIMsHM{CCoBCqBCeAGqC?ACo@C{A?oA?K@gAFuALeBBYD]L_AD_@He@F]@Gp@yCFUFWTeAVeA`AgEZwAViAH_@H]pA_I~@yFb@mCXmB@KT{ADWBUzBoN@EvAeJh@kDFc@DST}ANsALcB@UBeAByACcCGsAIoAGq@E[Ig@]mBCOg@}B]_BAIKe@[gBgA_FS{@Mq@[yA_@iBIc@AACOKg@UeAs@oD_AqEc@oBe@_Cu@oDi@iCk@mCw@wD]aBk@sC]mBK}@Io@AYIgAAQ?CCYCmAA}@?w@BaDHgGFuD@i@BaC@yAB}BAu@A}@CuACiACmBAW?SEy@E{@GgAEo@KaAG{@IgAOqAIcAw@sGGYEUSkAUkAYyAWqAk@gCe@mBCG}@cD_@iA_@qAiAqD?AACYcAGQCIY_AOi@YcAOi@Mg@Mg@Oq@K_@ESAEIe@Ks@Kk@K{@Gq@C[CW?CEu@GaAE{@CmA?q@AO?G@}ABsA@kA?eBBaEDgE?_@?KDuD@sE@_A?wB@?BsI@cB@qD?a@DyG?g@?k@AWCcAEgAQkBSaBQwAOiAQqAOkAWqBKq@UgBAOi@_E[wBCOOmAm@}DGa@Gc@[gBc@wB[sAI[Mg@k@sB[mA[iA{@}Cs@mCm@yB_@qAs@sCcAeEk@aDo@eEKs@OgAMeAAKUuBQcBWqCG{@CUSeDKkBGcASoDOiCSwEK{BQ{DOuDSmEE}@EcAG_Ae@kJa@mI[qGIcB[yGIwAASEe@McCMiCOyCEw@Ci@Ck@IaBQyDCe@AWWiFC_@K}AKyBIgBMeDIqAEu@QcCOyAOwA[uBa@eCOy@g@sBMi@k@sBk@gBu@{Bc@cAYw@o@yAWg@_@{@[m@u@wA}@yAw@kA[a@k@y@mA}AeBoByA}AeAeAkBcBOM[Wo@i@kAcAcByA}EaEaAw@a@]SO_H{F{D_D]]yFwEmB}AoB_Bk@g@_Aw@CAaBwA{BkBmB_BiCuBeCuBu@m@wAmAKIwBiBiA_Ao@i@}@u@_Au@wBcBKKuHiGyCiCaAy@u@q@yA{AgBqBuAaBaAsA}@kAeAwAk@w@}CcEOSIMKKw@cAYa@cCcD{@kAW_@a@i@iL{OMQSUcBuByEiFiAoA[[sByBc@e@k@m@k@m@e@e@KMIGcA_A][mA_AWSSOgAw@}@i@y@c@_@SiCuAqB{@sBu@}@[gJ}CqAe@OGOEwG_C_@OsAc@kK_EoEuByEiC[SSK]Sm@a@sA}@{B}Aw@k@IEOOIGsAkAe@a@uAmAaDeDwB_Cg@m@c@i@q@}@mAeBk@w@KQ}@oAACGIw@iAq@_AQWoAiBqBsCqGuJAA_@g@]g@{AwBIM]g@q@aAsBwCmAgBkAaBU[W[eD_Eo@y@g@i@IIKMcCmCUYsAyAs@y@kC}CoBaCiAyA[c@UYc@s@q@iAs@oAa@w@]o@m@mAGOMWYq@s@aBw@sBc@wA]iAQq@Sy@WcAUaAa@oBOaAMw@SsAMaAU}A_@oCWoBCQCUYyBUaBMiA[}BYuBCW_@iC]cCQkAU_BGc@[iBOs@Mm@Qo@Ki@Ia@m@{BCIK]Mg@Ok@U_AMa@w@yC]kAm@_Cg@gBq@eCa@yAU}@Uy@Uy@YeASu@Me@Oi@e@cBu@gC_@_BQs@U_Ag@eBu@qCW_Aw@wC[mAQy@o@_DYiBSeBUkB]aDc@}E]gEUgCe@iFWkCEc@?EGk@MkAQgBIw@Ik@Ii@Kw@Kk@YwA]uAe@sBACGSYeAWs@M[?AOc@Wy@g@oA]q@KU[i@e@{@KSKO_@s@i@_A]m@s@mAyAmCwA}BMSIQkAsBi@aAu@oA_A_BAC[k@IOMWi@_Ac@w@a@q@y@oA_@s@u@sAWe@_@o@OWw@sAKQKO{AiCo@kAk@_Aw@mA{ByDmB}CiAmBs@kAGKQW[g@{AiCg@{@Yg@[m@[q@IMKQKQgCoE_A_BmAoBIOOUsA{Bg@}@}AgCgAgBaC}D{@{AoCsEqBkDg@aA[k@?AS_@k@qAu@_BO_@g@kAWk@y@mBq@cBq@_B_@}@_@}@KWEMuCoGA?C?C?CACAAAACQ[}@kBUc@MUIOGKIKEIGGKIKIGGUSKGKGIEIGQIOGMCKEKCIASEQCIAK?KAO?m@Ae@?MAM?OAOCKCC?GCGCICOIGEGEIIKKGIGIEIEICGCIGUAIAI?KAK?I?G?I@I@I@K@IBIDKDMFKFKDIFIBABEFEDEFEHGTKd@S|@a@x@_@pB{@l@Wp@[l@W^QdAg@tAm@~Au@\\O@AnAm@lAe@FCnA_@t@Q`AQhAMZCH?l@E^Ah@A\\?b@@zABH?Z@xGNf@@F?dCFpABP?t@BnCH`@@@?hCFbBD|CFdABdABhABl@@`BDL?x@BZ@F?~@BbA@r@B^?R@jD?lFE"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to stay on NE 7\nToll road\nPass by Baireddipalle Toll Plaza (on the right in 71.8 km)"
+              }
+            },
+            {
+              "distanceMeters": 17982,
+              "staticDuration": "1227s",
+              "polyline": {
+                "encodedPolyline": "se|nAcbw~MBC?ABA@?JA@?DAH?DA\\AhAIp@AX?NAf@AVCTEVGLEZOTMHGJGNOTWR]JSL_@BKDQBU?ABY?]AYCa@AWAQAQ?M?K?G?C@E@A?ABAOcCAMa@aFC[Gu@KsAI{AO_C]eBC]A[Cs@AEGaAAUAQ?M?KCc@Aa@EqA?KAKAk@?UEsACc@?AAC?ICMCOIUEIO[EIU_@[a@AEW]CCc@i@AAa@g@EGEGGOEOGu@Eq@Ee@E_@U}@Us@Si@Oa@K[g@oAq@kBGOYs@i@eAUa@IMEGYa@UYIKi@o@m@g@eA{@a@]kBwAk@_@q@a@KEYKECWKGCOCQGMGa@MaCw@SIOEe@QKE_@OGCw@]MI_@QEEi@]_@WUQ[WKKMKm@g@mAcAAAIImAmAKMmAmAc@_@o@c@CAECSMs@a@}A{@{@e@YKQGKC_@GWCGAA?i@GYCSEUI[M]UQMGEIGKGc@YaAq@m@]}@g@{@e@MGOIGC]QSIe@QKEgBm@}Ai@mAc@A?YKWK_@M_@MUIsDkAoBm@SEa@M_@KQEOEkCo@cB]_@IgAWa@IEA}@SuBc@u@QsBa@c@Ia@IICiEaAeDs@k@MuAYyBg@MAICMAYESCIAo@EuAIG?q@EwBKs@C{BKuDQmCM{AKu@G[G[Ge@Mi@SgAc@UK_@OEAYMsAm@aBo@k@Ui@Wi@U_@QYMCC_C_ACA]O_@OAAq@YmBy@ICGCKECAOIKECAgAe@sAk@C?a@Q{A}@u@a@a@Yo@k@}CoC[YAAWWAA_@]a@a@c@g@i@q@SWU_@o@_Aa@i@q@q@g@]a@Q[KQGg@KOCSCWCo@Cq@@cA@}@Ba@@wDFQ?W@o@@k@@m@Ce@C_@EA?OAUEq@M_FaAeDo@cBa@y@SOI]QcA_@i@Ug@[u@e@]Wq@g@cAu@aAu@k@a@i@_@eAm@o@_@o@]c@WUMg@[MMGG[YUUQMMMCCIIMMU_@U]UY?AKMSQIIMIKEMIQIUIKEQE_@MOGKEQIWMSKSMOMMKWUYYY_@W]S_@KQISSg@GUEQI_@G_@E[Ce@Co@AaB?g@?[?{B?S?oFAsC?Q?K?ACqC?E?Q?Q?AAmC?i@?A?]?C?AA_CAuA?G?]?C?C?[@w@Bw@?E@?@a@Bq@Ds@@UBS?EB]?A@KJs@XqB?A@C?Ah@sDF[Fi@BIBS@EZ}BDOD]DUDURmA@EHc@@IDY@E@Y?CAO?E?SC]Mm@aA_D?AaB_FSm@KWCGw@}BSi@m@eBm@aB_AsCISQg@GSO_@EMKYGQq@oBACAGKYK]Uo@e@wACIOa@K]Y}@Oc@c@sAUy@U_A_@eBIc@Kc@Oq@ESWaAI[Mk@Kc@EO{@{CI[g@mB]oAUw@_@_Ag@iAQ]Uc@{@wA]e@o@y@OS_AiAw@cAEGA?EGe@o@AAU[EGAAMQs@eAc@o@CCCC?Ak@y@AAa@o@kAkBgAcBGIU]EGg@u@U]Wa@A?S]EIa@k@]i@e@w@a@u@IM]k@a@m@Y]AACEA?e@g@][QQu@o@KK[WKKeA_A}@w@m@k@A?USCCAASSMKQMAAUSMMOKA?MKcAq@ECWQCAAAu@e@]QoAw@WOi@[eF}CCA?AYOCCw@e@OKQKwBqA{@e@[SA?]S}BgAeCoA]Q}@c@{BiA}BgA_@QQKKE_Ac@yDkB_Bw@]Q_@QSKIG}@g@]SGCUOoAy@{AcA{CmB[SCAuA{@oBoAi@[m@Yk@c@m@WwBu@sAe@oAa@s@Yk@SKCm@UcEwAICICUIe@S{@W{@[}@SKCCA_A]QGoBq@s@YOEo@]QIQGgDgA]O_@O]MC?IEMEeCaAm@Uu@YsAg@MEIEUI_@Oa@OkAe@SIGCCAUIs@WQIcAa@gHiCMEQIC?sEeBQGICMGQIa@Se@Y[SECe@e@KMcAgAKKSUII?As@w@EEOQCCa@c@k@m@[[UQA?SOQMGEECCAMICAGEc@WEA_@SoBiAA?MIGEGEkAs@k@]QEUCGAG?E?G@"
+              },
+              "navigationInstruction": {
+                "maneuver": "RAMP_LEFT",
+                "instructions": "Slight left to merge onto NH 42\nPass by Chai Buster (on the right in 700m)"
+              }
+            },
+            {
+              "distanceMeters": 1611,
+              "staticDuration": "123s",
+              "polyline": {
+                "encodedPolyline": "gepoAq}j_Nk@TKBQFo@wBq@{AaAaCUi@Yi@KU_@s@}@gBEKMUOc@Ug@S}@GKi@gAAEi@cAk@iAMY]w@Qe@Oe@W}@S_AMi@AEACE]CKIi@G}@GmAKaDGmBAg@IwDEgAEaAGiBC_AMmFCy@Cm@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right at V.KOTA KUPPAM CROSS Rd to stay on NH 42\nPass by Palamaner - Bypass (N) (on the left in 1.3 km)"
+              }
+            },
+            {
+              "distanceMeters": 2841,
+              "staticDuration": "202s",
+              "polyline": {
+                "encodedPolyline": "e`qoAiqm_NIoA?I[_HKuAMeASeAMi@c@sAEOO[Qa@S_@UYGKW[c@g@IIy@w@i@a@i@[o@_@q@[s@Yo@Ss@QkASyAOkAEOAYAs@CeBGmACy@CE?GAK?OAS?{@CUAE?k@CyAGyJWIA{CIaCII?}@Cm@AuAEqEMcAEo@Co@EkAMeBSm@K[GYGYIw@Qg@MYKICICKEA?e@Ok@UeAc@_Ae@eAi@m@]o@e@a@YEEu@k@_@]]Ye@c@k@o@eBwBi@u@Ya@OW"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to continue on NH 69"
+              }
+            },
+            {
+              "distanceMeters": 2050,
+              "staticDuration": "109s",
+              "polyline": {
+                "encodedPolyline": "a_uoAguo_Na@s@Ua@Q[Si@Qa@Ws@Uo@Wy@Sw@?AU{@Qu@Ko@Ik@I}@Iy@Iw@GeACs@Ac@?_@CkBAiAAm@?SAiAAuACiDC{BA{A?G?c@AiACgCAu@?{@Aw@?m@@g@@[B[B]D_@H_@Hc@Je@Ng@Ri@N[R_@P[T[PWNOTUPMPOf@]n@c@d@WJGl@]NIJGPKNI^Sd@W~@g@BAzAu@FCVO\\S@ATMRMTQZWn@q@BA"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover"
+              }
+            },
+            {
+              "distanceMeters": 12611,
+              "staticDuration": "740s",
+              "polyline": {
+                "encodedPolyline": "kltoAk{r_Nz@_AJQj@w@p@iANSLUh@_AfAwB`AcB^o@l@cAf@}@|@{AR]jBcDj@_A~@eBBER_@R]NUf@_Al@cADILU\\m@~@kBl@cAvAkCDGR]BEDIr@gA@Ej@cA~B{D`@s@Ve@P_@NYVi@Xq@^aAh@{A`@mAVy@Ru@Ng@b@_B\\mA\\oAbAqDNk@BKFSDQ`AuDL_@DSz@{Cz@{CBKLc@J_@?A^wANu@Lu@Lq@BSBUHw@?EHiA?GFaABm@?G?]@_@?C?_ACeA?M?c@AK?Y?c@A}@?IGqBAWEgA?CAIGoAGeAAQWcCOqACQCWAKEWAKAIQaAKi@Oq@WsAI]AEEYI[CQMo@O_ACOC[E]AOAa@?KAa@@i@Be@Hq@Fk@DWJg@Lk@Pw@Nq@H[P}@Po@F[Nk@|AaI@GDUNw@`@gBRgAR_AJi@Nk@DMVmAH_@Ls@DSh@kC\\_BDYBS?C@KBS@GB]@ODi@@s@?iA?Q?kA?iB@iA@WDq@@SBOD]Ns@FWDMJ[Ti@FONYTc@Zi@v@mAT[DGNUt@eA`AaBFI^u@b@gA@CLa@La@R}@TmA?ARuALaANgAHa@F_@Da@Po@Ni@Pa@L]FQLS@ABIP[Ve@Tc@Vc@JQ\\m@Zi@HOLWb@s@HMN]HODKDOPa@Pi@Pm@F[F]F_@F_@F}@Dm@Bs@F_A@YBe@B[@M@MBU@CBQDWLo@HWDQHSJ[LYJUJSPYNUNU\\a@@AFI\\[FGLMVWl@g@FCJKTSHGFGBCHGxAuAj@o@`@i@X_@NWDGLUJOTc@Ve@n@{ANc@Ng@BGTw@TcAPeAJm@Fo@Da@Bu@@w@@uACu@?i@Cq@AQEw@Eg@I}@COCSAQACCQI{@Ea@Ck@Cy@@m@Bm@BW@[Dc@H_@He@Nm@Nm@FSvAkDd@sAZcABIDODODQZoALu@X_BLgAD]JqAVuDB_@TqCFm@F_@Je@Le@N]HOFKLSRUJKHIZ[x@_@JETKTGJEnCg@\\It@UBA`@S^QTOPQPOV[NYJYRc@Z{@TiAx@aDrAkGd@qCXsALaAReAf@}CDUBKp@iERmAFi@T_BRqABU?C@IL_E@cA@c@?mA@aC@qE?q@?mH@{F?O@cC?SBwE@iK?a@@IB_C?eAAa@Ew@GcAKs@SuA}@wFw@yEEYCO_@yCWaCSmBACEc@Gc@E_@K{@Io@]qCA??ACSAQGc@MgAW{B"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover\nPass by DBN COMPLEX (on the left in 11 km)"
+              }
+            },
+            {
+              "distanceMeters": 2570,
+              "staticDuration": "139s",
+              "polyline": {
+                "encodedPolyline": "wynoAaxg`NSmBIgAI_BUuD?E?CGmAG{AIgBGwBA[A[Ci@Ci@QoECe@KkBAYAIImBAO?UCs@@cC?o@F}F@sBDuADuA@G@oABiB^eMD{A@_@DeBBcA@w@@Y?K?o@Ae@?K?KAWAc@Ci@Es@E_@MaAKw@Im@i@yCAIEWGc@]yBIc@Ea@Ie@?ASwBAIKsBKwAIiB"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover\nPass by Mogili Rest Stop - Hotel Kala Grand (on the left in 1.6 km)"
+              }
+            },
+            {
+              "distanceMeters": 4600,
+              "staticDuration": "260s",
+              "polyline": {
+                "encodedPolyline": "gcooAikl`NUeEA]Ci@G_BGsASoCE[Ee@Is@iA}H_@cCi@aD[cBEWOaA_@cCMs@O}@Qu@Me@ISM_@AAQ]g@}@aAqAU[eBeCiAoBGO_@{@O[g@yAACQe@KW?CEI{@kCUu@GUScASgAUcBO{AMiBEk@QkCQwB]iFS}CGm@Gm@Kg@Mi@S{@M[Um@GMCGOSq@{@MQ{@}@gAu@o@Y[O]QA?{@W{@SgAQgDm@_@G_@GMEaBYQCqB_@kDq@mBc@eA]y@]SKGCgAk@[QKGo@g@o@g@u@y@QSq@w@m@aAg@cAc@iAEKM_@EICMCK?CGQYoAIg@CUGk@KwCAEC{AAq@A{@?GA[GsCCq@?WCiACq@Ac@?AAgAEiBE{CAgAGcC"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to stay on NH 69"
+              }
+            },
+            {
+              "distanceMeters": 16562,
+              "staticDuration": "988s",
+              "polyline": {
+                "encodedPolyline": "yiroAcgs`NCqBCeAEeCCeAAy@?ICe@?QEmBG{DG}B?UA}@EmBGkCCaBCeB@gBAO@S?_BBkAHcD@QBgA@k@d@yMXkI@[LyC?A@c@?ADgAL{CHkC@c@Bc@?ATeH@c@DgADiA?QBW@wA@g@@e@Bc@DkADeABYBa@PoBP{AHi@@IFY?GF_@\\aCl@uDDWBKTuBJmABy@@[@S?K@w@?m@?g@?WCm@Cq@Co@AKOuDCS?AGmAMkCC]Ao@AcAAMFkDVyBVwALg@dBoG|AcGHYBKBMd@kBf@sBPw@Rw@ZsArAwFRaAHc@DSBO@?He@j@{D^eCNkA@GN{@Fe@h@iEJeAJqCAgE?Q?[?CACKqEG_DCkACkB?CAa@?EOeIA[I_E@s@@U@e@?[Bm@HyAt@cGh@sF?ElA{J`@_C^}ALa@Nm@tAgFlAaELa@@E?A|@sC^{AHY@EH]TeARwAXgCJeA^wDt@eI?A`@yELgADe@Fm@bA}KXoCNcBLkABQH}@XyCPkBZoDTiCJkABc@Da@?ADwA@}@AECmBAa@Cg@?ICSEWIy@Ea@E[QiAcAgGCQOiAQgA_@uBKg@cBqJ]oCAIMgAAg@Cg@@}@Fy@@WHe@Hk@@E^cBlBkG@AbAsDp@{BNg@`@}Ad@{BJaA@QFyB?S?mA@gB?SC{E?ABcD@c@N_E^oJB_@@a@?ABc@@U\\uHBs@Dq@@_@?EDcABe@PeFVgHHkBTgFLeC?GVyGB]JyCDiANoD?GNcDBw@Bk@RuE@]HeBLaD@[L}CBgAJsFDaD?[@i@@c@?[AmDAcD?Q?u@AeCE}C?mAAuBAwAC{FAg@KqDAOa@uHM}BCc@?AAa@Ce@Cc@?OCUCc@Es@YmGG_AMgCOuCYuFCY?ICe@?MI{BIiCAw@?QCmBC_CCkA?YEgE?AGgAUoBAIeA}FOu@GYy@uEG[C]Eg@m@aIK}AW{CAWc@aGGqAGw@[kCEc@C{@Cm@AY"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover\nToll road\nPass by V Murugan (on the right in 14.4 km)"
+              }
+            },
+            {
+              "distanceMeters": 4288,
+              "staticDuration": "269s",
+              "polyline": {
+                "encodedPolyline": "}ppoAktpaNY_EKuAGm@AMGq@Gs@AQCSCo@ASUaDGkAAIAKAOAEA_@MaBMmBAYAWAq@?i@@g@?CD_@B]Da@Je@H_@J_@Ja@J[Rg@p@sAf@w@RWHIVY`BqBx@eABIdAsAfAyALQT]Zc@rCeErCaEV_@`AmAvB{Cv@kAb@s@p@mAn@wARm@Nm@RcAL_AJaA?AHeA@g@DyAZgJHqB\\qJJ}A?g@He@Fa@TgALe@La@Z_Aj@oAr@oAj@gAfBeDT_@|FyKl@oA`BoD^eA`@kAPe@Pe@@CdBsE`BgE`BeE\\}@^{@@CJSJSVc@LM\\e@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover\nPass by the pharmacy (on the left in 2.5 km)"
+              }
+            },
+            {
+              "distanceMeters": 3260,
+              "staticDuration": "201s",
+              "polyline": {
+                "encodedPolyline": "c~moAarwaNLO\\_@`@]LIf@]t@c@r@YFCHCTIrBi@v@OjB]nE}@hEy@`@I^GVETEz@Qz@QdASf@IdASjAMdAGHAt@CZ@t@BP@l@DrARb@FpARLF\\NZHXD^HZF`@FZDb@D\\Bd@B^?V@ZAZATAN?PC^EVCNEl@M\\KXI`@O`@S^Up@]ZUxAaA`C{AlFqDj@_@pAy@p@c@n@c@f@[f@Yx@a@ZOb@Qd@Qv@Wr@Ud@M\\I\\Ih@OnA_@xA_@tA_@ZSr@SnA]DAhA[l@QzA_@`ASPE\\Gd@G\\I`@El@Ex@I~BErAEx@EdAEvAGr@El@E"
+              },
+              "navigationInstruction": {
+                "maneuver": "NAME_CHANGE",
+                "instructions": "Continue onto NH40\nPass by Durga weigh bridge (on the left in 2.6 km)"
+              }
+            },
+            {
+              "distanceMeters": 574,
+              "staticDuration": "79s",
+              "polyline": {
+                "encodedPolyline": "kthoAgfyaNPWBE@G@G@[a@iA{@}Cw@mC?AGQiAeDu@uBK]w@qCAI?IC["
+              },
+              "navigationInstruction": {
+                "maneuver": "RAMP_LEFT",
+                "instructions": "Turn left onto the ramp to NH 716B\nToll road\nPass by E2 -East Entry Toll, Chittoor -Thatchur Expy (on the left)"
+              }
+            },
+            {
+              "distanceMeters": 56959,
+              "staticDuration": "2526s",
+              "polyline": {
+                "encodedPolyline": "w~hoAwdzaNk@eBu@yBGOM]AEy@aCo@cBo@eB[gA?A_@gAIS}@oCI[iAgD_A_DeAwD_AsDKc@y@eDq@wBWo@o@eB{@yBcBqD}@{AaBwCcAyAq@eAc@o@gAgBeBkC}BqDyCyEyA_CkC_EqAiBe@u@GKW_@[g@uAsBw@mAu@mA_AyAIM_BeCmB}CgAeBkBwCsAsBk@{@CG]m@OQGKIMEIIKi@{@i@{@_CsD}@wAU]yCwEc@u@_CuDe@y@eCcE}@_Be@w@EKq@mAUa@e@}@gAqBk@iAqAeCy@aBc@{@_BaD}AkD[o@w@}AmAoCYm@GSGM[u@KWsAcDKS{@aCSi@s@iBa@gAu@oBGMo@cBm@cBs@oBg@wAyAsEKWaCuH[cAWw@cBiGyAkF[sAs@sCo@aCI]aAgEOq@{BgKYuAe@_CG]i@sCCOg@mCG[q@}DOcA]wBM{@YkBAKEWMw@YmBc@qCSmA?CMq@CW_AoGOcAIc@QqAe@kCKq@My@Ic@Ky@Kq@Ik@OaAQgAO}@_@mCCM_@mC_@qBOeAYgB]gCKm@]gCEYG]YcBGWs@aF]eCQaAYeBg@uCs@eF_@iCSwAoBoMyBuNCS_@eCa@eCcBqKACWeBg@{DWgBkA{HeDsSg@aCSy@kAaFe@oBW}@u@oCEQEQGSGS{AiF}CeJm@cBi@uAGQGOAE}AsDgCyFCGwA{Cg@cAeD{G}A}Cg@aAgA{BIQ_@u@sDsH_C}EWi@_@u@w@}ACI}E{JuDyH{A}CyBsEsC{FsC}Fw@_B_C}EqBcEeBwC]o@aBoCw@mAg@w@OUOSQ[sAwBU]eCsD_AsAqCyDsDgF}EaHgE}FU]oFwHo@cA]c@_FcHoCyDW]}CiEU[eCmDACo@aA]i@{A{B?AS]{AeCcAcBEGsCkFmBwDiDwHsA}CWo@a@_Aa@aAIQuAaDwBcFaByDISISyCcHe@iA{CsHaByDgBcEcA_Cu@_BWm@o@qAiA}BQ_@e@_Ae@_AqDkHoCgFACqDoGg@}@}@yAyAeCKQU]AAkByCg@s@mDkFk@y@AAc@q@q@aAAAiBoCcBcCmCqDMQMOcDeEqEyFwBiCu@{@uB_C_BiB{BcCm@q@e@g@{A_BYYgEqEs@s@YY_E_E_BwAeCyBa@]SQqAiAuHwGmFmEiA}@KK}AyAMMOO}CuCc@a@MMm@o@uCuCcD}CyBcCaBgBUYOQ{AcBw@{@{AcBi@k@e@k@m@w@q@w@o@u@a@g@kDyEgA{AiBmCsByCGKaAuAcAwAwAsB]g@g@}@eBwCU]s@oAiAkBc@w@KSwBaEACy@}Ag@}@S_@kAwBiCqFiAqCeDsHw@qBu@eBq@eB_CaG_@iAM]GU{AsEQk@{@aCq@wBaA{C_AuCQi@Y{@e@wAq@sBMa@EO_BeFa@yAc@oA]eAYcAi@cBeAgDAAy@eCKWGUs@eCcA{CeAcDGUOa@Oe@Oe@w@}BK]]gAwAoEK[}@gC[aACIy@uBgCmHsAoDmAmDeAiCGSe@qAYw@uAqDGOwAoDOe@Us@k@eBuAyDEMQ_@aAyBiAmDyA{DqAiDQc@Qe@Y}@w@yBAASk@iAwCAAc@sA[{@Sy@AAWaAeAmDCIYkAQq@?AMk@So@I[Oi@Sw@Q{@Ia@AACM]cBu@{CCIyAsFK_@K_@o@mC?AOo@_@wA_@yAOo@Me@k@uBa@aBAEAGa@aB_@_BCGu@aDWkAYkAI[Kc@o@kCa@gBU}@Qu@GWKa@Ka@?AUaAc@yAQq@Kc@I]Ke@Kc@o@qCK]I]k@}BCKa@_BiB}GGUu@oCMe@i@aBeAiDMa@K[cC}GWq@cAuCOa@kAeDo@}BeAmCg@yAk@aBo@gBu@oB?Ca@eA_A_CIWIYyAqEkB_F]cAu@uBeA{CuBaGIUq@qBc@oAYu@}@cCWo@Uu@eAiDIUa@oAUw@[eAYcAgByGi@gCKa@Ic@k@kCgAiFMq@QeASmACSEQa@cCAI_@oCWkBYoBCQCQCQU}B[}Co@gI?IIeBCc@Cc@S}EAUIkFAc@CoACsDCsCCaE@_ALwHB}ABsCBwD@gABoIF}EBeC@c@@c@BsCFwN?wA@}E?uAAkDAyD?mDAW?UG}GCyBAcAC}B?YAM?uBCkCG_GGqBCc@Cu@?SAe@C_BGmBG}BCc@EaBCkBCiA?AAeAEiACcAAC?e@?CAaAACKmDCiA?OASAeAEeB?GC{CAiADcCNqDJuBVqCVsBXoBLs@TqA^oBVkAj@uBHYHYn@uB`AyCRk@t@{B`@kAZuAH[j@wCBYHa@Bc@PiBF{@FwC?_@?g@Co@I}C?AEi@EgAEiA]iI]kICe@IkB?ACc@WaG]iIOkD?WAUOsCAKSuES_Fe@kLEo@WqFCg@Ao@ImBIgBCY?IASImBIoBQwDGwAUqFAc@Ey@]iICg@M{BImBEk@AYEk@AUCc@S{BMwAk@sFc@oDE_@QkAMy@UsAw@uEIc@QcA]mBu@iEAKIc@cAyFQ_AaAaGI_@Ga@s@_EcAaGYcBQeAWwAMu@SgASgAAEa@gCCGE[[kBWaBg@wCy@uE_@yBGUEUQeAQgAG]q@wDc@oCIa@W{ASwAE[]wCMiAE[SiCEu@GgACa@Ae@A]AG?SGmB?AAiAAiACuCFmFNeDNqC@YNgBNyADc@@EXiCDa@@Cl@wDLs@\\sBf@iBXkAT_AVcAbAcDfAuCvAuDBKdAmCTk@DK|AkEnAeDTo@hAuC^cAPe@x@_ChAcD@CzCoKhA}Ed@uB@ELm@VcATeAt@oD^cB\\_BRgAvAwGx@yDnAaGfAgFHc@VcAb@oBRaAn@yCDSDSv@oDJc@@EF[t@iEF]\\}B\\aCHiA^iF@GHeBLyB@Y@YBmB?G@c@?c@@oB?c@?a@IgDSuFMaF?uB?e@AaCFmFHaBNmCHuA?IRqCDe@@SNqB@OB_@L_BBe@FgADk@b@mG\\kGh@uFJq@\\iCp@wDBK?AJa@^yAXgArAiFl@_CDQXaA`BeGb@gBh@wBLk@Nk@r@uCN}@Jq@VqBPyCDsC?GCiACiACw@OkBS_CYqDE_@WmDk@kHIeAM_BKmB?GAwA@oAFqA?SJ}@PmAJu@XsA^sA^aABIlAoCt@cB"
+              },
+              "navigationInstruction": {
+                "maneuver": "NAME_CHANGE",
+                "instructions": "Continue onto NH 716B\nToll road"
+              }
+            },
+            {
+              "distanceMeters": 34418,
+              "staticDuration": "1649s",
+              "polyline": {
+                "encodedPolyline": "oudpA}uwdNJWLUNWTe@JSb@{@DI@ChA{Bp@kBZaAH_@b@eBBM@KHo@PqAJkA@o@@M?W@WCcBASIsAK_AAEAGS{AKe@Kc@Sy@Sy@YqAm@_C{ByI?AgBkHOm@oAeFEMEU]qAc@iBKa@yB{IWcA}AeGQw@sBeIe@iBW_AIa@I[c@cBcMsg@_BuGgJc_@_BwGaBuG}@mDcC}JiAoEeAiEe@iBg@qBo@kCc@gBo@eCQw@gBiHI]kAsE}@uDI[Ka@e@gBa@_BAGMc@Ia@e@gB{@mD_AwDkBkIsA{GgAmH_AcGcAkJ[aDQ_CSaDi@oL]uJUiFOgGC_@YoI[aHGeAIkASqCWuD[mCaAiIUsB[kBSmAGg@Ig@YkBYmBSwA}B{OKo@AGwAmJYkBc@mCAOQmASwAAMc@cDUgCAKOoC?AGy@GsE?yACcA?iAEaD?q@E_ICqAIuBQiCIgAMy@Eu@_@qCqAiIEY[wBm@gEc@yCY_C[cCYsBMgAMiAYgCQoBWqCMgBa@uEAOwB_YKkAIiASsCYeEe@sF[iEi@}FMiAe@eDMy@MaA]cCOgACQCQ_@iBO{@i@mCc@qBe@mBYoAm@wBi@iBIUGWYcAg@{Ak@eBg@kAO]KYgGePmBgFkBaFs@iBc@qAmAsCs@uBWq@{C_JmBaGgAyDw@oCc@_BoAuEU_AsAsFc@eBq@eDOk@Mk@S}@YmA{@{DoA{FWiAe@uBs@eDMm@w@oDc@gBsAuFs@mD?Ac@sBc@iBEUaAmEs@aD_AiEg@aCgA{FIc@]iBKc@]iBCOI]?ACO]kBQgAIa@o@qDg@uCQ_AKc@cBaJIc@GYm@uCe@oCGYEQq@gDo@sCUgA_B}G_@gB_A}DCGI_@yAaHmBoIo@sCa@aBWiAcAkEI_@GWsB}ImAuFc@qBc@iBMi@WoAGUCK?ACIs@_Di@cCcA{EESCOQw@Ia@E_@]_C?Ca@_Cg@kD[eCQwAKaAE_@YiCM_BS}BC]Ec@AOMuBOeCA[Em@QqDEcAAc@MgEKeE?m@C_F?a@?iFAY?S@OJsH?G@OBiAPkG?ABY`@{GDm@H_A\\_EHkALoB@EP_BTyBj@sEHg@Fc@BS~@_GJo@NaAd@eC^sBrAuG\\sA?CH[FYLm@n@_Ct@iCDORu@DQn@sBv@iCNc@`@qAfA}Cl@aBL[Nc@dAyBXu@x@uBx@mBt@aBTc@~@mBpAqCz@aBfAgBn@iA`@u@lAqBzAcC@AfAeB|A}BZe@|AyBlBiC^c@`@k@rDwEdBqBd@c@pB{BtAyADEj@m@bD}C`D}CvBqBTSJKbBiBnDmDbAaAjAmAfAgAt@u@fC}BpBsBxByBvB{BzCoD`BwBdAqA@AjDsFfAoBz@}AjAmBvAaDx@gB~@yB@CdAyCBGx@iCPg@La@La@Ni@Ni@DMt@uBdAiDhDwKRo@^oAz@oC`BqFL_@L_@rAaEp@wBtAsETu@HYFQDOHUH[@CJ]`@oAt@aCt@cCtAkEbA}CZiAFSFSf@yAv@cCf@eB`@}At@qCTaALi@@C?AlAmF@EvB}KJo@D[T}A^aCb@kCNs@@MJk@p@kEf@yCjA}G`CeOn@}DXcBTsATwANgAHg@jAaILs@`AqF|@eGF]BQdB{Kr@eEz@eFEKAKAO@WJs@D[BUd@wCN_AFg@@IHk@RqAP}@@IR{@Vq@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to stay on NH 716B\nToll road\nPass by Pondavakkam Exit toll, Chittoor - Tatchur Expy (on the left in 34.3 km)"
+              }
+            },
+            {
+              "distanceMeters": 4621,
+              "staticDuration": "545s",
+              "polyline": {
+                "encodedPolyline": "cofpAizqfNACCCCEAEAC?CAE?A?C?E?G?A@C@E@E@CBE@CBA@ABABCDCDADAD?@AD?D?D@F@D@DBBBDBBBBD@@@BFDDBFBDBD@JBNBF@F?P@pCJN@R?VB|@DdABd@BL?T@V@n@BL?P@XBT@^D\\BR@VBTBPBZFJBTFLDJBLFLFj@XHBb@TVLVLTJJBJFJBF@H@F@H@L?J?H?LANALCz@Kd@IlBYFA`@Gd@IPCXCZCVAT?f@ATAZ?d@F~C?t@?dBGR?J?LCHCHEDC@ADGFKJQHKFGHIHGFANCH?J@F?j@J`@J@@\\HVFJ@L@\\?F?PARCNEb@I|@SDAh@UXKDCh@W`Bi@vAk@x@YPIZINCPAr@Gj@A|@AH?`@AT?\\AT?\\C^AbA?^AR?HAj@El@Ab@CLAfAEDALAh@CJ?v@C\\C^AT?^Ax@A|@Ad@AL?z@Az@?R?h@Ah@AxAENCxCSj@CxAGx@Gn@Ej@C\\CTAf@EVCr@KVC`@EPCLAJAXAh@Ah@@\\?~@Dr@D\\@^Bp@BP?L?J?XAb@AR?b@AXA\\At@GdCEb@Cz@AdAEdAC~AGx@Cj@CP?fAAJ?`@AnB?J?r@Bl@Bl@DN?N@ZATAVC^C~@Q^IdASd@It@Il@Mf@Kb@G`@GvAUtAUd@Ij@Kb@Kn@Qd@Qh@W^M~@a@"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At the roundabout, take the 3rd exit onto Chennai - Tiruvallur Hwy/Tiruvallur-Uthukottai Rd\nParts of this road may be closed at certain times or days\nPass by Nari tiffin center (on the right in 2.7 km)"
+              }
+            },
+            {
+              "distanceMeters": 14347,
+              "staticDuration": "1378s",
+              "polyline": {
+                "encodedPolyline": "qu~oAqprfNEsA?i@AU?]C}AAu@AyBAeBCsA?i@A[@_@?A?A?K?K@IDODOXy@b@iA`@qA^gATo@FOVw@f@uAX{@Rm@BIBEJ[BGb@uAd@sA\\}@Ty@~@sCRk@f@oA~@sCTw@BIFY@ELYFSDM?APk@FWFU\\gBT{@JYJ_@La@Ja@FS\\oA\\wAT_AJ[Ne@VgANo@DKDQL[JQPWJOHMd@u@Zg@PWFKt@kAh@{@b@s@T[\\k@FMFODSDe@Fk@@W@E@OHgAJcAJgA@MLoANsADa@BQF]T}@DQBIDULe@DWDa@@IDUNw@@MNgALcABSFo@@Y@UA[?I?]IeAGgAK_BMgBAEEmAEw@AYIkAEaAC[ASCOGYGMQ[_@i@m@s@e@m@c@m@Ya@a@i@IKS[?AgA{Ak@w@o@{@q@_Ac@m@QUCGQUc@s@Yc@[e@MOKKW[i@o@GGCEACCCAEAG?I@MDg@Fw@Be@BWBo@@O@Q@M@I?o@@I?M@O@G?m@@c@@WBu@?A@m@@M@SDw@?CBS?G@IDc@N}@?EFe@BQ?G@M@G?G@U?MAK?UAUASCWQmAGc@M_AAEE[CSEUIq@Iq@UoBIs@OcAEWGi@Ii@QgAEYWyAUmAKu@KaAEWAUKaAE_@CYE_@Es@IgAIy@G{@McAU}BOoBWiCCSW}BE[AGE_@KeA?EOaBAMCYMyAEm@CSAOCy@CsA@a@B[JcALs@@MHg@Ji@PiAF]b@oCBIDYt@aFd@yCV}At@cFRoA`@mCf@wCLw@?ANcAd@wCBM`@{BP_ABK@E?EFa@Dk@TgCPoBB_@Di@Hs@L_AHc@Ji@H]J]d@qAV{@La@~@mCj@{ATo@lAkDfA{CTo@Tk@\\cAPk@Pi@VkAHe@L_ALcAJcAFk@DkAJoB?M@e@D}AD}ADuCHqBDuBDgABo@L_AJm@Hm@Fy@DqA@[BiAJuBFkBF}B?Y@E@]?I@y@?EBkA@u@Dg@Hu@NqAPaBTaBR{ADWDU@Mb@aDJ}@Js@LiAH}@J_AH}@Dq@?I?W@c@AwAAc@?y@Au@AY?IEoDAkB?sA@i@BqA@o@@q@@g@Au@@oA?cA@aB?A?e@AM?_@@y@BsBAc@DcBDi@D_@Hu@Hk@J{@Da@BSBQBO@SHs@Hy@FaAJwAJiANwAJuANwANsAHkANuAN{AHk@BQD]RyB@KJoAB[?ABYJmAJgANsAHm@Ba@JsAHmA@G@O@U?ABk@DiADuABeAB{@Bu@?M@c@@_@Be@Fa@Fg@RiAh@wCFWPa@JGPGNCNAd@?`AB~BFl@?d@ChACn@ELATGTKHGHIHKDKFSBG@GBOBK@SBk@?a@@c@FwA?IBe@HsCDgBHaABUBUFa@Ps@Pi@Le@d@{ABMPo@Jm@Pw@Ji@BIH_@Pk@Na@d@iAFKDKZi@Zq@FMBI?CDUNeAHa@Jc@@IDS@CDWVeA@INw@RiADa@?EDa@BO@SFwA@YBeABo@AOAI?ACGCGCECACCIEGEACGIEIKY"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Sithancheery - Vengal/Vengal Rd\nPass by Seethanjeri Forest Check Post (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 4356,
+              "staticDuration": "558s",
+              "polyline": {
+                "encodedPolyline": "qh{oAiyjgNR?NERKPMLMRUVYNSLOX[TUDEd@e@z@eAp@u@`@c@JMHIFEFEJCJCJANAP?T?f@BN@z@HZB\\@@?T@V@PAHANCZEJCt@K\\GbBYVEb@IRELCFA@?fAU`@It@On@Mj@SjCaAhBu@f@Ql@UVKnAg@FCDAPIJCFENG`@QNGRIFCBAj@SRIDAd@Qn@W^QfAg@h@QNGhAe@z@]\\Md@STILELEB?LEPCTCR?R?d@?f@@^?\\@l@@HAH?FCLEJIFGDGBIFO?ADMDOHc@?AFSH[@ERo@HUFMJSJKHINKHG@Af@_@JGNOl@e@HGh@c@`@YHGd@[RONMl@a@@AJIz@o@FEHEt@i@n@g@NMHKFKNQDKDQDQBO@U?[Cq@I}AEeA?i@?O@M@MBIDQDKFMDIBEFELOLILGJENENA^A^@Z@n@D~BTdAHhCRtBNxAH`AB\\C^El@OVI\\OTOxA}@JGp@e@XQVSFC@EDEVUr@i@t@g@|C_CdAs@xCsBXUj@e@~CwBRMZOFCJCNCN?P@N@FBPDPDz@d@RLNHTPf@^XVPPXZ\\`@RVn@v@z@bAp@v@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right at shree Kamatchi Rice Traders onto Periyapalayam Main Rd/Vengal Bazaar St\nContinue to follow Periyapalayam Main Rd\nPass by VP APOORVA SWEETS AND BAKERY (on the right)"
+              }
+            },
+            {
+              "distanceMeters": 14135,
+              "staticDuration": "1478s",
+              "polyline": {
+                "encodedPolyline": "ceuoAuqmgNBIPu@J_@b@qBLo@\\yAb@sBn@cCF[H[Le@Pq@Pu@Li@DKDQHa@BMLg@No@Ru@Pu@|AcHt@kDZwAf@mC@Cv@kEV_Bd@kDLeAFqA?y@A_CBmAJcAPyAPg@v@_BPYP[R_@FMFOHODOFOH]DQBKDO@IBK@G@ID]NwB@MDg@Dg@Fo@BW@K@Eb@mCBKL{@b@kCn@aE~@iGLeAL_AJw@@E?CDUXsABIb@sDr@}FDi@Fy@Fg@Fk@B[@Y?{AAeB?uBCiB@Y?y@?OCoCCwAAuB?eA?iB@y@NwIBoBLkL@mAJeHHaDHmDLeLNgIBkBFoD?{BByAJyD?QDkBBsD@wB@q@?i@BsADqBBgB?gA@w@DqBBcB@y@?m@@aA?Q@wA?o@?_@?uBAm@?g@?Y?s@@[@Y@OD]R_BBc@@[Bo@DsA@w@Bm@?MBw@?w@DwCBm@Bk@Ba@Fg@PmARoAHm@@Id@sDToBHw@?APuAHs@PwAp@cFJw@Z_C?ANgAH_@L}@Ly@D_@DYDWHg@Hg@BODYHe@N}@NaALy@NeANy@Ly@L}@D_@Hc@ZuBp@gEL{@N}@f@aDXwBVuAX}A`@eCNu@RgAL_Al@kEDK@IDY`@uCFc@NoALi@Hq@Js@PkANiAZ{AJm@D_@N}@HWF]Lq@PoAT}AF_@V_B\\wBBO`@cCPaAHk@N{@F]BIJ{@LiADSXcB@GVaBDSBKd@aDF]Fa@T{Ab@oC\\_CXkBp@}Dz@_FV}AHg@Js@@CZgBDYXgBJy@Fo@BMDSHm@PiAXeBF_@PoAL_A@G@KNoABWBQJoAHiB@a@BeAJ}D?W@g@@kANkJB}A?[DqA@c@@uB@y@@_A?KBaB@o@@O@_A@aA@O?G@y@?U@Q@MBOBMDYJa@Lq@h@eCJi@DSBMBOToAZuABMPaAP{@@IH]Li@Ji@Py@H]p@wDp@qD|BeMP{@ZcBLw@d@gCN}@DYj@eDDORiA\\qBDS@ITwATsAPaABSX_BXwAb@wCD[DSPiAJk@@ON}@@K"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_SHARP_LEFT",
+                "instructions": "Sharp left onto Redhills - Thiruvallur High Rd/Singaperumalkoil - Sriperumbudur - Tiruvallur - Redhills Rd/Thamaraipakkam Rd/Thiruvallur Hwy\nContinue to follow Redhills - Thiruvallur High Rd/Singaperumalkoil - Sriperumbudur - Tiruvallur - Redhills Rd/Thiruvallur Hwy"
+              }
+            },
+            {
+              "distanceMeters": 2858,
+              "staticDuration": "394s",
+              "polyline": {
+                "encodedPolyline": "cupoAonfhNEEACCECMAM?I@IBMFYBMFMBEHEDSBCBGBIDO@GBML}@PsAJs@D]t@{FZ}BFe@Fe@BYBSJo@JeAL_ANmABQPyAHe@Hq@Hs@L{@XqBHi@Hm@Hm@Hq@TeBF]RyATiBHu@RaBNmAHo@Lw@b@uDZcCZuB@MPiAJu@Fk@Ls@DY^{AZmALc@DSBOBW@K?I?E?OAKCMIWKYKWCGQ_@CEIOIQK_@]oBIe@ESESKe@YqAa@cBI[{@aE_@mBa@gBGWO{@CKESc@iBCK]wAMk@WkAEICEEEIEKCMAYA"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At the roundabout, take the 2nd exit and stay on Redhills - Thiruvallur High Rd/Singaperumalkoil - Sriperumbudur - Tiruvallur - Redhills Rd/Thiruvallur Hwy"
+              }
+            },
+            {
+              "distanceMeters": 7518,
+              "staticDuration": "895s",
+              "polyline": {
+                "encodedPolyline": "{npoAmkkhNYIJYNw@F]DSJs@Jy@Fm@HuANuAHc@F[FQFQL_@N]NYLULS`@k@X_@`@_@pB}BvA}A|@eAzBeCr@s@b@g@jBuBj@q@v@cAtAaB`AoA~@kAz@eAr@w@j@g@^]n@a@z@c@l@Yp@Wl@Qf@K\\GLCd@Id@GXCPA\\A\\AfC?R?^?N?zABhB@F?L@x@@j@@ZATARALALCF?PCHAnAUrAULCh@Ml@SrAg@z@a@n@YvDgBhAi@zAq@bBw@~@c@~@a@nB}@|Au@NG|As@dAe@j@YfBy@`@SxAs@zBcA~@a@VMtAq@z@a@RKJEbAe@ZMlDaB`Ae@n@YXOdAg@r@]bCgA^Qx@_@nAo@nB{@~@a@RIfAg@pCuAzCsA|@_@j@WpBq@fCi@lBYj@Or@K~A[t@MhBWjBQfEg@JA|BSpAOjAOpB[d@KTGJAHGNEXId@Mj@SNG^Ml@Wv@_@XQ`Ai@r@a@l@_@VSHGl@e@~@}@p@m@|AeBh@s@V]xAyBjCwDDGT]f@u@FIZe@\\i@PUXa@`@k@j@w@HM|@iAf@w@j@_AV]LW\\e@bEkG~@qAn@}@FIFI`AwAfAcBh@u@V_@JOLSrBcDr@iAv@iAZi@z@sAh@w@v@mAPUvBgD\\g@NSLSHQBQPm@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto NH 16\nPass by Sarathy Motors - Hero MotoCorp (on the left in 1.9 km)"
+              }
+            },
+            {
+              "distanceMeters": 2639,
+              "staticDuration": "369s",
+              "polyline": {
+                "encodedPolyline": "}jfoAk}rhNAEAA?CACACAC?CAC?GAG?I?G?G@G@GBG@EBEBCBEBCDCBCJGBADCBADADADADAD?n@UREHCDCBEDIp@cAnBqC~@sAx@iAZg@\\g@bC}Dz@mAr@eA?AZg@x@kAvCkEfBqCNS^m@t@eA`A{AbAuA\\k@n@_AbA}A`A{Az@kAJQ`AuAp@gA~@sA\\k@p@cAfCyDRW~A{BTa@h@y@tAuB~@yAvCoEd@w@~AoCLQxAyB@CLQFILUHK^m@R["
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At Madhavaram Roundabout, take the 2nd exit onto Chennai - Guntur Hwy/Chennai - Kolkata National Hwy/Chennai - Srikakulam NH/Chennai - Thiruttani - Renigunta Hwy/Chennai - Vijayawada NH/Erukkenchery High Rd/Grand Northern Trunk Rd\nPass by the church (on the right in 1.8 km)"
+              }
+            },
+            {
+              "distanceMeters": 3373,
+              "staticDuration": "521s",
+              "polyline": {
+                "encodedPolyline": "ircoAouvhNV_@FIFIvBcDtBcDNUFKV]T]JOFKTa@R_@BE@ALSf@{@LSFI?ApAsBT]T]`@m@^m@JOJO`BaCJO`AsARY`AuAbByBjAiAj@i@bAkAx@cA~AmBHIdAqANSh@q@PWDKBGPg@Lc@@]Le@Na@FQRo@xAuEPm@RcAJk@Hq@@GJo@Fm@F[Jg@HMJYHMJOBET[V[LOVW^e@d@g@bAcA|@sAr@sAf@gAHS^}@Na@HUJ_@BO\\cCD]ViBJu@Ho@LsAf@aFJ}@VqBBMBGRg@FEVYTQNKTOFEj@Yp@W~Aq@f@SXOp@YNGj@Yp@SpAk@PILEJAFAD?z@CVAJ?@@@?B?@@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Keep right to take the flyover\nContinue to follow Chennai - Guntur Hwy/Chennai - Kolkata National Hwy/Chennai - Srikakulam NH/Chennai - Thiruttani - Renigunta Hwy/Grand Northern Trunk Rd\nPass by the gas station (on the left in 2.2 km)"
+              }
+            },
+            {
+              "distanceMeters": 222,
+              "staticDuration": "49s",
+              "polyline": {
+                "encodedPolyline": "ej`oAkn{hN?QEu@As@@y@?O?gA?aA?K?}@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Chennai - Guntur Hwy/Chennai - Kolkata National Hwy/Chennai - Srikakulam NH/Chennai - Thiruttani - Renigunta Hwy/Erukkenchery High Rd/Grand Northern Trunk Rd/Kalyanapuram Main Rd"
+              }
+            },
+            {
+              "distanceMeters": 1562,
+              "staticDuration": "179s",
+              "polyline": {
+                "encodedPolyline": "kj`oAe{{hN?K`@?nDAH?P?B?hA?hA?D?D?`@?^?H?F?p@?n@?\\AFCFCDCDADCZWRMLKRONKLMLGJIXUZUHGNK^WlBiBHKFGTUv@w@`BcBhAoAt@u@FIJKPUrBsB`AaArAwA\\_@ROLKHGJEHGHCJEf@QXKdA]RGDEFEFI@E@C@QF_@BSDKDIFIRSb@i@BABEDE@ADKHQ@E?E?IKkACYC_@Ea@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Chennai - Guntur Hwy/Chennai - Kolkata National Hwy/Chennai - Srikakulam NH/Chennai - Thiruttani - Renigunta Hwy/Erukkenchery High Rd/Grand Northern Trunk Rd/Vyasarpadi Flyover\nContinue to follow Chennai - Guntur Hwy/Chennai - Kolkata National Hwy/Chennai - Srikakulam NH/Chennai - Thiruttani - Renigunta Hwy/Grand Northern Trunk Rd\nPass by the gas station (on the right in 500m)"
+              }
+            },
+            {
+              "distanceMeters": 137,
+              "staticDuration": "26s",
+              "polyline": {
+                "encodedPolyline": "{j~nAml}hNAOSkCIm@Io@"
+              },
+              "navigationInstruction": {
+                "maneuver": "NAME_CHANGE",
+                "instructions": "Continue onto Basin Bridge Rd"
+              }
+            },
+            {
+              "distanceMeters": 401,
+              "staticDuration": "86s",
+              "polyline": {
+                "encodedPolyline": "el~nAgt}hNLAPvAVpC@NDf@?HBNJ|A@L?NCLMPORa@b@IJQTGLENCJG^EZEL"
+              },
+              "navigationInstruction": {
+                "maneuver": "UTURN_RIGHT",
+                "instructions": "Make a U-turn"
+              }
+            },
+            {
+              "distanceMeters": 808,
+              "staticDuration": "99s",
+              "polyline": {
+                "encodedPolyline": "ym~nAc_}hNLd@Lf@FTDLDFFFNF\\H^Fh@@l@?J?v@@v@@xAAr@Ar@CT?T?@@@?@?@@LFbBlA|A~@dAj@`@RrAx@x@`@lAl@dBx@DB@@@?H@"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left to stay on Basin Bridge Rd"
+              }
+            },
+            {
+              "distanceMeters": 473,
+              "staticDuration": "132s",
+              "polyline": {
+                "encodedPolyline": "{f}nAcm|hNDEBABAB?B@B@BB@@b@AbBIn@EtAE`@E`AE`@AV?bDLL@dBJJA@?@?P@L@H@F?^D"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At the roundabout, take the 1st exit onto Elephant Gate St"
+              }
+            },
+            {
+              "distanceMeters": 223,
+              "staticDuration": "42s",
+              "polyline": {
+                "encodedPolyline": "ul|nAcm|hN\\MVKZMx@_@f@Up@[`@QHEFEBA@ABA@ABC@ADEFIFELKFC"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_LEFT",
+                "instructions": "Turn left onto Demellows Rd/Elephant Gate St"
+              }
+            },
+            {
+              "distanceMeters": 163,
+              "staticDuration": "40s",
+              "polyline": {
+                "encodedPolyline": "}a|nAos|hNNCJ@B?J@b@Dz@BbADX?v@I"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto Raja Muthiah Rd"
+              }
+            },
+            {
+              "distanceMeters": 1142,
+              "staticDuration": "177s",
+              "polyline": {
+                "encodedPolyline": "{x{nAis|hNBC@A@ABABAB?@?DKBEFINOJINKLGNGTA@?HAJ?B?V@rABjA@N?~AFP@l@B~@BN@P?J?H?FAHAFCDADCVMXKLA`@On@OlCEj@AD?jBS|BUv@K~@IfBO\\C|CUpCS`AI`@ERODIDG@I@K@K"
+              },
+              "navigationInstruction": {
+                "maneuver": "ROUNDABOUT_LEFT",
+                "instructions": "At the roundabout, take the 1st exit and stay on Raja Muthiah Rd\nPass by Arihant Sivasakthi (on the right in 550m)"
+              }
+            },
+            {
+              "distanceMeters": 301,
+              "staticDuration": "56s",
+              "polyline": {
+                "encodedPolyline": "}{ynAs~|hNIc@SyAOuAIw@OaAIcAEa@Ca@C]Gk@"
+              },
+              "navigationInstruction": {
+                "maneuver": "MERGE",
+                "instructions": "Merge onto Chennai - Villupuram - Trichy - Kanyakumari Rd/EVR Periyar Salai/Grand Southern Trunk Rd/Poonamallee High Rd\nContinue to follow Chennai - Villupuram - Trichy - Kanyakumari Rd/Grand Southern Trunk Rd/Poonamallee High Rd"
+              }
+            },
+            {
+              "distanceMeters": 338,
+              "staticDuration": "66s",
+              "polyline": {
+                "encodedPolyline": "e_znAso}hNP?Fh@JpAB\\@LRdBTxB^jCFZJ\\"
+              },
+              "navigationInstruction": {
+                "maneuver": "UTURN_RIGHT",
+                "instructions": "Make a U-turn"
+              }
+            },
+            {
+              "distanceMeters": 215,
+              "staticDuration": "49s",
+              "polyline": {
+                "encodedPolyline": "{zynAe}|hNHRSF[DO@k@BmAJw@H[B}@F]B"
+              },
+              "navigationInstruction": {
+                "maneuver": "TURN_RIGHT",
+                "instructions": "Turn right onto NH 179B\nPass by Greater Chennai Corporation Office (Ripon Building) (on the right)\nDestination will be on the right"
+              }
+            }
+          ]
+        }
+      ],
+      "distanceMeters": 350749,
+      "duration": "21346s",
+      "polyline": {
+        "encodedPolyline": "ioenA}qmxMh@Az@A~@@n@Fp@JPDKZe@O[ESEWAq@AE?]@S?O@c@BkCLgA?G?YCaCE]?M?aAAc@Cc@AKCq@G_@KC@C@C?C?C?C?CACAAAACACAC?C?C?C@C@CIc@QyBEWAG?EAEAOC_@?GAEAQIe@G_@AC?CGa@AGE]OiAG_A?EK{@AK@s@@i@A_@DmB?A@c@HsC@]@U@]?]@iA?S?Q@eA@e@@{@Be@?KFq@Fg@FkA@mABq@Bg@DWH_@Lg@J[J]L]dAqBJMnD_GpA{Bn@oALUPYLYj@w@z@wALSt@iAjAeB~@{Ar@kAAE?E?G@EBEBC@AWi@GQ]y@eAmCu@iBEMqAwCIY_@u@Q[USKKoAiAOOuAqAc@c@gD{CmC_CaBkBwBoBWSGAIAEAGAC?A?A?A?C?C@C?KFIXGXIVCHMj@Ib@WlAGZGXI`@ENCJGNGJEHEBCBE@C@MDMBE@G@]Io@McAUSE_B_@La@Li@Ty@XcAFSDSNm@No@Lo@Lk@Ng@@MDQF_@J[Ni@LYVcARu@Ja@^kBV_Av@_Df@uBNs@Pq@No@Lg@ZqA^cBNi@BOXgAHSNo@Lk@Nm@J]h@}BNm@Pu@@A^{A~A^HBl@Nj@LTF~@RR}@jAoFd@gBXuAn@uCJe@n@mCFWDWz@yDDOrAsFnAsFBO@G^}At@aDp@uCdAgE{D}@QEBKNk@Rw@Ni@DGBGDILe@DMFWJa@Hc@BOLe@HYBMBKHYFQDQNs@FQNo@@IRu@BGDUHa@BIF]BGJe@DWH]@ILaAFsBi@G]Eu@KMCUCUCMCKAUDYAc@?i@?iABcABcA@Y@C?U?I?EAUCGA_@ISGWKa@OQGMKCEECCGEGCIQo@CMCOIWIQKKKIIISKUKo@SSGk@QEAaA[a@Ki@QQGOGKIOKKK]a@mAkAQWCEACOc@Ik@G}@CeAEgAGoASiEE}@Ae@?YBYBYTkB`@eDHw@Fg@J_AJ{@B[B]By@Ag@?_@C_@Eg@Eg@Ec@?E?G?K@G?KHSQUW_@Wi@KUQ_@EMGOGUGWGYCYE]Eg@Ca@OgBQyCCg@?q@O}CAc@Cm@Eg@AIEa@Eg@Ii@EQOm@EOo@gCi@iBI_@GSCMg@oBYaAu@cCGYQo@WcAq@}CK_@Qg@?ACIq@cCe@wAm@qBMa@Ia@e@kBGS[aAk@{BgAkDwAuEEQKYIWQe@c@oAs@oBEKGOs@mBUm@Sk@k@yAQi@IU_AmCoAeDEMg@mA]{@Oa@e@oAYy@Si@IQ]}@K]Oa@Qa@Qc@a@cAYs@Sk@[y@M]y@}Bm@cBk@{Aq@_Bs@iBe@oA[y@Ma@aAeC_@eAa@kAYu@m@aBi@{AM[Qg@Oc@Yu@Oc@Oe@[aA[_A]}@u@uBQe@IUO[K[Qe@M[Us@Oc@GWMc@M[oAiDQc@_@iAOc@Qk@Ys@Uq@GQEMa@iAg@uAM][{@CG]aAK[a@gAo@cBg@qAw@sBISg@oAc@qAGSa@gAY_AW}@Qe@EOM_@IQCGO]Ym@EIKWa@_ACEMYSe@OYIQWk@KUGMIQa@_AEI_@u@CE_AmBu@_BEI}BwEwAyC_AkB{@cB{AyCO[OY_@w@[s@[q@_@u@Wu@Wg@Wk@Q]AEo@sAq@wA]u@i@oAYo@]{@[{@_@_Ac@iACCQe@Sk@Y{@CGCMI]Ka@Ig@AAACK}@S}Ac@aDCOQ_BSoBGu@CU?YAi@?oBAuB@i@@sA?K?MAMAG?EAECIEOIMAAIMKOEEQMOKm@c@QKaAu@i@]w@e@oAcAa@a@SSa@_@s@i@e@]i@a@q@g@}A_A{@i@_@Q}BcAy@]cBw@_@QQIMGMGQKMGMIQKKIQMIGSQCACCe@c@a@e@U]U]ISIOSe@g@qAO]Mc@}@cCO_@?AACM[?A_@aAM]KUEOMYIQc@}@GKAEoDwHQ_@Q_@w@_BwBeEc@}@}@iBQ_@gA_CEGmEqImBgEqCsF{@kBaAwB_BgD{@kBYo@m@qA{CmH}CeHSa@Sa@Q_@]s@KUGI]u@gA}BkAkCWi@kAeCiCyFQ]ISmAwCiFeLYo@Yq@i@iAi@gAw@wAoCiEU]oAsBcEmGS[[g@Ua@k@{@S]aCuDuAyBa@o@OSOWa@m@a@o@MQKQU_@{@qAyCwE}BoDeAcBGKIKoAmB{@sAOYqGaKCE}C}EyD_GiAmB}AgCs@kAU]c@s@QYWa@}@wAaBcCwA_Cu@mAU]EGQY}BmDQYOUsCoEKOIKU]?AS[AAWe@cA_Bo@aAeAaBc@s@_@k@c@o@aA{ASYc@m@[e@SYeA{AOUeAgBe@u@GKYg@iB}DCGO[eBuDaB{DyA_Dw@aBWg@Ui@GKKWMY_@{@mAeC_@y@O[Q_@KWc@kAg@sAg@uAu@oB}@yCCECGGQGOSk@Qc@GKCKKYy@eBSi@Q]KQ_@k@KQQSW[EEY[m@o@WSSQSQ_Au@m@g@cDeCq@i@aAw@GEi@c@YWyBmBAAk@e@YUsAkAYUk@e@KG[WSQEE[WCCUQAAGGQOIGOQEC_@a@i@g@YYo@k@YYg@e@][[Wi@c@WSuAiA_Aw@iAaA[WUSUU_@_@SSUSOQUSOQQUi@s@_@o@]o@[o@Yq@a@cAi@mAGMSg@q@{AkBeEQ_@Q_@?AgB_EQa@MUSa@_@}@g@mAa@}@qAuC}@wBaAuBkA}BkA}B]w@[o@[o@Q_@_@w@cAuBaAyBM[O[k@mAk@mA[o@]s@Q_@aAqBSc@Wi@O]a@w@o@qAYm@i@iAcAsBiBuD?CSc@ACUe@EMM_@ISGUI]GWCQGWE_@CWIaB?a@?w@AaDAoBAgBEmCAwAAgA@uB@s@@q@Bi@Bw@Bk@Fs@NgBRqBLwBN_CJwADoA?oAM{BI}@G_@Km@Qq@Mi@Wu@Qe@Oa@MYEIAE{@sBoDgIc@}@gAeCKW]u@oAiCs@sAy@{AuCeFcAmBi@mAi@kAISQ_@AEISCGACOa@M[Ww@Sm@Uk@i@yAs@sBIUg@oAUo@i@{A[}@GWYaAWeBIs@E_AAs@MuACUIGGGACEKAICQKw@AQCK?EEQ?CIWCEEGKSKKUSWOEAWGYEa@?]B[FQHE@KFEDQNMPGJITGRCJCNAT@Z@R@NBHDJFJDH@BHJPRLJNJRHRDd@FJ@J@JBXDr@EfAIf@Af@AFA`AE\\AVAF?B?ZC@?R?vDMhB?fGc@pCYjEc@fDYdD[xBObBMRANAb@EfAI`@Eb@ERCxAKTCLAfAKb@EvCU|@ID?nD[bAIrDYb@ENAPCfAIj@G~@ITCTA|E_@v@Gv@I|BOvBKd@Cl@Cv@Cx@CxAEzBEX?\\?vDBv@?r@BfA@X@n@@j@BfAD`@@dDN`BFlEPpDJrCHv@B~@BtNVfABb@@b@@nLR`CDZ?f@@n@B|HLp@@B?~A@xBE`BKx@I`C[XGNC\\K\\KVGhA]p@Ul@Sr@W`@Ur@[h@YVS^UXS^Yf@c@`@]tAsAPQPSx@aA^s@BCVa@Zg@\\q@d@aAb@kA@CNc@V{@FSBKT{@ZcBJs@L_A?GLyAFcABaB?C?gB?CAc@Ae@?IAYAc@CqAA[Cy@KmDEeBQmF?OEeAEuACs@Ak@Aa@Ag@Ac@_@gOGyBCs@Cu@I_CE{BKuEK}DEiAC]A]C{AI{BCkAAc@M}ECaAAUGmBM{EIwCCeACc@?G?CAY?EO{FA[IgCEoBOkGGoBGoBA[?YEeA?AEkBCo@C}@KsDCeAAK?YEgAE}AA[Am@KwDIkCCeAGoBAm@AO?SYkKAGGgC?KAUCu@C}@?A?E?CC_ASaHAe@?GMeEAs@AG?[Ck@GiCCm@A]?GA[IkBAe@?AA{@A_@CkAAWA[GgC?CIoCASAWImCA_@?KAYEkBA]I{CEcACaAAcACi@A_@?CGcCGy@Cq@Ck@GsAGeAAGEs@QgCMwAOiBWaDQyBKwAUuCQoBCU?ACa@Ee@C[Ek@AMAQm@uHS}BAGAKAMKqAOmBI{@KoAUwCAKAUOyBEq@Ce@CW?KUyDAs@IqAAO?GAYCo@KqCAK?OCk@UkLAyAAYA}A?e@?e@?Q?{@AiA?G?kA?iA?Q@g@?G?S@mA?S?a@BsA?ELgM@}@B{B?O?E@uA@gC@M?O@iD@M?G@sC?M?MBeC?s@?E@O@c@@e@HcE@I?MBmC@s@@[@c@@e@DiB@i@?G?KByA?M?_@ByC@U?I?KAM?e@?S@s@@oB?Q?CBiBNaPBwC?G?M@O?U@iAB_A?O?e@@S?c@BiA@iA?UByB?C?c@BiABmA?cA@U?k@@eA@s@@s@?e@@[@oA?A@UBgE@wAB{B@W?c@@m@BkC?I?Y@e@D{E?I@[DwD@iA?W?e@DsC@iA?ADsC@]@s@@M@a@@W@U@U?GFiA@KBc@@YDo@BWHiAFu@B[PeC\\gENuBLeBDm@?ADc@H}AJkB?QD}@?KBc@FoB@K@WFoBBk@HcCDw@JcDLwDBq@FsA?QRaG@c@?CBa@BiADy@JaDLwD@U@OJwDBc@DqAFeB@c@@KB}@NwDNwD@a@?C@UFwABk@@QDmBBm@@YLuDHqCF{A?MBg@H}BBc@@e@JqCDaAD_B@WDgAJsCFoBBc@@e@FgBBi@@_@Bg@LwDTiETqCFe@\\wC\\{BTuAb@}BBOr@}CNm@\\oAR{@l@cC@E@EFWJa@ZoAR}@X}ANgATqB?GHkADiADiA?aAA{@CyAEeAIaB?IWkFAMOwCA_@Ca@KiCGoAKgBIoCE_C?mB@aBHqCHaBJqA`@cELy@R{ABK\\oB@Kn@yD?AFc@Hc@Fa@Ly@BMJk@Lu@NaABMPcAPiABOHm@PeABMLiAHg@?KLoB?CDi@?EFaABsABe@N_FDiA@m@BaAFoB@[@m@HoBFoB@OLcCBiAJsC?O@_@DiAJgDBmADwAH_CL_FDaBD}ABmA@gB?W@W?kA@kA?yB@gB@uC?E?e@?eA@{A?sA?{B@iA?}@?U?WBkCBgBDoABw@@c@H}@JuARoC@Gh@gGReBBYBe@`@wEHaALgBLsCFaD@{C?a@?}@?q@@{@AiBBwB?m@@yE@}E?}@@_C?y@?o@?K?i@@s@?eDBqD?A?a@?uC@yB?aA?c@?eA@qB?_@?]?u@Ag@?]@W?e@@Q@uD?q@Au@?yCAaA?eA?oAAiA?k@?i@C}F?c@AmA@gB?oACuAEqACoAMeCOwCGkAIsAKcAKqAE[ASCUWoCYcDAECUKmAc@eFU{BQwBEa@Ec@S{BQaBKsAGy@CWQ_BSyBSqBOiBI_AI{@OiBUmCKaBIwBEcAGoBEsAEkBCuB?UEoBGeDGcECsBAe@CgA?ECyAEkBEsBEqBGuBEiACoAAeAIuCEsAKqESgIA{@Ay@CiAC_BA_C?iCBoE@}@BsBFyCFkD?A@c@JyDDoDHuDFmCD{B@a@TwKTiLFuCDmB@o@@gB@s@?{B@kC?s@?a@@sB?yB?g@@g@?aB?iC?M@iC?_@?E?iA?yABeED{C@cAB}@NaEBw@H{BNuBH{ALkBTqDX_FHyAFy@JoCLaEBcBDoC?E?MHwC@a@@y@HiCBsB@sA@s@HsDPaJBo@PeEPqB^oDPmAR_ALu@f@uBFSDUz@{Ct@qClAwEHWJa@h@kBr@kCb@aBJa@XgAb@aBj@sBn@_C|@mDJ[DO`AkDhAiEzAuFFUFU^wAlAgE`@wAfAoDLc@H_@@ALa@Ru@VaAPy@XyAPgAHo@NyANcBL{AJ}ANqBJwANeCFoAB]B]F{BDuBByCGuBAiDIcG?MI}EAgACaAAgB@qC@uADeB@Y@[JcBJ}ANmBXiCL_ANaAh@qDdBcK`AeGt@yEz@iFn@sDv@uEPkANy@N}@P}@hAiHV_B`@gCr@iEBSHa@^iCd@uCbAkGh@kDVoBHq@V}BTwCz@yLDq@Fo@HmABg@Dy@LwBJuANoB@UBUFiAHu@NmBFu@LuADi@Dc@H_AHu@RcBHw@LgAJy@JcABUHq@VuBJy@@ITgBHeARyAL}@JiAVoBLmAPiANuARoBNkARcBVcCTyBp@}ENkANcALaADS@OV_B~B}NRkAn@aEReATsA`@{BPgADQDSBQ|@qF^iCTuAJw@n@wDf@gD~@yFNsArAoIj@wDJ{@Fm@Bg@Dq@@[?C@U@O@g@@gA?e@?c@AyACg@ImBIsBCg@G}ACYQsDEy@QsDMwBOcEKwBQ{DCc@AUASCe@Cg@Eq@Eo@Aq@Cg@Ae@EaBEmAAeA?g@AUAUEoBO_HE_DGaDA}@Cs@?CCeAEuCEuAEuCAc@Ae@UiMA_@A]Ak@GkCC{AAs@Ac@E_BAaAA}@Ey@AoBASAeAIwCCeACiA?g@A_BAS?K?Q?S?U?_@?a@@_@D_A@g@@g@H}ABm@Dq@F{@Ds@HgALcBTsDd@yGDm@Di@Di@Fi@Fi@Fi@Fi@De@Hi@NiAXaBZmB?EDSBSDSDWFYjBeLj@oDx@uEp@{Dr@eELs@PiAN}@Lm@Jk@j@eDPeA@G@EDU@MZqBBOFa@@A`@cC@IFc@Ha@?AFc@BO`@yBHa@D[@Ml@iE@KLgAFc@?ABSZiDBYDc@?A@OPaB?GJaAB[?AFc@@KNsAFg@?CNyARoBfB{QbAwJRwBLiA?ARgBf@qFj@qEf@yCh@qCd@_C`@gBZoAb@uAZqAl@kBXu@Vw@|@iCp@gBlAoC\\w@\\w@P_@N]\\u@`@_AvAaD^_AvByETm@h@mAFMN]d@}@r@eBd@sATm@Le@^wAFQ?ATqAV}APyADk@Dm@Du@@w@?O?a@?wDAcA?wCAkBAgBAeBAaB?cB?_B@uBFyBBoA@S@q@H{BFkB@Y?WJcCBkAFiBBgAHyBr@{V@_@?[B}@HkBB_BDaA@e@@c@HiCHsBJoBRcCNqAHe@NiAVoBLo@DS`@uBNo@ZiA^sApBaGHSHURi@\\aAn@eBXu@Nc@\\_APi@Tm@h@}APi@HU@GRu@Rs@F[BOXiBDSPuAJcBHeBB{A?SCgBEoAIqA]}EGeAKsAGw@GgAa@kFGoAG{AAg@K_DA{@EiACgACgAAc@CiAAgA?AQkIMsHM{CCoBCqBCeAGqC?ACo@C{A?oA?K@gAFuALeBBYD]L_AD_@He@F]@Gp@yCFUFWTeAVeA`AgEZwAViAH_@H]pA_I~@yFb@mCXmB@KT{ADWBUzBoN@EvAeJh@kDFc@DST}ANsALcB@UBeAByACcCGsAIoAGq@E[Ig@]mBCOg@}B]_BAIKe@[gBgA_FS{@Mq@[yA_@iBIc@AACOKg@UeAs@oD_AqEc@oBe@_Cu@oDi@iCk@mCw@wD]aBk@sC]mBK}@Io@AYIgAAQ?CCYCmAA}@?w@BaDHgGFuD@i@BaC@yAB}BAu@A}@CuACiACmBAW?SEy@E{@GgAEo@KaAG{@IgAOqAIcAw@sGGYEUSkAUkAYyAWqAk@gCe@mBCG}@cD_@iA_@qAiAqD?AACYcAGQCIY_AOi@YcAOi@Mg@Mg@Oq@K_@ESAEIe@Ks@Kk@K{@Gq@C[CW?CEu@GaAE{@CmA?q@AO?G@}ABsA@kA?eBBaEDgE?_@?KDuD@sE@_A?wB@?BsI@cB@qD?a@DyG?g@?k@AWCcAEgAQkBSaBQwAOiAQqAOkAWqBKq@UgBAOi@_E[wBCOOmAm@}DGa@Gc@[gBc@wB[sAI[Mg@k@sB[mA[iA{@}Cs@mCm@yB_@qAs@sCcAeEk@aDo@eEKs@OgAMeAAKUuBQcBWqCG{@CUSeDKkBGcASoDOiCSwEK{BQ{DOuDSmEE}@EcAG_Ae@kJa@mI[qGIcB[yGIwAASEe@McCMiCOyCEw@Ci@Ck@IaBQyDCe@AWWiFC_@K}AKyBIgBMeDIqAEu@QcCOyAOwA[uBa@eCOy@g@sBMi@k@sBk@gBu@{Bc@cAYw@o@yAWg@_@{@[m@u@wA}@yAw@kA[a@k@y@mA}AeBoByA}AeAeAkBcBOM[Wo@i@kAcAcByA}EaEaAw@a@]SO_H{F{D_D]]yFwEmB}AoB_Bk@g@_Aw@CAaBwA{BkBmB_BiCuBeCuBu@m@wAmAKIwBiBiA_Ao@i@}@u@_Au@wBcBKKuHiGyCiCaAy@u@q@yA{AgBqBuAaBaAsA}@kAeAwAk@w@}CcEOSIMKKw@cAYa@cCcD{@kAW_@a@i@iL{OMQSUcBuByEiFiAoA[[sByBc@e@k@m@k@m@e@e@KMIGcA_A][mA_AWSSOgAw@}@i@y@c@_@SiCuAqB{@sBu@}@[gJ}CqAe@OGOEwG_C_@OsAc@kK_EoEuByEiC[SSK]Sm@a@sA}@{B}Aw@k@IEOOIGsAkAe@a@uAmAaDeDwB_Cg@m@c@i@q@}@mAeBk@w@KQ}@oAACGIw@iAq@_AQWoAiBqBsCqGuJAA_@g@]g@{AwBIM]g@q@aAsBwCmAgBkAaBU[W[eD_Eo@y@g@i@IIKMcCmCUYsAyAs@y@kC}CoBaCiAyA[c@UYc@s@q@iAs@oAa@w@]o@m@mAGOMWYq@s@aBw@sBc@wA]iAQq@Sy@WcAUaAa@oBOaAMw@SsAMaAU}A_@oCWoBCQCUYyBUaBMiA[}BYuBCW_@iC]cCQkAU_BGc@[iBOs@Mm@Qo@Ki@Ia@m@{BCIK]Mg@Ok@U_AMa@w@yC]kAm@_Cg@gBq@eCa@yAU}@Uy@Uy@YeASu@Me@Oi@e@cBu@gC_@_BQs@U_Ag@eBu@qCW_Aw@wC[mAQy@o@_DYiBSeBUkB]aDc@}E]gEUgCe@iFWkCEc@?EGk@MkAQgBIw@Ik@Ii@Kw@Kk@YwA]uAe@sBACGSYeAWs@M[?AOc@Wy@g@oA]q@KU[i@e@{@KSKO_@s@i@_A]m@s@mAyAmCwA}BMSIQkAsBi@aAu@oA_A_BAC[k@IOMWi@_Ac@w@a@q@y@oA_@s@u@sAWe@_@o@OWw@sAKQKO{AiCo@kAk@_Aw@mA{ByDmB}CiAmBs@kAGKQW[g@{AiCg@{@Yg@[m@[q@IMKQKQgCoE_A_BmAoBIOOUsA{Bg@}@}AgCgAgBaC}D{@{AoCsEqBkDg@aA[k@?AS_@k@qAu@_BO_@g@kAWk@y@mBq@cBq@_B_@}@_@}@KWEMuCoGA?C?C?CACAAAACQ[}@kBUc@MUIOGKIKEIGGKIKIGGUSKGKGIEIGQIOGMCKEKCIASEQCIAK?KAO?m@Ae@?MAM?OAOCKCC?GCGCICOIGEGEIIKKGIGIEIEICGCIGUAIAI?KAK?I?G?I@I@I@K@IBIDKDMFKFKDIFIBABEFEDEFEHGTKd@S|@a@x@_@pB{@l@Wp@[l@W^QdAg@tAm@~Au@\\O@AnAm@lAe@FCnA_@t@Q`AQhAMZCH?l@E^Ah@A\\?b@@zABH?Z@xGNf@@F?dCFpABP?t@BnCH`@@@?hCFbBD|CFdABdABhABl@@`BDL?x@BZ@F?~@BbA@r@B^?R@jD?lFEBC?ABA@?JA@?DAH?DA\\AhAIp@AX?NAf@AVCTEVGLEZOTMHGJGNOTWR]JSL_@BKDQBU?ABY?]AYCa@AWAQAQ?M?K?G?C@E@A?ABAOcCAMa@aFC[Gu@KsAI{AO_C]eBC]A[Cs@AEGaAAUAQ?M?KCc@Aa@EqA?KAKAk@?UEsACc@?AAC?ICMCOIUEIO[EIU_@[a@AEW]CCc@i@AAa@g@EGEGGOEOGu@Eq@Ee@E_@U}@Us@Si@Oa@K[g@oAq@kBGOYs@i@eAUa@IMEGYa@UYIKi@o@m@g@eA{@a@]kBwAk@_@q@a@KEYKECWKGCOCQGMGa@MaCw@SIOEe@QKE_@OGCw@]MI_@QEEi@]_@WUQ[WKKMKm@g@mAcAAAIImAmAKMmAmAc@_@o@c@CAECSMs@a@}A{@{@e@YKQGKC_@GWCGAA?i@GYCSEUI[M]UQMGEIGKGc@YaAq@m@]}@g@{@e@MGOIGC]QSIe@QKEgBm@}Ai@mAc@A?YKWK_@M_@MUIsDkAoBm@SEa@M_@KQEOEkCo@cB]_@IgAWa@IEA}@SuBc@u@QsBa@c@Ia@IICiEaAeDs@k@MuAYyBg@MAICMAYESCIAo@EuAIG?q@EwBKs@C{BKuDQmCM{AKu@G[G[Ge@Mi@SgAc@UK_@OEAYMsAm@aBo@k@Ui@Wi@U_@QYMCC_C_ACA]O_@OAAq@YmBy@ICGCKECAOIKECAgAe@sAk@C?a@Q{A}@u@a@a@Yo@k@}CoC[YAAWWAA_@]a@a@c@g@i@q@SWU_@o@_Aa@i@q@q@g@]a@Q[KQGg@KOCSCWCo@Cq@@cA@}@Ba@@wDFQ?W@o@@k@@m@Ce@C_@EA?OAUEq@M_FaAeDo@cBa@y@SOI]QcA_@i@Ug@[u@e@]Wq@g@cAu@aAu@k@a@i@_@eAm@o@_@o@]c@WUMg@[MMGG[YUUQMMMCCIIMMU_@U]UY?AKMSQIIMIKEMIQIUIKEQE_@MOGKEQIWMSKSMOMMKWUYYY_@W]S_@KQISSg@GUEQI_@G_@E[Ce@Co@AaB?g@?[?{B?S?oFAsC?Q?K?ACqC?E?Q?Q?AAmC?i@?A?]?C?AA_CAuA?G?]?C?C?[@w@Bw@?E@?@a@Bq@Ds@@UBS?EB]?A@KJs@XqB?A@C?Ah@sDF[Fi@BIBS@EZ}BDOD]DUDURmA@EHc@@IDY@E@Y?CAO?E?SC]Mm@aA_D?AaB_FSm@KWCGw@}BSi@m@eBm@aB_AsCISQg@GSO_@EMKYGQq@oBACAGKYK]Uo@e@wACIOa@K]Y}@Oc@c@sAUy@U_A_@eBIc@Kc@Oq@ESWaAI[Mk@Kc@EO{@{CI[g@mB]oAUw@_@_Ag@iAQ]Uc@{@wA]e@o@y@OS_AiAw@cAEGA?EGe@o@AAU[EGAAMQs@eAc@o@CCCC?Ak@y@AAa@o@kAkBgAcBGIU]EGg@u@U]Wa@A?S]EIa@k@]i@e@w@a@u@IM]k@a@m@Y]AACEA?e@g@][QQu@o@KK[WKKeA_A}@w@m@k@A?USCCAASSMKQMAAUSMMOKA?MKcAq@ECWQCAAAu@e@]QoAw@WOi@[eF}CCA?AYOCCw@e@OKQKwBqA{@e@[SA?]S}BgAeCoA]Q}@c@{BiA}BgA_@QQKKE_Ac@yDkB_Bw@]Q_@QSKIG}@g@]SGCUOoAy@{AcA{CmB[SCAuA{@oBoAi@[m@Yk@c@m@WwBu@sAe@oAa@s@Yk@SKCm@UcEwAICICUIe@S{@W{@[}@SKCCA_A]QGoBq@s@YOEo@]QIQGgDgA]O_@O]MC?IEMEeCaAm@Uu@YsAg@MEIEUI_@Oa@OkAe@SIGCCAUIs@WQIcAa@gHiCMEQIC?sEeBQGICMGQIa@Se@Y[SECe@e@KMcAgAKKSUII?As@w@EEOQCCa@c@k@m@[[UQA?SOQMGEECCAMICAGEc@WEA_@SoBiAA?MIGEGEkAs@k@]QEUCGAG?E?G@k@TKBQFo@wBq@{AaAaCUi@Yi@KU_@s@}@gBEKMUOc@Ug@S}@GKi@gAAEi@cAk@iAMY]w@Qe@Oe@W}@S_AMi@AEACE]CKIi@G}@GmAKaDGmBAg@IwDEgAEaAGiBC_AMmFCy@Cm@IoA?I[_HKuAMeASeAMi@c@sAEOO[Qa@S_@UYGKW[c@g@IIy@w@i@a@i@[o@_@q@[s@Yo@Ss@QkASyAOkAEOAYAs@CeBGmACy@CE?GAK?OAS?{@CUAE?k@CyAGyJWIA{CIaCII?}@Cm@AuAEqEMcAEo@Co@EkAMeBSm@K[GYGYIw@Qg@MYKICICKEA?e@Ok@UeAc@_Ae@eAi@m@]o@e@a@YEEu@k@_@]]Ye@c@k@o@eBwBi@u@Ya@OWa@s@Ua@Q[Si@Qa@Ws@Uo@Wy@Sw@?AU{@Qu@Ko@Ik@I}@Iy@Iw@GeACs@Ac@?_@CkBAiAAm@?SAiAAuACiDC{BA{A?G?c@AiACgCAu@?{@Aw@?m@@g@@[B[B]D_@H_@Hc@Je@Ng@Ri@N[R_@P[T[PWNOTUPMPOf@]n@c@d@WJGl@]NIJGPKNI^Sd@W~@g@BAzAu@FCVO\\S@ATMRMTQZWn@q@BAz@_AJQj@w@p@iANSLUh@_AfAwB`AcB^o@l@cAf@}@|@{AR]jBcDj@_A~@eBBER_@R]NUf@_Al@cADILU\\m@~@kBl@cAvAkCDGR]BEDIr@gA@Ej@cA~B{D`@s@Ve@P_@NYVi@Xq@^aAh@{A`@mAVy@Ru@Ng@b@_B\\mA\\oAbAqDNk@BKFSDQ`AuDL_@DSz@{Cz@{CBKLc@J_@?A^wANu@Lu@Lq@BSBUHw@?EHiA?GFaABm@?G?]@_@?C?_ACeA?M?c@AK?Y?c@A}@?IGqBAWEgA?CAIGoAGeAAQWcCOqACQCWAKEWAKAIQaAKi@Oq@WsAI]AEEYI[CQMo@O_ACOC[E]AOAa@?KAa@@i@Be@Hq@Fk@DWJg@Lk@Pw@Nq@H[P}@Po@F[Nk@|AaI@GDUNw@`@gBRgAR_AJi@Nk@DMVmAH_@Ls@DSh@kC\\_BDYBS?C@KBS@GB]@ODi@@s@?iA?Q?kA?iB@iA@WDq@@SBOD]Ns@FWDMJ[Ti@FONYTc@Zi@v@mAT[DGNUt@eA`AaBFI^u@b@gA@CLa@La@R}@TmA?ARuALaANgAHa@F_@Da@Po@Ni@Pa@L]FQLS@ABIP[Ve@Tc@Vc@JQ\\m@Zi@HOLWb@s@HMN]HODKDOPa@Pi@Pm@F[F]F_@F_@F}@Dm@Bs@F_A@YBe@B[@M@MBU@CBQDWLo@HWDQHSJ[LYJUJSPYNUNU\\a@@AFI\\[FGLMVWl@g@FCJKTSHGFGBCHGxAuAj@o@`@i@X_@NWDGLUJOTc@Ve@n@{ANc@Ng@BGTw@TcAPeAJm@Fo@Da@Bu@@w@@uACu@?i@Cq@AQEw@Eg@I}@COCSAQACCQI{@Ea@Ck@Cy@@m@Bm@BW@[Dc@H_@He@Nm@Nm@FSvAkDd@sAZcABIDODODQZoALu@X_BLgAD]JqAVuDB_@TqCFm@F_@Je@Le@N]HOFKLSRUJKHIZ[x@_@JETKTGJEnCg@\\It@UBA`@S^QTOPQPOV[NYJYRc@Z{@TiAx@aDrAkGd@qCXsALaAReAf@}CDUBKp@iERmAFi@T_BRqABU?C@IL_E@cA@c@?mA@aC@qE?q@?mH@{F?O@cC?SBwE@iK?a@@IB_C?eAAa@Ew@GcAKs@SuA}@wFw@yEEYCO_@yCWaCSmBACEc@Gc@E_@K{@Io@]qCA??ACSAQGc@MgAW{BSmBIgAI_BUuD?E?CGmAG{AIgBGwBA[A[Ci@Ci@QoECe@KkBAYAIImBAO?UCs@@cC?o@F}F@sBDuADuA@G@oABiB^eMD{A@_@DeBBcA@w@@Y?K?o@Ae@?K?KAWAc@Ci@Es@E_@MaAKw@Im@i@yCAIEWGc@]yBIc@Ea@Ie@?ASwBAIKsBKwAIiBUeEA]Ci@G_BGsASoCE[Ee@Is@iA}H_@cCi@aD[cBEWOaA_@cCMs@O}@Qu@Me@ISM_@AAQ]g@}@aAqAU[eBeCiAoBGO_@{@O[g@yAACQe@KW?CEI{@kCUu@GUScASgAUcBO{AMiBEk@QkCQwB]iFS}CGm@Gm@Kg@Mi@S{@M[Um@GMCGOSq@{@MQ{@}@gAu@o@Y[O]QA?{@W{@SgAQgDm@_@G_@GMEaBYQCqB_@kDq@mBc@eA]y@]SKGCgAk@[QKGo@g@o@g@u@y@QSq@w@m@aAg@cAc@iAEKM_@EICMCK?CGQYoAIg@CUGk@KwCAEC{AAq@A{@?GA[GsCCq@?WCiACq@Ac@?AAgAEiBE{CAgAGcCCqBCeAEeCCeAAy@?ICe@?QEmBG{DG}B?UA}@EmBGkCCaBCeB@gBAO@S?_BBkAHcD@QBgA@k@d@yMXkI@[LyC?A@c@?ADgAL{CHkC@c@Bc@?ATeH@c@DgADiA?QBW@wA@g@@e@Bc@DkADeABYBa@PoBP{AHi@@IFY?GF_@\\aCl@uDDWBKTuBJmABy@@[@S?K@w@?m@?g@?WCm@Cq@Co@AKOuDCS?AGmAMkCC]Ao@AcAAMFkDVyBVwALg@dBoG|AcGHYBKBMd@kBf@sBPw@Rw@ZsArAwFRaAHc@DSBO@?He@j@{D^eCNkA@GN{@Fe@h@iEJeAJqCAgE?Q?[?CACKqEG_DCkACkB?CAa@?EOeIA[I_E@s@@U@e@?[Bm@HyAt@cGh@sF?ElA{J`@_C^}ALa@Nm@tAgFlAaELa@@E?A|@sC^{AHY@EH]TeARwAXgCJeA^wDt@eI?A`@yELgADe@Fm@bA}KXoCNcBLkABQH}@XyCPkBZoDTiCJkABc@Da@?ADwA@}@AECmBAa@Cg@?ICSEWIy@Ea@E[QiAcAgGCQOiAQgA_@uBKg@cBqJ]oCAIMgAAg@Cg@@}@Fy@@WHe@Hk@@E^cBlBkG@AbAsDp@{BNg@`@}Ad@{BJaA@QFyB?S?mA@gB?SC{E?ABcD@c@N_E^oJB_@@a@?ABc@@U\\uHBs@Dq@@_@?EDcABe@PeFVgHHkBTgFLeC?GVyGB]JyCDiANoD?GNcDBw@Bk@RuE@]HeBLaD@[L}CBgAJsFDaD?[@i@@c@?[AmDAcD?Q?u@AeCE}C?mAAuBAwAC{FAg@KqDAOa@uHM}BCc@?AAa@Ce@Cc@?OCUCc@Es@YmGG_AMgCOuCYuFCY?ICe@?MI{BIiCAw@?QCmBC_CCkA?YEgE?AGgAUoBAIeA}FOu@GYy@uEG[C]Eg@m@aIK}AW{CAWc@aGGqAGw@[kCEc@C{@Cm@AYY_EKuAGm@AMGq@Gs@AQCSCo@ASUaDGkAAIAKAOAEA_@MaBMmBAYAWAq@?i@@g@?CD_@B]Da@Je@H_@J_@Ja@J[Rg@p@sAf@w@RWHIVY`BqBx@eABIdAsAfAyALQT]Zc@rCeErCaEV_@`AmAvB{Cv@kAb@s@p@mAn@wARm@Nm@RcAL_AJaA?AHeA@g@DyAZgJHqB\\qJJ}A?g@He@Fa@TgALe@La@Z_Aj@oAr@oAj@gAfBeDT_@|FyKl@oA`BoD^eA`@kAPe@Pe@@CdBsE`BgE`BeE\\}@^{@@CJSJSVc@LM\\e@LO\\_@`@]LIf@]t@c@r@YFCHCTIrBi@v@OjB]nE}@hEy@`@I^GVETEz@Qz@QdASf@IdASjAMdAGHAt@CZ@t@BP@l@DrARb@FpARLF\\NZHXD^HZF`@FZDb@D\\Bd@B^?V@ZAZATAN?PC^EVCNEl@M\\KXI`@O`@S^Up@]ZUxAaA`C{AlFqDj@_@pAy@p@c@n@c@f@[f@Yx@a@ZOb@Qd@Qv@Wr@Ud@M\\I\\Ih@OnA_@xA_@tA_@ZSr@SnA]DAhA[l@QzA_@`ASPE\\Gd@G\\I`@El@Ex@I~BErAEx@EdAEvAGr@El@EPWBE@G@G@[a@iA{@}Cw@mC?AGQiAeDu@uBK]w@qCAI?IC[k@eBu@yBGOM]AEy@aCo@cBo@eB[gA?A_@gAIS}@oCI[iAgD_A_DeAwD_AsDKc@y@eDq@wBWo@o@eB{@yBcBqD}@{AaBwCcAyAq@eAc@o@gAgBeBkC}BqDyCyEyA_CkC_EqAiBe@u@GKW_@[g@uAsBw@mAu@mA_AyAIM_BeCmB}CgAeBkBwCsAsBk@{@CG]m@OQGKIMEIIKi@{@i@{@_CsD}@wAU]yCwEc@u@_CuDe@y@eCcE}@_Be@w@EKq@mAUa@e@}@gAqBk@iAqAeCy@aBc@{@_BaD}AkD[o@w@}AmAoCYm@GSGM[u@KWsAcDKS{@aCSi@s@iBa@gAu@oBGMo@cBm@cBs@oBg@wAyAsEKWaCuH[cAWw@cBiGyAkF[sAs@sCo@aCI]aAgEOq@{BgKYuAe@_CG]i@sCCOg@mCG[q@}DOcA]wBM{@YkBAKEWMw@YmBc@qCSmA?CMq@CW_AoGOcAIc@QqAe@kCKq@My@Ic@Ky@Kq@Ik@OaAQgAO}@_@mCCM_@mC_@qBOeAYgB]gCKm@]gCEYG]YcBGWs@aF]eCQaAYeBg@uCs@eF_@iCSwAoBoMyBuNCS_@eCa@eCcBqKACWeBg@{DWgBkA{HeDsSg@aCSy@kAaFe@oBW}@u@oCEQEQGSGS{AiF}CeJm@cBi@uAGQGOAE}AsDgCyFCGwA{Cg@cAeD{G}A}Cg@aAgA{BIQ_@u@sDsH_C}EWi@_@u@w@}ACI}E{JuDyH{A}CyBsEsC{FsC}Fw@_B_C}EqBcEeBwC]o@aBoCw@mAg@w@OUOSQ[sAwBU]eCsD_AsAqCyDsDgF}EaHgE}FU]oFwHo@cA]c@_FcHoCyDW]}CiEU[eCmDACo@aA]i@{A{B?AS]{AeCcAcBEGsCkFmBwDiDwHsA}CWo@a@_Aa@aAIQuAaDwBcFaByDISISyCcHe@iA{CsHaByDgBcEcA_Cu@_BWm@o@qAiA}BQ_@e@_Ae@_AqDkHoCgFACqDoGg@}@}@yAyAeCKQU]AAkByCg@s@mDkFk@y@AAc@q@q@aAAAiBoCcBcCmCqDMQMOcDeEqEyFwBiCu@{@uB_C_BiB{BcCm@q@e@g@{A_BYYgEqEs@s@YY_E_E_BwAeCyBa@]SQqAiAuHwGmFmEiA}@KK}AyAMMOO}CuCc@a@MMm@o@uCuCcD}CyBcCaBgBUYOQ{AcBw@{@{AcBi@k@e@k@m@w@q@w@o@u@a@g@kDyEgA{AiBmCsByCGKaAuAcAwAwAsB]g@g@}@eBwCU]s@oAiAkBc@w@KSwBaEACy@}Ag@}@S_@kAwBiCqFiAqCeDsHw@qBu@eBq@eB_CaG_@iAM]GU{AsEQk@{@aCq@wBaA{C_AuCQi@Y{@e@wAq@sBMa@EO_BeFa@yAc@oA]eAYcAi@cBeAgDAAy@eCKWGUs@eCcA{CeAcDGUOa@Oe@Oe@w@}BK]]gAwAoEK[}@gC[aACIy@uBgCmHsAoDmAmDeAiCGSe@qAYw@uAqDGOwAoDOe@Us@k@eBuAyDEMQ_@aAyBiAmDyA{DqAiDQc@Qe@Y}@w@yBAASk@iAwCAAc@sA[{@Sy@AAWaAeAmDCIYkAQq@?AMk@So@I[Oi@Sw@Q{@Ia@AACM]cBu@{CCIyAsFK_@K_@o@mC?AOo@_@wA_@yAOo@Me@k@uBa@aBAEAGa@aB_@_BCGu@aDWkAYkAI[Kc@o@kCa@gBU}@Qu@GWKa@Ka@?AUaAc@yAQq@Kc@I]Ke@Kc@o@qCK]I]k@}BCKa@_BiB}GGUu@oCMe@i@aBeAiDMa@K[cC}GWq@cAuCOa@kAeDo@}BeAmCg@yAk@aBo@gBu@oB?Ca@eA_A_CIWIYyAqEkB_F]cAu@uBeA{CuBaGIUq@qBc@oAYu@}@cCWo@Uu@eAiDIUa@oAUw@[eAYcAgByGi@gCKa@Ic@k@kCgAiFMq@QeASmACSEQa@cCAI_@oCWkBYoBCQCQCQU}B[}Co@gI?IIeBCc@Cc@S}EAUIkFAc@CoACsDCsCCaE@_ALwHB}ABsCBwD@gABoIF}EBeC@c@@c@BsCFwN?wA@}E?uAAkDAyD?mDAW?UG}GCyBAcAC}B?YAM?uBCkCG_GGqBCc@Cu@?SAe@C_BGmBG}BCc@EaBCkBCiA?AAeAEiACcAAC?e@?CAaAACKmDCiA?OASAeAEeB?GC{CAiADcCNqDJuBVqCVsBXoBLs@TqA^oBVkAj@uBHYHYn@uB`AyCRk@t@{B`@kAZuAH[j@wCBYHa@Bc@PiBF{@FwC?_@?g@Co@I}C?AEi@EgAEiA]iI]kICe@IkB?ACc@WaG]iIOkD?WAUOsCAKSuES_Fe@kLEo@WqFCg@Ao@ImBIgBCY?IASImBIoBQwDGwAUqFAc@Ey@]iICg@M{BImBEk@AYEk@AUCc@S{BMwAk@sFc@oDE_@QkAMy@UsAw@uEIc@QcA]mBu@iEAKIc@cAyFQ_AaAaGI_@Ga@s@_EcAaGYcBQeAWwAMu@SgASgAAEa@gCCGE[[kBWaBg@wCy@uE_@yBGUEUQeAQgAG]q@wDc@oCIa@W{ASwAE[]wCMiAE[SiCEu@GgACa@Ae@A]AG?SGmB?AAiAAiACuCFmFNeDNqC@YNgBNyADc@@EXiCDa@@Cl@wDLs@\\sBf@iBXkAT_AVcAbAcDfAuCvAuDBKdAmCTk@DK|AkEnAeDTo@hAuC^cAPe@x@_ChAcD@CzCoKhA}Ed@uB@ELm@VcATeAt@oD^cB\\_BRgAvAwGx@yDnAaGfAgFHc@VcAb@oBRaAn@yCDSDSv@oDJc@@EF[t@iEF]\\}B\\aCHiA^iF@GHeBLyB@Y@YBmB?G@c@?c@@oB?c@?a@IgDSuFMaF?uB?e@AaCFmFHaBNmCHuA?IRqCDe@@SNqB@OB_@L_BBe@FgADk@b@mG\\kGh@uFJq@\\iCp@wDBK?AJa@^yAXgArAiFl@_CDQXaA`BeGb@gBh@wBLk@Nk@r@uCN}@Jq@VqBPyCDsC?GCiACiACw@OkBS_CYqDE_@WmDk@kHIeAM_BKmB?GAwA@oAFqA?SJ}@PmAJu@XsA^sA^aABIlAoCt@cBJWLUNWTe@JSb@{@DI@ChA{Bp@kBZaAH_@b@eBBM@KHo@PqAJkA@o@@M?W@WCcBASIsAK_AAEAGS{AKe@Kc@Sy@Sy@YqAm@_C{ByI?AgBkHOm@oAeFEMEU]qAc@iBKa@yB{IWcA}AeGQw@sBeIe@iBW_AIa@I[c@cBcMsg@_BuGgJc_@_BwGaBuG}@mDcC}JiAoEeAiEe@iBg@qBo@kCc@gBo@eCQw@gBiHI]kAsE}@uDI[Ka@e@gBa@_BAGMc@Ia@e@gB{@mD_AwDkBkIsA{GgAmH_AcGcAkJ[aDQ_CSaDi@oL]uJUiFOgGC_@YoI[aHGeAIkASqCWuD[mCaAiIUsB[kBSmAGg@Ig@YkBYmBSwA}B{OKo@AGwAmJYkBc@mCAOQmASwAAMc@cDUgCAKOoC?AGy@GsE?yACcA?iAEaD?q@E_ICqAIuBQiCIgAMy@Eu@_@qCqAiIEY[wBm@gEc@yCY_C[cCYsBMgAMiAYgCQoBWqCMgBa@uEAOwB_YKkAIiASsCYeEe@sF[iEi@}FMiAe@eDMy@MaA]cCOgACQCQ_@iBO{@i@mCc@qBe@mBYoAm@wBi@iBIUGWYcAg@{Ak@eBg@kAO]KYgGePmBgFkBaFs@iBc@qAmAsCs@uBWq@{C_JmBaGgAyDw@oCc@_BoAuEU_AsAsFc@eBq@eDOk@Mk@S}@YmA{@{DoA{FWiAe@uBs@eDMm@w@oDc@gBsAuFs@mD?Ac@sBc@iBEUaAmEs@aD_AiEg@aCgA{FIc@]iBKc@]iBCOI]?ACO]kBQgAIa@o@qDg@uCQ_AKc@cBaJIc@GYm@uCe@oCGYEQq@gDo@sCUgA_B}G_@gB_A}DCGI_@yAaHmBoIo@sCa@aBWiAcAkEI_@GWsB}ImAuFc@qBc@iBMi@WoAGUCK?ACIs@_Di@cCcA{EESCOQw@Ia@E_@]_C?Ca@_Cg@kD[eCQwAKaAE_@YiCM_BS}BC]Ec@AOMuBOeCA[Em@QqDEcAAc@MgEKeE?m@C_F?a@?iFAY?S@OJsH?G@OBiAPkG?ABY`@{GDm@H_A\\_EHkALoB@EP_BTyBj@sEHg@Fc@BS~@_GJo@NaAd@eC^sBrAuG\\sA?CH[FYLm@n@_Ct@iCDORu@DQn@sBv@iCNc@`@qAfA}Cl@aBL[Nc@dAyBXu@x@uBx@mBt@aBTc@~@mBpAqCz@aBfAgBn@iA`@u@lAqBzAcC@AfAeB|A}BZe@|AyBlBiC^c@`@k@rDwEdBqBd@c@pB{BtAyADEj@m@bD}C`D}CvBqBTSJKbBiBnDmDbAaAjAmAfAgAt@u@fC}BpBsBxByBvB{BzCoD`BwBdAqA@AjDsFfAoBz@}AjAmBvAaDx@gB~@yB@CdAyCBGx@iCPg@La@La@Ni@Ni@DMt@uBdAiDhDwKRo@^oAz@oC`BqFL_@L_@rAaEp@wBtAsETu@HYFQDOHUH[@CJ]`@oAt@aCt@cCtAkEbA}CZiAFSFSf@yAv@cCf@eB`@}At@qCTaALi@@C?AlAmF@EvB}KJo@D[T}A^aCb@kCNs@@MJk@p@kEf@yCjA}G`CeOn@}DXcBTsATwANgAHg@jAaILs@`AqF|@eGF]BQdB{Kr@eEz@eFEKAKAO@WJs@D[BUd@wCN_AFg@@IHk@RqAP}@@IR{@Vq@ACCCCEAEAC?CAE?A?C?E?G?A@C@E@E@CBE@CBA@ABABCDCDADAD?@AD?D?D@F@D@DBBBDBBBBD@@@BFDDBFBDBD@JBNBF@F?P@pCJN@R?VB|@DdABd@BL?T@V@n@BL?P@XBT@^D\\BR@VBTBPBZFJBTFLDJBLFLFj@XHBb@TVLVLTJJBJFJBF@H@F@H@L?J?H?LANALCz@Kd@IlBYFA`@Gd@IPCXCZCVAT?f@ATAZ?d@F~C?t@?dBGR?J?LCHCHEDC@ADGFKJQHKFGHIHGFANCH?J@F?j@J`@J@@\\HVFJ@L@\\?F?PARCNEb@I|@SDAh@UXKDCh@W`Bi@vAk@x@YPIZINCPAr@Gj@A|@AH?`@AT?\\AT?\\C^AbA?^AR?HAj@El@Ab@CLAfAEDALAh@CJ?v@C\\C^AT?^Ax@A|@Ad@AL?z@Az@?R?h@Ah@AxAENCxCSj@CxAGx@Gn@Ej@C\\CTAf@EVCr@KVC`@EPCLAJAXAh@Ah@@\\?~@Dr@D\\@^Bp@BP?L?J?XAb@AR?b@AXA\\At@GdCEb@Cz@AdAEdAC~AGx@Cj@CP?fAAJ?`@AnB?J?r@Bl@Bl@DN?N@ZATAVC^C~@Q^IdASd@It@Il@Mf@Kb@G`@GvAUtAUd@Ij@Kb@Kn@Qd@Qh@W^M~@a@EsA?i@AU?]C}AAu@AyBAeBCsA?i@A[@_@?A?A?K?K@IDODOXy@b@iA`@qA^gATo@FOVw@f@uAX{@Rm@BIBEJ[BGb@uAd@sA\\}@Ty@~@sCRk@f@oA~@sCTw@BIFY@ELYFSDM?APk@FWFU\\gBT{@JYJ_@La@Ja@FS\\oA\\wAT_AJ[Ne@VgANo@DKDQL[JQPWJOHMd@u@Zg@PWFKt@kAh@{@b@s@T[\\k@FMFODSDe@Fk@@W@E@OHgAJcAJgA@MLoANsADa@BQF]T}@DQBIDULe@DWDa@@IDUNw@@MNgALcABSFo@@Y@UA[?I?]IeAGgAK_BMgBAEEmAEw@AYIkAEaAC[ASCOGYGMQ[_@i@m@s@e@m@c@m@Ya@a@i@IKS[?AgA{Ak@w@o@{@q@_Ac@m@QUCGQUc@s@Yc@[e@MOKKW[i@o@GGCEACCCAEAG?I@MDg@Fw@Be@BWBo@@O@Q@M@I?o@@I?M@O@G?m@@c@@WBu@?A@m@@M@SDw@?CBS?G@IDc@N}@?EFe@BQ?G@M@G?G@U?MAK?UAUASCWQmAGc@M_AAEE[CSEUIq@Iq@UoBIs@OcAEWGi@Ii@QgAEYWyAUmAKu@KaAEWAUKaAE_@CYE_@Es@IgAIy@G{@McAU}BOoBWiCCSW}BE[AGE_@KeA?EOaBAMCYMyAEm@CSAOCy@CsA@a@B[JcALs@@MHg@Ji@PiAF]b@oCBIDYt@aFd@yCV}At@cFRoA`@mCf@wCLw@?ANcAd@wCBM`@{BP_ABK@E?EFa@Dk@TgCPoBB_@Di@Hs@L_AHc@Ji@H]J]d@qAV{@La@~@mCj@{ATo@lAkDfA{CTo@Tk@\\cAPk@Pi@VkAHe@L_ALcAJcAFk@DkAJoB?M@e@D}AD}ADuCHqBDuBDgABo@L_AJm@Hm@Fy@DqA@[BiAJuBFkBF}B?Y@E@]?I@y@?EBkA@u@Dg@Hu@NqAPaBTaBR{ADWDU@Mb@aDJ}@Js@LiAH}@J_AH}@Dq@?I?W@c@AwAAc@?y@Au@AY?IEoDAkB?sA@i@BqA@o@@q@@g@Au@@oA?cA@aB?A?e@AM?_@@y@BsBAc@DcBDi@D_@Hu@Hk@J{@Da@BSBQBO@SHs@Hy@FaAJwAJiANwAJuANwANsAHkANuAN{AHk@BQD]RyB@KJoAB[?ABYJmAJgANsAHm@Ba@JsAHmA@G@O@U?ABk@DiADuABeAB{@Bu@?M@c@@_@Be@Fa@Fg@RiAh@wCFWPa@JGPGNCNAd@?`AB~BFl@?d@ChACn@ELATGTKHGHIHKDKFSBG@GBOBK@SBk@?a@@c@FwA?IBe@HsCDgBHaABUBUFa@Ps@Pi@Le@d@{ABMPo@Jm@Pw@Ji@BIH_@Pk@Na@d@iAFKDKZi@Zq@FMBI?CDUNeAHa@Jc@@IDS@CDWVeA@INw@RiADa@?EDa@BO@SFwA@YBeABo@AOAI?ACGCGCECACCIEGEACGIEIKYR?NERKPMLMRUVYNSLOX[TUDEd@e@z@eAp@u@`@c@JMHIFEFEJCJCJANAP?T?f@BN@z@HZB\\@@?T@V@PAHANCZEJCt@K\\GbBYVEb@IRELCFA@?fAU`@It@On@Mj@SjCaAhBu@f@Ql@UVKnAg@FCDAPIJCFENG`@QNGRIFCBAj@SRIDAd@Qn@W^QfAg@h@QNGhAe@z@]\\Md@STILELEB?LEPCTCR?R?d@?f@@^?\\@l@@HAH?FCLEJIFGDGBIFO?ADMDOHc@?AFSH[@ERo@HUFMJSJKHINKHG@Af@_@JGNOl@e@HGh@c@`@YHGd@[RONMl@a@@AJIz@o@FEHEt@i@n@g@NMHKFKNQDKDQDQBO@U?[Cq@I}AEeA?i@?O@M@MBIDQDKFMDIBEFELOLILGJENENA^A^@Z@n@D~BTdAHhCRtBNxAH`AB\\C^El@OVI\\OTOxA}@JGp@e@XQVSFC@EDEVUr@i@t@g@|C_CdAs@xCsBXUj@e@~CwBRMZOFCJCNCN?P@N@FBPDPDz@d@RLNHTPf@^XVPPXZ\\`@RVn@v@z@bAp@v@BIPu@J_@b@qBLo@\\yAb@sBn@cCF[H[Le@Pq@Pu@Li@DKDQHa@BMLg@No@Ru@Pu@|AcHt@kDZwAf@mC@Cv@kEV_Bd@kDLeAFqA?y@A_CBmAJcAPyAPg@v@_BPYP[R_@FMFOHODOFOH]DQBKDO@IBK@G@ID]NwB@MDg@Dg@Fo@BW@K@Eb@mCBKL{@b@kCn@aE~@iGLeAL_AJw@@E?CDUXsABIb@sDr@}FDi@Fy@Fg@Fk@B[@Y?{AAeB?uBCiB@Y?y@?OCoCCwAAuB?eA?iB@y@NwIBoBLkL@mAJeHHaDHmDLeLNgIBkBFoD?{BByAJyD?QDkBBsD@wB@q@?i@BsADqBBgB?gA@w@DqBBcB@y@?m@@aA?Q@wA?o@?_@?uBAm@?g@?Y?s@@[@Y@OD]R_BBc@@[Bo@DsA@w@Bm@?MBw@?w@DwCBm@Bk@Ba@Fg@PmARoAHm@@Id@sDToBHw@?APuAHs@PwAp@cFJw@Z_C?ANgAH_@L}@Ly@D_@DYDWHg@Hg@BODYHe@N}@NaALy@NeANy@Ly@L}@D_@Hc@ZuBp@gEL{@N}@f@aDXwBVuAX}A`@eCNu@RgAL_Al@kEDK@IDY`@uCFc@NoALi@Hq@Js@PkANiAZ{AJm@D_@N}@HWF]Lq@PoAT}AF_@V_B\\wBBO`@cCPaAHk@N{@F]BIJ{@LiADSXcB@GVaBDSBKd@aDF]Fa@T{Ab@oC\\_CXkBp@}Dz@_FV}AHg@Js@@CZgBDYXgBJy@Fo@BMDSHm@PiAXeBF_@PoAL_A@G@KNoABWBQJoAHiB@a@BeAJ}D?W@g@@kANkJB}A?[DqA@c@@uB@y@@_A?KBaB@o@@O@_A@aA@O?G@y@?U@Q@MBOBMDYJa@Lq@h@eCJi@DSBMBOToAZuABMPaAP{@@IH]Li@Ji@Py@H]p@wDp@qD|BeMP{@ZcBLw@d@gCN}@DYj@eDDORiA\\qBDS@ITwATsAPaABSX_BXwAb@wCD[DSPiAJk@@ON}@@KEEACCECMAM?I@IBMFYBMFMBEHEDSBCBGBIDO@GBML}@PsAJs@D]t@{FZ}BFe@Fe@BYBSJo@JeAL_ANmABQPyAHe@Hq@Hs@L{@XqBHi@Hm@Hm@Hq@TeBF]RyATiBHu@RaBNmAHo@Lw@b@uDZcCZuB@MPiAJu@Fk@Ls@DY^{AZmALc@DSBOBW@K?I?E?OAKCMIWKYKWCGQ_@CEIOIQK_@]oBIe@ESESKe@YqAa@cBI[{@aE_@mBa@gBGWO{@CKESc@iBCK]wAMk@WkAEICEEEIEKCMAYAYIJYNw@F]DSJs@Jy@Fm@HuANuAHc@F[FQFQL_@N]NYLULS`@k@X_@`@_@pB}BvA}A|@eAzBeCr@s@b@g@jBuBj@q@v@cAtAaB`AoA~@kAz@eAr@w@j@g@^]n@a@z@c@l@Yp@Wl@Qf@K\\GLCd@Id@GXCPA\\A\\AfC?R?^?N?zABhB@F?L@x@@j@@ZATARALALCF?PCHAnAUrAULCh@Ml@SrAg@z@a@n@YvDgBhAi@zAq@bBw@~@c@~@a@nB}@|Au@NG|As@dAe@j@YfBy@`@SxAs@zBcA~@a@VMtAq@z@a@RKJEbAe@ZMlDaB`Ae@n@YXOdAg@r@]bCgA^Qx@_@nAo@nB{@~@a@RIfAg@pCuAzCsA|@_@j@WpBq@fCi@lBYj@Or@K~A[t@MhBWjBQfEg@JA|BSpAOjAOpB[d@KTGJAHGNEXId@Mj@SNG^Ml@Wv@_@XQ`Ai@r@a@l@_@VSHGl@e@~@}@p@m@|AeBh@s@V]xAyBjCwDDGT]f@u@FIZe@\\i@PUXa@`@k@j@w@HM|@iAf@w@j@_AV]LW\\e@bEkG~@qAn@}@FIFI`AwAfAcBh@u@V_@JOLSrBcDr@iAv@iAZi@z@sAh@w@v@mAPUvBgD\\g@NSLSHQBQPm@AEAA?CACACAC?CAC?GAG?I?G?G@G@GBG@EBEBCBEBCDCBCJGBADCBADADADADAD?n@UREHCDCBEDIp@cAnBqC~@sAx@iAZg@\\g@bC}Dz@mAr@eA?AZg@x@kAvCkEfBqCNS^m@t@eA`A{AbAuA\\k@n@_AbA}A`A{Az@kAJQ`AuAp@gA~@sA\\k@p@cAfCyDRW~A{BTa@h@y@tAuB~@yAvCoEd@w@~AoCLQxAyB@CLQFILUHK^m@R[V_@FIFIvBcDtBcDNUFKV]T]JOFKTa@R_@BE@ALSf@{@LSFI?ApAsBT]T]`@m@^m@JOJO`BaCJO`AsARY`AuAbByBjAiAj@i@bAkAx@cA~AmBHIdAqANSh@q@PWDKBGPg@Lc@@]Le@Na@FQRo@xAuEPm@RcAJk@Hq@@GJo@Fm@F[Jg@HMJYHMJOBET[V[LOVW^e@d@g@bAcA|@sAr@sAf@gAHS^}@Na@HUJ_@BO\\cCD]ViBJu@Ho@LsAf@aFJ}@VqBBMBGRg@FEVYTQNKTOFEj@Yp@W~Aq@f@SXOp@YNGj@Yp@SpAk@PILEJAFAD?z@CVAJ?@@@?B?@@?QEu@As@@y@?O?gA?aA?K?}@?K`@?nDAH?P?B?hA?hA?D?D?`@?^?H?F?p@?n@?\\AFCFCDCDADCZWRMLKRONKLMLGJIXUZUHGNK^WlBiBHKFGTUv@w@`BcBhAoAt@u@FIJKPUrBsB`AaArAwA\\_@ROLKHGJEHGHCJEf@QXKdA]RGDEFEFI@E@C@QF_@BSDKDIFIRSb@i@BABEDE@ADKHQ@E?E?IKkACYC_@Ea@AOSkCIm@Io@LAPvAVpC@NDf@?HBNJ|A@L?NCLMPORa@b@IJQTGLENCJG^EZELLd@Lf@FTDLDFFFNF\\H^Fh@@l@?J?v@@v@@xAAr@Ar@CT?T?@@@?@?@@LFbBlA|A~@dAj@`@RrAx@x@`@lAl@dBx@DB@@@?H@DEBABAB?B@B@BB@@b@AbBIn@EtAE`@E`AE`@AV?bDLL@dBJJA@?@?P@L@H@F?^D\\MVKZMx@_@f@Up@[`@QHEFEBA@ABA@ABC@ADEFIFELKFCNCJ@B?J@b@Dz@BbADX?v@IBC@A@ABABAB?@?DKBEFINOJINKLGNGTA@?HAJ?B?V@rABjA@N?~AFP@l@B~@BN@P?J?H?FAHAFCDADCVMXKLA`@On@OlCEj@AD?jBS|BUv@K~@IfBO\\C|CUpCS`AI`@ERODIDG@I@K@KIc@SyAOuAIw@OaAIcAEa@Ca@C]Gk@P?Fh@JpAB\\@LRdBTxB^jCFZJ\\HRSF[DO@k@BmAJw@H[B}@F]B"
+      }
+    }
+  ]
+}

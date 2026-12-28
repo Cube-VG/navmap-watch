@@ -1,3 +1,5 @@
+- iPhone support (beta): share a place from Google Maps and the watch guides you there. Set up at navmap.download/iphone.
+- The route line appears faster.
 - The seven-day trial now starts on your first navigation; NavBridge shows the days left and reminds you before it ends.
 - Added support for 19 circular Garmin AMOLED watches across Forerunner, fēnix 8, epix, Venu, vívoactive, MARQ, and D2.
 - Resolution-aware layout for 360, 390, 416, and 454 px circular AMOLED displays.

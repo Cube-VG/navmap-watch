@@ -2,7 +2,7 @@
 
 Last updated: December 2026
 
-NavMap (the Connect IQ watch app) and NavBridge (the Android companion app) provide turn-by-turn guidance and map display on supported Garmin AMOLED smartwatches using Google Maps navigation notifications from your Android device.
+NavMap (the Connect IQ watch app) and NavBridge (the Android companion app) provide turn-by-turn guidance and map display on supported Garmin AMOLED smartwatches using Google Maps navigation notifications from your Android device, or, with an iPhone (beta), a route from Google.
 
 ## 1. Privacy and Data Handling
 
@@ -18,6 +18,11 @@ NavMap (the Connect IQ watch app) and NavBridge (the Android companion app) prov
 - **No Tracking or History**: NavBridge and NavMap do not store or track where you have been. No route history or location log is recorded on your device or externally.
 - **Crash Reports**: If NavBridge crashes, it sends a crash report to Google Firebase Crashlytics. Google (Firebase) processes these reports for us. A report contains the stack trace, the device model, the Android version, the NavBridge version and a random id for this install (it is not your name, phone number or Google account, and it changes if you reinstall). Nothing else is attached: no log text, no destinations, no street names and no Google Maps key. Only real crashes are reported. NavBridge has no analytics and no performance monitoring.
 - **Revocation**: You can withdraw your consent at any time inside NavBridge by opening the app and tapping **Withdraw consent** under *Privacy and terms*. NavBridge immediately clears all stored coordinates from memory, and the watch forgets your key and active route line.
+- **iPhone (beta)**: There is no NavBridge on an iPhone, so our own server, which runs on Cloudflare, does its work.
+  - *What it receives.* The place you share, and your watch's position while it waits for a place and when it needs a new route. It sends both to Google's Routes API with your own key.
+  - *What it keeps.* Your Google Maps key (encrypted), the pairing, your way of travel and your language, until you disconnect. The destination and route are deleted when you arrive or stop, and after 12 hours at the latest. Your position is held in memory only: it is never stored or logged.
+  - *Wrong pairing codes* are counted per internet address for 10 minutes, to stop guessing.
+  - *Withdrawing consent.* **Disconnect and delete** on [navmap.download/iphone](https://navmap.download/iphone) deletes all of it at once.
 
 ## 2. Permissions
 

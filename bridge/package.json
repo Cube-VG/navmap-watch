@@ -1,0 +1,13 @@
+{
+  "name": "navmap-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NavBridge for iPhone: gives the NavMap watch app a whole trip at once",
+  "scripts": {
+    "test": "node --test",
+    "bench": "node tools/bench.mjs",
+    "dev": "node tools/dev.mjs",
+    "deploy": "wrangler deploy"
+  }
+}

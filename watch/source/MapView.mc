@@ -386,6 +386,12 @@ class MapView extends WatchUi.View {
             return;
         }
 
+        var code = _m.pairCode;
+        if (code != null && !_m.navActive) {
+            drawPairing(dc, code);
+            return;
+        }
+
         var lat = _m.lat;
         var lon = _m.lon;
         var img = _img;
@@ -418,7 +424,7 @@ class MapView extends WatchUi.View {
             if (img == null && !_m.navActive) {
                 var err = _mapErr;
                 if (Keys.mapsKey() != null) {
-                    var msg = err == null ? "Loading map" : ((err == 401 || err == 403) ? "Map key issue — open NavBridge" : "Map unavailable (" + err + ")");
+                    var msg = err == null ? "Loading map" : ((err == 401 || err == 403) ? (getApp().link.viaCloud() ? "Google refused the Maps key" : "Map key issue — open NavBridge") : "Map unavailable (" + err + ")");
                     drawPill(dc, SCREEN * 160 / 390, msg, Graphics.FONT_XTINY);
                 } else if (getApp().link.refused) {
                     drawPill(dc, SCREEN * 160 / 390, "Open NavBridge to pair", Graphics.FONT_XTINY);
@@ -565,6 +571,9 @@ class MapView extends WatchUi.View {
 
     // Over a turn the phone has stopped updating: it may already be behind us.
     private function staleText() as String {
+        if (_m.trip != null) {
+            return "Waiting for GPS";
+        }
         return System.getDeviceSettings().phoneConnected ? "Old turn: no answer" : "Old turn: no phone";
     }
 
@@ -572,6 +581,13 @@ class MapView extends WatchUi.View {
     private function waitingText() as String {
         if (!System.getDeviceSettings().phoneConnected) {
             return "Phone not connected";
+        }
+        var link = getApp().link;
+        if (link.viaCloud()) {
+            if (link.fails >= 3) {
+                return link.phoneAsleep ? "Open Garmin Connect" : "No internet on the phone";
+            }
+            return _m.trouble.length() > 0 ? _m.trouble : "Share a place to start";
         }
         if (_m.consentNeeded) {
             return "Open NavBridge to agree";
@@ -583,6 +599,20 @@ class MapView extends WatchUi.View {
             return "NavBridge not answering";
         }
         return "Waiting for Google Maps";
+    }
+
+    // Neither NavBridge nor the cloud bridge knows this watch yet: what to do on either phone.
+    private function drawPairing(dc as Graphics.Dc, code as String) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
+        var mid = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(HALF, SCREEN * 82 / 390, Graphics.FONT_XTINY, "iPhone: open", mid);
+        dc.drawText(HALF, SCREEN * 232 / 390, Graphics.FONT_XTINY, "and enter this code", mid);
+        dc.drawText(HALF, SCREEN * 306 / 390, Graphics.FONT_XTINY, "Android: open NavBridge", mid);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(HALF, SCREEN * 116 / 390, Graphics.FONT_XTINY, "navmap.download/iphone", mid);
+        dc.drawText(HALF, SCREEN * 176 / 390, Graphics.FONT_NUMBER_MEDIUM, code, mid);
     }
 
     // Draws the map turned so the way we face is up, with our position at (HALF, MARK_Y). After a zoom change
@@ -800,6 +830,11 @@ class MapView extends WatchUi.View {
     // ahead (we went back). c is cos(latitude),
     // which makes 1e-5 degrees of longitude the same length as 1e-5 degrees of latitude.
     private function routeProgress(r as Array<Number>, lat5 as Number, lon5 as Number, c as Float) as Number {
+        var trip = _m.trip;
+        if (trip != null && trip.line == r) {
+            _sT = trip.part;   // worked out with this fix already
+            return trip.at;
+        }
         if (r != _cutRoute) {
             _cutRoute = r;
             _cutAt = -1;
@@ -1019,7 +1054,9 @@ class MapDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    // For another iPhone: shows a pairing code again (NavLink.toggleCode).
     function onMenu() as Boolean {
+        getApp().link.toggleCode();
         return true;
     }
 

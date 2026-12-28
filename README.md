@@ -19,7 +19,7 @@ It's two small apps: NavMap on the watch and NavBridge on the phone.
   - **Venu & vívoactive**: Venu 2, Venu 2 Plus, Venu 2s, Venu 3, Venu 3s, vívoactive 5
   - **Specialty & Aviation**: MARQ Gen 2, D2 Mach 1
   *(Note: Memory-in-Pixel [MIP] models such as Fenix 7, FR 255/955, and Instinct are not compatible due to their 64-color palette limitation. NavMap requires Connect IQ 5.0+ and an AMOLED high-contrast circular display).*
-- An **Android phone** (Android 8 or newer) with **Garmin Connect** and **Google Maps**, and the watch paired in Garmin Connect. **iPhones (iOS) cannot run NavBridge** due to Apple notification sandbox restrictions.
+- An **Android phone** (Android 8 or newer) with **Garmin Connect** and **Google Maps**, and the watch paired in Garmin Connect. Or an **iPhone** (beta), which needs no app: see [iPhone](#iphone-beta).
 - For a **source build**, a computer, the Connect IQ SDK and the watch's charging cable (see [the developer guide](docs/DEVELOPING.md)).
 - A **Google account and a payment card**. Google wants a card on file before it gives you a Maps key, but one person's use normally stays inside the free allowance (see [What it costs](#what-it-costs)).
 
@@ -30,6 +30,13 @@ Follow the [website setup guide](https://navmap.download/setup.html) to install 
 NavMap is on the [Connect IQ Store](https://apps.garmin.com/apps/f18fe040-5bb7-41a0-afb0-f61edf418dab). Developers who would rather not buy it can [build NavMap from source](docs/DEVELOPING.md); precompiled watch packages are not included in the GitHub release.
 
 Detailed manual instructions are in [docs/SETUP.md](docs/SETUP.md).
+
+## iPhone (beta)
+
+Apple lets no app read Google Maps' turns, so on an iPhone the watch guides itself. Share a place from Google Maps to the
+NavMap shortcut; our server ([bridge/](bridge/README.md)) gets the route from Google with your key and gives the watch the
+whole trip at once. Turns then need no internet. It follows its own route, not a navigation running on the iPhone.
+See the [setup guide](https://navmap.download/setup.html#iphone).
 
 ## Using it
 

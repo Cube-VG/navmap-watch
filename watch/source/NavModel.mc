@@ -4,6 +4,8 @@ import Toybox.Math;
 import Toybox.Position;
 import Toybox.Sensor;
 import Toybox.System;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 
 // What the time since the phone's last turn means: see NavModel.ageState().
 enum { NAV_LIVE, NAV_STALE, NAV_LOST, NAV_WAITING, NAV_QUIT }
@@ -56,6 +58,16 @@ class NavModel {
     var creditH as Number = 0;               // probe credit height
     var creditSplit as Number = 0;           // probe word split
     var zoom as Number = 16;
+    // From the cloud bridge, when the phone is an iPhone (see NavLink):
+    var trip as Trip? = null;                  // the trip we guide ourselves along
+    var doneTrip as Number = 0;                // the version of one that has ended, until the bridge knows
+    var offTrip as Boolean = false;            // we've left its line: a new route is wanted
+    var pairCode as String? = null;            // to type in at navmap.download/iphone
+    var trouble as String = "";                // why there is no route yet
+    private var _nextTrip as Trip? = null;     // arrived, its line still being decoded
+    private var _shownTrip as Trip? = null;    // the turn on screen: whose it is, and its number (-1: off the line)
+    private var _shown as Number = -1;
+    private var _shownArrow as String = "";
 
     // Two buzzes per turn, timed by seconds to the turn at the current speed, not fixed metres: one long
     // buzz about SOON_S before ("turn coming"), three short strong ones about NOW_S before ("turn now").
@@ -135,6 +147,7 @@ class NavModel {
         if (info.heading != null && speed > 1.0) {
             heading = info.heading as Float;
         }
+        follow();
     }
 
     // The way you're facing, which the map turns to, as in Google Maps: the direction of travel when moving,
@@ -180,8 +193,14 @@ class NavModel {
         if (!(data instanceof Dictionary)) {
             return false;
         }
-        phoneAnswered = true;
         var t = data["t"] as Object?;
+        // The cloud bridge doesn't know this watch. Not an answer from the phone: NavBridge may still be there.
+        if (t != null && "pair".equals(t)) {
+            pairCode = str(data["c"] as Object?);
+            return false;
+        }
+        phoneAnswered = true;
+        pairCode = null;
         // The user hasn't agreed in NavBridge to the terms and to the use of their location, or took it back:
         // forget the key (so no map) and the route line, and stop sending the position, until NavBridge
         // answers normally again.
@@ -236,9 +255,83 @@ class NavModel {
             endNav(data["ar"] == true ? "Arrived" : "Navigation ended");
         } else if (t != null && "idle".equals(t)) {
             // NavBridge answers "end" for a minute, then "idle": seen while a turn is showing, the "end" was missed.
+            trouble = "";
             endNav("Navigation ended");
+        } else if (t != null && "trip".equals(t)) {
+            startTrip(data);
+        } else if (t != null && ("err".equals(t) || "fix".equals(t))) {
+            trouble = str(data["i"] as Object?);
         }
         return false;
+    }
+
+    // A trip from the cloud bridge, or the next stretch of the one we're on. The old one guides until the new line is
+    // decoded.
+    private function startTrip(data as Dictionary) as Void {
+        if (!Trip.whole(data)) {
+            return;
+        }
+        trouble = "";
+        _nextTrip = new Trip(data);
+        startRoute(data["P"] as String);
+    }
+
+    // The next turn, from where we are on the trip. Called with each GPS fix.
+    private function follow() as Void {
+        var tr = trip;
+        var la = lat;
+        var lo = lon;
+        if (tr == null || la == null || lo == null || !hasFix) {
+            return;
+        }
+        var now = System.getTimer();
+        var ms = now - _navAt;
+        _navAt = now;
+        var state = tr.step(Math.round(la * 100000.0d).toNumber(), Math.round(lo * 100000.0d).toNumber(), speed, heading, ms > 10000 ? 10000 : ms);
+        if (state == TRIP_DONE) {
+            doneTrip = tr.version;
+            endNav("Arrived");
+            return;
+        }
+        if (!realNav) {
+            realNav = true;
+            getApp().startTrialIfNeeded();
+        }
+        offTrip = state == TRIP_OFF;
+        var number = offTrip ? -1 : tr.turn;
+        if (!navActive || number != _shown || tr != _shownTrip) {
+            // The same turn, with a newer stretch of the trip behind it, isn't buzzed for again.
+            if (!navActive || tr == _shownTrip || !tr.text.equals(instr) || jumpedUp(distMeters, tr.meters)) {
+                _holdStarted = false;
+                _fired = 0;
+                turnNow = false;
+            }
+            _shown = number;
+            _shownTrip = tr;
+            instr = offTrip ? "Finding a new route" : tr.text;
+            if (offTrip) {
+                arrowRects = null;
+                _shownArrow = "";
+            } else if (!tr.arrow.equals(_shownArrow)) {
+                arrowRects = buildArrowRuns(tr.arrowText());
+                _shownArrow = tr.arrow;
+            }
+        }
+        navActive = true;
+        endAt = null;
+        distMeters = offTrip ? -1 : tr.meters;
+        distText = offTrip ? "" : distanceText(tr.meters, System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE);
+        _baseOdo = _odo;
+        eta = arriveText(tr.seconds);
+    }
+
+    private function arriveText(secs as Number) as String {
+        var t = Gregorian.info(Time.now().add(new Time.Duration(secs)), Time.FORMAT_SHORT);
+        var min = t.min.format("%02d");
+        if (System.getDeviceSettings().is24Hour) {
+            return "Arrive " + t.hour + ":" + min;
+        }
+        return "Arrive " + (t.hour % 12 == 0 ? 12 : t.hour % 12) + ":" + min + (t.hour < 12 ? " AM" : " PM");
     }
 
     private function endNav(text as String) as Void {
@@ -257,6 +350,11 @@ class NavModel {
         route = null;
         routeVersion = 0;
         _pBytes = null;
+        trip = null;
+        _nextTrip = null;
+        offTrip = false;
+        _shownTrip = null;
+        _shownArrow = "";
     }
 
     // What ageMs without a turn from the phone means. Navigating: live, then stale, then lost. Not navigating:
@@ -272,7 +370,8 @@ class NavModel {
     // the turn does too). True when NavMap has had nothing to show for so long that it should close.
     function checkAge(now as Number) as Boolean {
         var s = ageState(navActive, now - _navAt);
-        if (s == NAV_LOST) {
+        // A trip is the watch's own: only the GPS is missing, in a tunnel or a car park.
+        if (s == NAV_LOST && trip == null) {
             dropSession();
         }
         return s == NAV_QUIT;
@@ -413,24 +512,9 @@ class NavModel {
         return v.toString() + distText.substring(k, distText.length());
     }
 
-    // "a|b|c": the first n fields and the rest (which may itself hold '|').
-    function splitLine(s as String, n as Number) as Array<String>? {
-        var out = [] as Array<String>;
-        for (var k = 0; k < n; k++) {
-            var at = s.find("|");
-            if (at == null) {
-                return null;
-            }
-            out.add(s.substring(0, at) as String);
-            s = s.substring(at + 1, s.length()) as String;
-        }
-        out.add(s);
-        return out;
-    }
-
     // "P": a Google encoded polyline in 1e-5 degrees. Decoding is a few steps per character, and the watch
     // stops an app that runs too long at once, so a long route is read ROUTE_STEP characters at a time:
-    // one slice now, the rest one per second from decodeStep(). The old line stays until the new is whole.
+    // one slice now, the rest one after the other from decodeStep() (NavMapApp.decodeSoon). The old line stays until the new is whole.
     function startRoute(p as String) as Void {
         var b = p.toUtf8Array();
         _pBytes = b;
@@ -442,6 +526,10 @@ class NavModel {
         _pLat = 0;
         _pLon = 0;
         decodeStep();
+    }
+
+    function decoding() as Boolean {
+        return _pBytes != null;
     }
 
     function decodeStep() as Void {
@@ -485,6 +573,17 @@ class NavModel {
             (k >= 4 ? ", ends " + out[0] + "," + out[1] + " " + out[k - 2] + "," + out[k - 1] : ""));
         _pBytes = null;
         _pOut = null;
+        var next = _nextTrip;
+        if (next != null) {
+            _nextTrip = null;
+            var line = route;
+            if (line != null) {
+                next.begin(line);
+                trip = next;
+                routeVersion = next.version;
+                follow();
+            }
+        }
     }
 
     // "A": blocks of identical rows, each: rows, runs, then x0 x1 per run, all +63 (tools/navcodec.py).

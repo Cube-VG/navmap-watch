@@ -1,0 +1,31 @@
+name = "navmap-bridge"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+# Its own Worker, apart from the payment service (../unlock), so neither can break the other. Everything is under
+# /iphone: a pattern like /nav* would also take the website's navmap-on-wrist.jpg.
+[[routes]]
+pattern = "navmap.download/iphone*"
+zone_name = "navmap.download"
+
+[[durable_objects.bindings]]
+name = "WATCHES"
+class_name = "Watch"
+[[durable_objects.bindings]]
+name = "CODES"
+class_name = "Code"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Watch", "Code"]
+
+# Set once with `wrangler secret put KEY_SECRET`: 64 hex characters (openssl rand -hex 32). It locks the users' Google
+# keys; losing it means every iPhone user pairs again.
+
+[observability]
+enabled = true
+# No request logs: a poll's address carries the watch's token and position. Errors are still logged.
+[observability.logs]
+invocation_logs = false
