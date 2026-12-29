@@ -90,7 +90,7 @@ class NavLink {
     function initialize(model as NavModel) {
         _m = model;
         session = System.getTimer();
-        _lookedAt = session;
+        _lookedAt = clock();
         var via = Application.Storage.getValue("via");
         if (via instanceof String) {
             _via = via;
@@ -162,7 +162,7 @@ class NavLink {
         _reqId++;
         if (_inFlight && !_phoneThere && !_m.navActive) {
             Communications.cancelAllRequests();   // not once NavBridge is there: a map picture may be on its way
-            _nextAt = System.getTimer() + 500;
+            _nextAt = clock() + 500;
         }
         _inFlight = false;
     }
@@ -323,7 +323,7 @@ class NavLink {
 
     // Called every second.
     function tick() as Void {
-        var now = System.getTimer();
+        var now = clock();
         onPhoneOs(phoneOs());
         if (_inFlight) {
             if (now - _sentAt < (cloud || _phoneThere || _m.navActive ? 15000 : _phoneWait)) {
@@ -414,7 +414,7 @@ class NavLink {
             crashedRun = null;   // NavBridge has it
             _phoneThere = true;
             cloudError = null;
-            _m.lagMs = (System.getTimer() - _sentAt) / 2;
+            _m.lagMs = (clock() - _sentAt) / 2;
             var pairCode = _m.pairCode;
             if (_m.onPhoneMessage(data)) {
                 _m.alertUser();
@@ -434,20 +434,20 @@ class NavLink {
             }
             // Quickly at first: on an iPhone the code is only shown once NavBridge is given up on.
             var soon = _via == null || _keepCode || (fails <= VIA_FAILS && !refused && !_m.navActive);
-            _nextAt = System.getTimer() + (soon ? (_phoneThere || _m.pairCode != null ? 1000 : 500) : 5000);
+            _nextAt = clock() + (soon ? (_phoneThere || _m.pairCode != null ? 1000 : 500) : 5000);
             if (refused) {
                 settle("phone");   // NavBridge is there, just not paired yet
             }
         }
         chooseNext();
         if (cloud && _m.pairCode == null) {
-            _nextAt = System.getTimer();   // nobody is there: someone is looking at the watch for the code
+            _nextAt = clock();   // nobody is there: someone is looking at the watch for the code
         }
         getApp().redraw(urgent);
     }
 
     function onCloud(code as Number, data as Dictionary or String or PersistedContent.Iterator or Null) as Void {
-        var now = System.getTimer();
+        var now = clock();
         phoneAsleep = code < 0 && code > -200;        // Bluetooth's own error codes, see Toybox.Communications
         cloudError = code == 200 ? null : code;
         if (code == 200 && data instanceof Dictionary) {

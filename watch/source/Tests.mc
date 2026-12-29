@@ -105,6 +105,16 @@ function testLiveDist(logger as Test.Logger) as Boolean {
     return ok;
 }
 
+// A watch that has been on for 30 days, and one whose counter jumps from the highest number to the lowest meanwhile.
+(:test)
+function testClockAfterWeeks(logger as Test.Logger) as Boolean {
+    var day30 = -1702967296;
+    var top = 2147483647;
+    return clockAt(day30, day30) == CLOCK_FROM && clockAt(day30 + 5000, day30) == CLOCK_FROM + 5000
+        && clockAt(top + 1, top) == CLOCK_FROM + 1 && clockAt(top + 60000, top - 1000) == CLOCK_FROM + 61000
+        && clock() >= CLOCK_FROM && clock() < CLOCK_FROM + 3600000;
+}
+
 // C1: the phone stops answering. The turn is live, then marked old, then the session ends; NavMap stays open.
 (:test)
 function testPhoneGoesQuiet(logger as Test.Logger) as Boolean {
@@ -113,12 +123,12 @@ function testPhoneGoesQuiet(logger as Test.Logger) as Boolean {
         && m.ageState(true, 179999) == NAV_STALE && m.ageState(true, 180000) == NAV_LOST
         && m.ageState(false, 599999) == NAV_WAITING && m.ageState(false, 600000) == NAV_QUIT;
     m.onPhoneMessage(T.turn(800, "Turn right"));
-    var now = System.getTimer();
+    var now = clock();
     ok = ok && m.navActive && !m.stale(now + 5000);
     ok = ok && !m.checkAge(now + 30000) && m.navActive && m.stale(now + 30000);
     // An answer makes it live again.
     m.onPhoneMessage(T.turn(700, "Turn right"));
-    now = System.getTimer();
+    now = clock();
     ok = ok && !m.stale(now + 5000);
     ok = ok && !m.checkAge(now + 181000) && !m.navActive && m.endAt == null && !m.stale(now + 181000);
     ok = ok && !m.checkAge(now + 500000) && m.checkAge(now + 601000);
@@ -464,7 +474,7 @@ module Asks {
 function testAsksSeldom(logger as Test.Logger) as Boolean {
     var m = new NavModel();
     var link = Asks.link(m, {"t" => "idle"});
-    var t = link.session;
+    var t = clock();
     var ok = link.cloudWaitMs(t) == CLOUD_IDLE_MS && link.cloudWaitMs(t + LOOK_MS) == CLOUD_DOZE_MS;
     link.looked(t + 100000);
     ok = ok && link.cloudWaitMs(t + 101000) == CLOUD_IDLE_MS;
