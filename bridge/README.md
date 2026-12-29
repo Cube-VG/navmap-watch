@@ -9,6 +9,11 @@ watch a whole trip at once, and the watch guides itself (`watch/source/Trip.mc`)
 | `POST /iphone/go` | Shortcut or page | `p` phone code, `u` what Google Maps shared, `m` car, motorbike, cycle or walk |
 | `GET /iphone` | user | setup page; its buttons post to `/iphone/pair`, `mode`, `stop` and `forget` |
 
+Each question wakes the iPhone's mobile radio, so the watch asks when there may be news: when someone looks at it, along
+with a map picture (on a trip), and otherwise every 20 s while waiting for a place and every 5 minutes on a trip (`watch/source/NavLink.mc`).
+
+A watch that sends `aw=1` has the arrow shapes built in and gets trips without them. Older ones (2.5) still get them.
+
 The trip's format is described at `stretch()` in `src/trip.js`; lines and arrows are as in `tools/navcodec.py`.
 
     node --test                 # tests

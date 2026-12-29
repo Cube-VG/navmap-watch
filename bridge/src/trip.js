@@ -88,10 +88,10 @@ export function locate(trip, lat5, lon5, farM) {
  *  P   the line, as an encoded polyline
  *  S   its turns, each "point|arrow|seconds left after it|metres of its leg|seconds of its leg|text". The watch reads
  *      one only when it comes up.
- *  A   the arrows those turns use
+ *  A   the arrows those turns use, unless the watch has them built in: they are half of a trip's bytes
  *  m0  metres along the trip where it starts, tol how far the thinned line may be off, end 1 when it reaches the end
  */
-export function stretch(trip, fromM) {
+export function stretch(trip, fromM, arrows = true) {
   const { line, along, turns } = trip;
   const last = along.length - 1;
   let first = 0;
@@ -114,8 +114,8 @@ export function stretch(trip, fromM) {
     const legM = Math.round(along[t.at] - along[before.at]);
     return [place.get(t.at), t.arrow, Math.round(trip.seconds - t.elapsed), legM, Math.round(t.elapsed - before.elapsed), t.text].join("|");
   });
-  const A = Object.fromEntries(shown.map((t) => [t.arrow, ARROWS[t.arrow]]));
-  return { m0: Math.round(along[first]), tol: Math.round(kept.tol), end: end === last ? 1 : 0, P: encode(flat), S, A };
+  const A = arrows ? { A: Object.fromEntries(shown.map((t) => [t.arrow, ARROWS[t.arrow]])) } : {};
+  return { m0: Math.round(along[first]), tol: Math.round(kept.tol), end: end === last ? 1 : 0, P: encode(flat), S, ...A };
 }
 
 // Thinned until it fits, but never without the points where the turns are.

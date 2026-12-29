@@ -57,6 +57,19 @@ test("from an unknown watch to its first turn", async () => {
   assert.deepEqual(await t.nav(START), { t: "idle" }, "an ended trip doesn't come back");
 });
 
+test("a watch with the arrows built in gets half the bytes; an older one, or one with other arrows, gets them all", async () => {
+  const t = setUp();
+  const phone = await t.pair();
+  await t.nav(START);
+  await t.post("/iphone/go", { p: phone, u: PIN });
+  const old = await t.nav(START);
+  const { A, ...rest } = old;
+  assert.equal(A.UTURN_RIGHT.length > 50, true);
+  assert.deepEqual(await t.nav({ ...START, aw: 1 }), rest);
+  assert.ok(JSON.stringify(rest).length < 0.55 * JSON.stringify(old).length);
+  assert.deepEqual(await t.nav({ ...START, aw: 99 }), old);
+});
+
 test("shared before NavMap is open: the watch's first question brings the trip", async () => {
   const t = setUp();
   const phone = await t.pair();

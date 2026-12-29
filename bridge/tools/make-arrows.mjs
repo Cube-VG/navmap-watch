@@ -89,9 +89,15 @@ if (process.argv.includes("--show")) {
   }
 }
 const table = names.map((n) => `  ${n}: ${JSON.stringify(encode(shapes[n]))},`).join("\n");
+// The watch app has the same shapes built in, so they don't go over Bluetooth with every trip.
+writeFileSync(new URL("../../watch/resources/arrows/arrows.json", import.meta.url), `${JSON.stringify(Object.fromEntries(names.map((n) => [n, encode(shapes[n])])), null, 1)}\n`);
 writeFileSync(
   new URL("../src/arrows.js", import.meta.url),
   `// Made by tools/make-arrows.mjs; change the shapes there.
+
+// Sent by a watch that has these shapes built in. Add one to it (and to NavLink's ARROW_SET) when they change: an older
+// watch then gets them with the trip again.
+export const ARROW_SET = 1;
 
 export const ARROWS = {
 ${table}

@@ -1,0 +1,4 @@
+<resources>
+    <!-- Made by bridge/tools/make-arrows.mjs. Loaded only for a trip from the cloud bridge (Trip.mc). -->
+    <jsonData id="Arrows" filename="arrows.json"></jsonData>
+</resources>

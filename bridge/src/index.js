@@ -3,6 +3,7 @@
 //   POST /iphone/go      the iPhone's Shortcut, or the page, sends a place
 //   GET  /iphone         the setup page; POST /iphone/pair, mode, stop and forget are its other buttons
 
+import { ARROW_SET } from "./arrows.js";
 import { MODES, Trouble, checkKey } from "./google.js";
 import { setupPage } from "./page.js";
 import { plainLanguage } from "./language.js";
@@ -60,6 +61,7 @@ async function nav(q, env) {
       mt: number("mt"),
       done: number("dn"),
       off: q.get("off") === "1",
+      arrows: number("aw") !== ARROW_SET,
       newCode: q.has("np") ? q.get("np") === "1" : null,
       at: placed ? { lat: la / 1e5, lng: lo / 1e5, heading: hd != null && hd >= 0 && hd < 360 ? hd : null } : null,
     },

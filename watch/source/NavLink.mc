@@ -15,8 +15,17 @@ const NAV_URL = "http://127.0.0.1:18165/nav";
 // (bridge/), with the whole trip at once instead of turn after turn: see Trip.
 (:transmit) const CLOUD_URL = "https://navmap.download/iphone/nav";
 (:noTransmit) const CLOUD_URL = "http://127.0.0.1:18166/iphone/nav";   // the simulator build: bridge/tools/dev.mjs
-const CLOUD_IDLE_MS = 1700;     // waiting for a place to be shared
-const CLOUD_TRIP_MS = 15000;    // on a trip: only to hear of another place, or of a stop
+// Each question wakes the iPhone's mobile radio, which then stays on for several seconds: the questions are what NavMap
+// costs its battery. So the watch asks when there may be news, which is when someone looks at it, and seldom otherwise.
+const ARROW_SET = "1";          // the arrow shapes in resources/arrows, see bridge/tools/make-arrows.mjs
+const CLOUD_IDLE_MS = 1700;     // waiting for a place to be shared, LOOK_MS long after a look at the watch
+const CLOUD_DOZE_MS = 20000;    // and after that
+const LOOK_MS = 45000;
+const CLOUD_TRIP_MS = 300000;   // on a trip: only to hear of another place, or of a stop
+const TRIP_LOOK_MS = 10000;     // the same after a look at the watch, this long after the last question at the soonest
+const TRIP_TRIES = 3;           // and this often in a row when no answer comes
+const TRIP_JOIN_MS = 60000;     // and right after a map picture, while the radio is still on
+const PHONE_WAIT_MS = 8000;     // for NavBridge's first answer: it takes a second or two, or nobody is there
 const REROUTE_GAP_MS = 10000;   // doubled for each new route we don't stay on for a minute, up to eight times
 
 // One poll. As with ImageReq, each has its own callback object, so an answer that comes after NavLink gave up on
@@ -57,14 +66,21 @@ class NavLink {
     var phoneAsleep as Boolean = false;           // it got no further than the phone: Garmin Connect isn't running there
     private var _newCode as String? = null;       // "np" for the next question: "1" asks for a pairing code, "0" ends it
     private var _via as String? = null;           // "phone", "cloud" or null
-    private const VIA_FAILS = 12;
+    private const VIA_FAILS = 3;
+    private var _phoneThere as Boolean = false;   // NavBridge has answered since NavMap opened
+    private var _keepCode as Boolean = false;     // asked for with the menu button while NavBridge was the one to ask
     private var _rerouteAt as Number = 0;         // not before this
     private var _reroutes as Number = 0;
     private var _reroutedAt as Number = 0;
+    private var _lookedAt as Number;              // the screen last came on, or NavMap opened
+    private var _askAt as Number? = null;         // on a trip: ask then, without waiting for CLOUD_TRIP_MS
+    private var _askTwice as Boolean = false;     // and once more TRIP_LOOK_MS later
+    private var _wantsPlace as Boolean = false;   // the cloud bridge has a place for us and asks where we are
 
     function initialize(model as NavModel) {
         _m = model;
         session = System.getTimer();
+        _lookedAt = session;
         var via = Application.Storage.getValue("via");
         if (via instanceof String) {
             _via = via;
@@ -79,17 +95,71 @@ class NavLink {
         return "cloud".equals(_via);
     }
 
-    // The menu button, while nothing is being shown: a paired watch shows a code again for another iPhone, or stops.
+    // The menu button, while nothing is being shown: a code for an iPhone, also on a watch that has one or an Android
+    // phone already, or no code any more.
     function toggleCode() as Void {
-        if (_m.pairCode != null) {
-            _newCode = "0";
-        } else if (viaCloud() && _m.trip == null) {
-            _newCode = "1";
-        } else {
+        if (_m.navActive || _m.trip != null) {
             return;
         }
-        cloud = true;
+        var hide = _keepCode && _m.pairCode != null;
+        if (hide) {
+            _m.pairCode = null;
+        } else {
+            _newCode = _m.pairCode != null ? "0" : "1";
+        }
+        _keepCode = !hide && "phone".equals(_via);
+        dropQuestion();
+        cloud = !hide;
         _nextAt = 0;
+        tick();
+        getApp().redraw(true);
+    }
+
+    // No longer waits for the answer to the last question, and takes it out of the way of the next one.
+    private function dropQuestion() as Void {
+        _reqId++;
+        if (_inFlight && !_phoneThere && !_m.navActive) {
+            Communications.cancelAllRequests();   // not once NavBridge is there: a map picture may be on its way
+        }
+        _inFlight = false;
+    }
+
+    // Neither NavBridge nor the cloud bridge has answered this watch as its own.
+    function viaNobody() as Boolean {
+        return _via == null;
+    }
+
+    // The screen came on because someone looks at it: they may have just shared a place.
+    function looked(now as Number) as Void {
+        _lookedAt = now;
+        if (!viaCloud()) {
+            return;
+        }
+        if (_m.trip == null || fails > 0) {
+            _nextAt = now;
+        }
+        _askAt = now - _sentAt >= TRIP_LOOK_MS ? now : _sentAt + TRIP_LOOK_MS;
+        // Standing or on foot, they may look before the phone has sent the place off. The radio is still on then.
+        _askTwice = _m.speed < 3.0;
+    }
+
+    // A map picture has just come through the phone.
+    function radioIsOn(now as Number) as Void {
+        if (_askAt == null && now - _sentAt >= TRIP_JOIN_MS) {
+            _askAt = now;
+        }
+    }
+
+    // The next question after one the cloud bridge answered. On a trip, cloudParams() decides.
+    function cloudWaitMs(now as Number) as Number {
+        return _m.trip != null || _wantsPlace || now - _lookedAt < LOOK_MS ? CLOUD_IDLE_MS : CLOUD_DOZE_MS;
+    }
+
+    // And after one that got no answer: 5, 10, 20, 40 s. Without a signal the phone's radio searches at full power.
+    // Off the route no more than 20 s, because then the rider waits for the answer.
+    function cloudRetryMs() as Number {
+        var most = _m.offTrip ? 2 : 3;
+        return 5000 << (fails > most ? most : (fails > 0 ? fails - 1 : 0));
     }
 
     private function settle(via as String) as Void {
@@ -106,7 +176,10 @@ class NavLink {
     // After an answer or a failure: who is asked next.
     private function chooseNext() as Void {
         var via = _via;
-        if (via == null || ("phone".equals(via) && fails >= VIA_FAILS && !_m.navActive)) {
+        if ("cloud".equals(via)) {
+            _keepCode = false;
+        }
+        if (via == null || _keepCode || ("phone".equals(via) && fails >= VIA_FAILS && !refused && !_m.navActive)) {
             cloud = !cloud;
         } else {
             cloud = "cloud".equals(via);
@@ -114,13 +187,18 @@ class NavLink {
     }
 
     // What the cloud bridge is asked, or null when there is nothing to ask it yet.
-    private function cloudParams(now as Number) as Dictionary<String, String>? {
+    function cloudParams(now as Number) as Dictionary<String, String>? {
         var trip = _m.trip;
-        var params = {"k" => Keys.token(), "kf" => Keys.mapsKeyTail(), "rv" => (trip != null ? trip.version : 0).toString()} as Dictionary<String, String>;
+        var params = {"k" => Keys.token(), "kf" => Keys.mapsKeyTail(), "rv" => (trip != null ? trip.version : 0).toString(), "aw" => ARROW_SET} as Dictionary<String, String>;
         if (_m.doneTrip != 0) {
             params["dn"] = _m.doneTrip.toString();
         }
-        if (trip != null) {
+        if (_wantsPlace) {
+            // Without a position it can only say the same again, or that the trip was called off.
+            if (_m.lat == null && _newCode == null && now - _sentAt < CLOUD_DOZE_MS) {
+                return null;
+            }
+        } else if (trip != null) {
             if (_m.offTrip) {
                 if (now < _rerouteAt) {
                     return null;
@@ -133,7 +211,8 @@ class NavLink {
                 if (now - _reroutedAt > 60000) {
                     _reroutes = 0;
                 }
-                return now - _sentAt >= CLOUD_TRIP_MS ? params : null;
+                var askAt = _askAt;
+                return (askAt != null && now >= askAt) || (fails > 0 && fails < TRIP_TRIES) || now - _sentAt >= CLOUD_TRIP_MS ? params : null;
             }
         }
         var newCode = _newCode;
@@ -196,15 +275,23 @@ class NavLink {
     function tick() as Void {
         var now = System.getTimer();
         if (_inFlight) {
-            if (now - _sentAt < 15000) {
+            if (now - _sentAt < (cloud || _phoneThere || _m.navActive ? 15000 : PHONE_WAIT_MS)) {
                 return;
             }
-            _inFlight = false;   // the answer was lost; ask again (the new id drops it if it still comes)
+            // The answer was lost. On an iPhone nobody may ever answer NavBridge's question, so after one such wait the
+            // cloud bridge is asked too.
+            dropQuestion();
+            fails = cloud || _phoneThere || fails >= VIA_FAILS ? fails + 1 : VIA_FAILS;
+            refused = false;
+            _nextAt = now;
+            chooseNext();
         }
         if (_m.navActive && _m.liveMeters >= 0 && _m.liveMeters <= 100 && now >= _sentAt + 1200 && _nextAt > now) {
             _nextAt = now;
         }
-        if (now < _nextAt || !System.getDeviceSettings().phoneConnected) {
+        // Arrived, NavMap closes in 5 s: the cloud bridge must hear of it before, or this trip is back at the next start.
+        var arrived = _m.doneTrip != 0 && now - _sentAt >= 2000;
+        if ((now < _nextAt && !arrived) || !System.getDeviceSettings().phoneConnected) {
             return;
         }
         if (cloud) {
@@ -234,6 +321,8 @@ class NavLink {
 
     private function send(url as String, params as Dictionary<String, String>, now as Number) as Void {
         _inFlight = true;
+        _askAt = _askAt != null && _askTwice ? now + TRIP_LOOK_MS : null;
+        _askTwice = false;
         _sentAt = now;
         _reqId++;
         try {
@@ -264,12 +353,18 @@ class NavLink {
             fails = 0;
             refused = false;
             crashedRun = null;   // NavBridge has it
+            _phoneThere = true;
             _m.lagMs = (System.getTimer() - _sentAt) / 2;
+            var pairCode = _m.pairCode;
             if (_m.onPhoneMessage(data)) {
                 _m.alertUser();
                 urgent = true;
             }
-            _nextAt = _sentAt + pollIntervalMs() - 300;
+            _keepCode = _keepCode && !_m.navActive;
+            if (_keepCode) {
+                _m.pairCode = pairCode;
+            }
+            _nextAt = _sentAt + (_keepCode ? 1500 : pollIntervalMs() - 300);
             settle("phone");
         } else {
             refused = code == 403;
@@ -277,7 +372,8 @@ class NavLink {
             if (fails <= 3) {
                 System.println("nav " + code);
             }
-            _nextAt = System.getTimer() + (_via == null ? 1000 : 5000);
+            // Quickly at first: on an iPhone the code is only shown once NavBridge is given up on.
+            _nextAt = System.getTimer() + (_via == null || _keepCode || (fails <= VIA_FAILS && !refused && !_m.navActive) ? 1000 : 5000);
             if (refused) {
                 settle("phone");   // NavBridge is there, just not paired yet
             }
@@ -286,17 +382,18 @@ class NavLink {
         getApp().redraw(urgent);
     }
 
-    private function onCloud(code as Number, data as Dictionary or String or PersistedContent.Iterator or Null) as Void {
+    function onCloud(code as Number, data as Dictionary or String or PersistedContent.Iterator or Null) as Void {
         var now = System.getTimer();
         phoneAsleep = code < 0 && code > -200;        // Bluetooth's own error codes, see Toybox.Communications
         if (code == 200 && data instanceof Dictionary) {
             fails = 0;
             _newCode = null;
+            _wantsPlace = "fix".equals(data["t"] as Object?);
             _m.onPhoneMessage(data);
             if (_m.pairCode == null) {
                 settle("cloud");
                 _m.doneTrip = 0;
-                _nextAt = _sentAt + CLOUD_IDLE_MS;
+                _nextAt = _sentAt + cloudWaitMs(now);
             } else {
                 _via = null;       // not paired with it (any more): NavBridge may be there instead
                 _nextAt = now + 1500;
@@ -305,7 +402,7 @@ class NavLink {
         } else {
             fails++;
             System.println("cloud " + code);
-            _nextAt = now + (_via == null ? 1500 : 5000);
+            _nextAt = now + (_via == null ? 1500 : cloudRetryMs());
             if (_m.offTrip) {
                 // It never got there, so it doesn't count: again as soon as the phone is back.
                 _rerouteAt = _nextAt;

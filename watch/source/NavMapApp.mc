@@ -35,6 +35,7 @@ class NavMapApp extends Application.AppBase {
     // The 1 s timer is the app's, not the view's: it goes on behind "Exit NavMap?", and so do the polls and buzzes.
     private var _timer as Timer.Timer? = null;
     private var _view as MapView? = null;
+    private var _screenOn as Boolean = true;   // at the last tick
     private var _decodeTimer as Timer.Timer? = null;   // runs while a route line is being decoded
     var askedAt as Number? = null;   // System.getTimer() when "Exit NavMap?" went up; null when it isn't showing
     private const ASK_MS = 10000;    // unanswered this long, it goes away again
@@ -232,6 +233,12 @@ class NavMapApp extends Application.AppBase {
             return;
         }
         tickPhone();
+        var on = screenOn();
+        // Lit by NavMap itself for a turn, nobody need be looking.
+        if (on && !_screenOn && now - model.litAt > 3000) {
+            link.looked(now);
+        }
+        _screenOn = on;
         link.tick();
         var urgent = model.updateLive();
         if (urgent) {
@@ -369,6 +376,11 @@ class PhoneListener extends Communications.ConnectionListener {
     function onError() as Void {
         // Phone app not installed or not connected; NavLink keeps asking on its own.
     }
+}
+
+// Whether the screen is fully on: not dimmed, and not off.
+function screenOn() as Boolean {
+    return !(System has :getDisplayMode) || System.getDisplayMode() == System.DISPLAY_MODE_HIGH_POWER;
 }
 
 function getApp() as NavMapApp {

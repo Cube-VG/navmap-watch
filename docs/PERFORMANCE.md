@@ -26,7 +26,41 @@ the Crashlytics keys are gone altogether: crash reports now carry no custom keys
 
 `og:image` stays a JPEG: social crawlers do not reliably accept WebP.
 
-### 3. Real-user timing
+### 3. On an iPhone the watch asks only when there may be news
+
+There is no NavMap app on an iPhone, so nothing of ours runs or keeps memory there. What NavMap costs its battery is
+the watch's questions to `navmap.download`: each one wakes the mobile radio, which then stays on for about 10 s more.
+Now the watch asks when someone looks at it, along with a map picture, and otherwise seldom (`NavLink.mc`).
+
+The same 10.6 km ride in the simulator, version 2.5 and this one side by side (2026-12-29). The screen stayed on, and
+the simulator loads no map pictures, so looks and pictures come on top:
+
+| | Before | After |
+|---|---|---|
+| Questions on the ride (19 min) | 74 | 4 |
+| Radio on because of them, at 10 s each | 63 % | 3 % |
+| Questions while waiting for a place (200 s) | 98 | 27 |
+
+- No signal: it tries again after 5, 10, 20, then 40 s, not every 5 s. On a trip it stops after 3 tries, until the next
+  look at the watch, unless it needs a new route.
+- Screen off (not only dimmed): no map pictures are fetched.
+- The price: a place shared during a ride is there when you look at the watch, or within 5 minutes, not 15 s.
+
+Over Bluetooth, half of every trip was drawings of arrows, the same ones each time. They are in the watch app now
+(`watch/resources/arrows`), so a new route is on the watch sooner, which counts most after a wrong turn:
+
+| Trip | Before | After |
+|---|---|---|
+| Walk, 9 turns | 1,243 bytes | 648 |
+| City, 10.6 km, 16 turns | 2,616 bytes | 1,333 |
+| First 25 km of 350 km, 15 turns | 2,345 bytes | 1,510 |
+
+Worked out with Garmin Connect's own format for sending data to a watch (`tools/sim-phone.py`), not timed on a phone.
+
+Not measured: a real iPhone's battery. Rust would change nothing: the watch runs only Monkey C, and the server needs
+0.06 to 0.42 ms for a trip (`bridge/tools/bench.mjs`).
+
+### 4. Real-user timing
 
 - **Android:** none. Firebase Performance Monitoring was tried and then removed, so that the phone app sends nothing
   but crash reports (see [PRIVACY.md](PRIVACY.md)).
@@ -43,7 +77,7 @@ the Crashlytics keys are gone altogether: crash reports now carry no custom keys
 | HTTP timeouts | `CreditProbe` 5s/5s; `RoutesClient` 10s/15s and 5s/8s |
 | Self-hosted, limited fonts | DM Sans **variable** woff2, one file covering weights 400–800 |
 | Lazy-loading images | Every below-the-fold image on the home page |
-| Avoiding duplicate map requests | `MapView.mc` refetches only when the current picture stops covering the rider, with a 25 s floor, and holds off near turns |
+| Avoiding duplicate map requests | `MapView.mc` refetches only when the current picture stops covering the rider, with a 25 s floor, holds off near turns, and fetches nothing while the screen is dimmed or off |
 | Background threads on Android | `CreditProbe` and `RoutesClient` do their own thread work |
 
 ## What we deliberately skip

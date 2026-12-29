@@ -77,7 +77,7 @@ export class Watch {
       return { ...reply, t: "err", i: e.message };
     }
     if (from == null && known) return { ...reply, t: "same" };
-    return { ...reply, t: "trip", rv: trip.version, ...stretch(trip, from ?? 0) };
+    return { ...reply, t: "trip", rv: trip.version, ...stretch(trip, from ?? 0, q.arrows) };
   }
 
   here() {
@@ -169,7 +169,8 @@ export class Watch {
     await this.store.setAlarm?.(goal.since + TRIP_MS + 1000);
     const label = to.name ?? "your place";
     // The watch is open and has said where it is: have the route ready before it asks.
-    if (!this.here()) return { message: `${label}: open NavMap on your watch` };
+    // On a trip it hasn't: it asks seldom, but at once when someone looks at it (NavLink.looked).
+    if (!this.here()) return { message: `${label}: open NavMap on your watch, or look at it if it is open` };
     const trip = await this.route(user, goal);
     const min = Math.max(1, Math.round(trip.seconds / 60));
     const time = min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
