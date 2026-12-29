@@ -353,13 +353,34 @@ function testTripAnswers(logger as Test.Logger) as Boolean {
     return ok && distanceText(100, true).equals("350 ft") && distanceText(1609, true).equals("1.0 mi");
 }
 
-// A watch that NavBridge has answered before, now on an iPhone, where nobody answers NavBridge's question.
+// Who is asked when nobody answers NavBridge's question, as on an iPhone. The code comes from the cloud bridge, so the
+// watch must get there within a few seconds of opening.
 (:test)
 function testAsksTheCloudWhenThePhoneIsSilent(logger as Test.Logger) as Boolean {
     var before = Application.Storage.getValue("via");
+    // A watch that NavBridge has answered before: one failure may be Bluetooth waking up, two are not.
     Application.Storage.setValue("via", "phone");
     var link = new NavLink(new NavModel());
-    var ok = !link.cloud && !link.viaCloud() && !link.viaNobody();
+    var ok = !link.cloud && !link.viaCloud();
+    link.onAnswer(0, -1001, null);
+    ok = ok && !link.cloud;
+    link.onAnswer(0, -1001, null);
+    ok = ok && link.cloud;
+    // It brings the code, and with that NavBridge is asked again too: it may only just have been opened.
+    var m = new NavModel();
+    link = new NavLink(m);
+    link.onAnswer(0, 0, null);                    // makeWebRequest() refused by the watch: see NavLink.send
+    link.onAnswer(0, 0, null);
+    ok = ok && link.cloud && m.pairCode == null;
+    link.onAnswer(0, -104, null);
+    ok = ok && !link.cloud && link.cloudError == -104 && link.phoneAsleep;
+    link.onAnswer(0, -1001, null);
+    ok = ok && link.cloud;
+    link.onAnswer(0, 200, {"t" => "pair", "c" => "482913"} as Dictionary);
+    ok = ok && !link.cloud && link.cloudError == null && "482913".equals(m.pairCode);
+    // NavBridge there, then silent for a moment while Google Maps is being opened: not a reason to show a code.
+    link = new NavLink(new NavModel());
+    link.onAnswer(0, 200, {"t" => "idle"} as Dictionary);
     link.onAnswer(0, -1001, null);
     link.onAnswer(0, -1001, null);
     ok = ok && !link.cloud;
@@ -371,6 +392,13 @@ function testAsksTheCloudWhenThePhoneIsSilent(logger as Test.Logger) as Boolean 
         link.onAnswer(0, 403, null);
     }
     ok = ok && !link.cloud && link.refused;
+    // A watch nobody has answered yet: the first failure is enough.
+    Application.Storage.deleteValue("via");
+    if (Keys.mapsKey() == null) {
+        link = new NavLink(new NavModel());
+        link.onAnswer(0, -1001, null);
+        ok = ok && link.cloud;
+    }
     if (before instanceof String) {
         Application.Storage.setValue("via", before);
     } else {
