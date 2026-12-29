@@ -1,7 +1,7 @@
 - iPhone support (beta): share a place from Google Maps and the watch guides you there. Set up at navmap.download/iphone.
 - iPhone: uses far less of the phone's battery, and new routes reach the watch faster.
 - iPhone: a place shared during a ride now replaces the old one.
-- iPhone: the pairing code now also shows on a watch that was used with an Android phone before. Hold the menu button to see it at any time.
+- iPhone: the pairing code now shows a few seconds after NavMap opens, also on a watch that was used with an Android phone before. Hold the menu button to see it at any time.
 - The route line appears faster.
 - The seven-day trial now starts on your first navigation; NavBridge shows the days left and reminds you before it ends.
 - Added support for 19 circular Garmin AMOLED watches across Forerunner, fēnix 8, epix, Venu, vívoactive, MARQ, and D2.

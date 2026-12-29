@@ -592,11 +592,19 @@ class MapView extends WatchUi.View {
         if (_m.consentNeeded) {
             return "Open NavBridge to agree";
         }
-        if (getApp().link.refused) {
+        if (link.refused) {
             return "Open NavBridge to pair";
         }
+        // The server was asked for a code in vain. The number says why: Toybox.Communications has the list.
+        var err = link.cloudError;
+        if (err != null) {
+            return err == 0 ? "No answer from phone" : (link.phoneAsleep ? "Open Garmin Connect (" : (err > 0 ? "Server problem (" : "No internet on phone (")) + err + ")";
+        }
+        if (link.awaitsCode()) {
+            return "Getting your code";
+        }
         if (link.fails >= 3) {
-            return link.viaNobody() ? "No answer from phone" : "NavBridge not answering";
+            return "NavBridge not answering";
         }
         return _m.phoneAnswered ? "Waiting for Google Maps" : "Connecting to phone";
     }
