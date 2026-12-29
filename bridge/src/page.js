@@ -31,6 +31,8 @@ export const setupPage = (paired) => `<!doctype html>
   ol { padding-left: 1.3rem; margin: 0; }
   li { margin-bottom: 10px; }
   code { font: 13px/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+  .after { margin: 14px 0; }
+  summary { padding: 12px 0; color: var(--blue); cursor: pointer; }
   .say { min-height: 1.5em; margin: 10px 0 0; }
   .say.bad { color: var(--bad); }
   [hidden] { display: none !important; }
@@ -71,7 +73,15 @@ export const setupPage = (paired) => `<!doctype html>
 
 <section id="shortcut" hidden>
   <h2>Faster: share straight from Google Maps</h2>
-  <p>Make this shortcut once. After that it is Share, then NavMap. It travels by what is chosen above.</p>
+  <p>Add the NavMap shortcut once. After that it is Share, then NavMap. It travels by what is chosen above.</p>
+  <button type="button" id="add">Copy my code and get the shortcut</button>
+  <ol class="after">
+    <li>Tap <b>Download</b>, then open <b>NavMap</b> from Safari’s downloads.</li>
+    <li>Paste the code when it asks for it, then tap <b>Add Shortcut</b>.</li>
+    <li>The first time you share a place, tap <b>Allow</b>.</li>
+  </ol>
+  <details>
+  <summary>Make it by hand instead</summary>
   <ol>
     <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it <b>NavMap</b>.</li>
     <li>Tap <b>ⓘ</b>, turn on <b>Show in Share Sheet</b>, tap <b>Done</b>.</li>
@@ -81,6 +91,7 @@ export const setupPage = (paired) => `<!doctype html>
     <li>Add a <b>Text</b> field named <code>u</code> and choose <b>Shortcut Input</b>.</li>
     <li>Add the action <b>Show Notification</b> with <b>Contents of URL</b>.</li>
   </ol>
+  </details>
   <p class="soft">Keep the code to yourself: whoever has it can send places to your watch.</p>
 </section>
 
@@ -134,6 +145,10 @@ for (const b of document.querySelectorAll("[data-copy]")) {
     setTimeout(() => (b.textContent = label), 2000);
   };
 }
+$("add").onclick = async () => {
+  await navigator.clipboard.writeText(paired.phone).catch(() => {});   // it can be copied below as well
+  location.href = "/NavMap.shortcut";
+};
 $("forget").onclick = async () => {
   if (!confirm("Disconnect this iPhone and delete your key from the server?")) return;
   if (await post("/iphone/forget", { p: paired.phone }, $("leave"))) location.replace("/iphone");

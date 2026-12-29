@@ -5,6 +5,7 @@ import worker, { Code, Watch } from "../src/index.js";
 import { plainLanguage } from "../src/language.js";
 import { decode } from "../src/polyline.js";
 import { destination, readShare } from "../src/share.js";
+import { shortcut } from "../tools/make-shortcut.mjs";
 import { fakeEnv, fakeGoogle } from "./fake.js";
 
 const city = readFileSync(new URL("./fixtures/city.json", import.meta.url), "utf8");
@@ -218,4 +219,27 @@ test("turns are written in letters the watch has", () => {
   assert.equal(plainLanguage("hi-IN,hi;q=0.9,en;q=0.8"), "en");
   assert.equal(plainLanguage("fr-FR,fr;q=0.9"), "fr-FR");
   assert.equal(plainLanguage(null), "en");
+});
+
+// Runs the shortcut as iOS does: the pasted code goes into the first action, what is shared into the request.
+async function runShortcut(t, code, shared) {
+  const [text, request, notice] = shortcut.WFWorkflowActions.map((a) => a.WFWorkflowActionParameters);
+  const [question] = shortcut.WFWorkflowImportQuestions;
+  assert.equal(shortcut.WFWorkflowActions[question.ActionIndex].WFWorkflowActionParameters[question.ParameterKey], "", "no one's code is in the file");
+  const outputs = { [text.UUID]: code };
+  const read = ({ Value: { string, attachmentsByRange = {} } }) =>
+    Object.values(attachmentsByRange).reduce((s, from) => s.replace("\ufffc", from.Type === "ExtensionInput" ? shared : outputs[from.OutputUUID]), string);
+  const body = Object.fromEntries(request.WFJSONValues.Value.WFDictionaryFieldValueItems.map((f) => [read(f.WFKey), read(f.WFValue)]));
+  assert.equal(request.WFHTTPMethod, "POST");
+  outputs[request.UUID] = (await t.post(new URL(request.WFURL).pathname, body)).text;
+  return read(notice.WFNotificationActionBody);
+}
+
+test("the shortcut sends what Google Maps shares, and says how it went", async () => {
+  const t = setUp();
+  const phone = await t.pair();
+  await t.nav(START);
+  assert.match(await runShortcut(t, ` ${phone}\n`, "Forum\nhttps://maps.app.goo.gl/abc"), /^Forum: 10\.6 km/);
+  assert.equal((await t.nav(START)).t, "trip");
+  assert.match(await runShortcut(t, "", PIN), /isn't paired/, "added without pasting the code");
 });
