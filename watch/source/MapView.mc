@@ -86,7 +86,7 @@ class MapView extends WatchUi.View {
     // always covers the screen and the next isn't asked for the moment it arrives.
     private const MARGINS = [44, 23, 10];
     private var _sizeIdx as Number = 0;
-    private var _sizeAt as Number = 0;       // System.getTimer() when _sizeIdx last changed
+    private var _sizeAt as Number = 0;       // clock() when _sizeIdx last changed
     private const SIZE_UP_MS = 300000;       // this long after a step down, a good picture tries a step up again
     private var _fetchSecs as Float = 6.0;
     private var _lastImageAt as Number = 0;
@@ -121,7 +121,7 @@ class MapView extends WatchUi.View {
     private var _sT as Float = 0.0;
     private var _sD2 as Float = -1.0;
 
-    // Until when the credit strip shows (System.getTimer())
+    // Until when the credit strip shows (clock())
     private var _creditsUntil as Number = 0;
     private var _attrX as Number = 0;
     private var _attrY as Number = 0;
@@ -192,7 +192,7 @@ class MapView extends WatchUi.View {
     }
 
     function maybeFetch() as Void {
-        var now = System.getTimer();
+        var now = clock();
         if (_inFlight) {
             // A reply that never comes would otherwise freeze the map for good. It isn't cancelled
             // (that would cancel NavLink's request too); if it still arrives, its old id drops it.
@@ -287,7 +287,7 @@ class MapView extends WatchUi.View {
     // After a failure wait 5 s, then 10, 20, up to 60 s, so a bad key or no internet doesn't flood Bluetooth.
     private function retryLater() as Void {
         _backoff = _backoff == 0 ? 5000 : (_backoff * 2 > 60000 ? 60000 : _backoff * 2);
-        _retryAt = System.getTimer() + _backoff;
+        _retryAt = clock() + _backoff;
     }
 
     function onImage(req as ImageReq, code as Number, data as WatchUi.BitmapResource or Graphics.BitmapReference or Null) as Void {
@@ -295,11 +295,11 @@ class MapView extends WatchUi.View {
             return;   // timed out; a newer request owns the map now
         }
         _inFlight = false;
-        var secs = (System.getTimer() - _reqStart) / 1000.0;
+        var secs = (clock() - _reqStart) / 1000.0;
         System.println("map " + code + " z" + req.zoom + " " + secs.format("%.1f") + "s");
         if (code == 200 && data != null) {
             _fetchSecs = _fetchSecs * 0.5 + secs * 0.5;
-            _lastImageAt = System.getTimer();
+            _lastImageAt = clock();
             if (_sizeIdx > 0 && _lastImageAt - _sizeAt > SIZE_UP_MS) {
                 _sizeIdx--;
                 _sizeAt = _lastImageAt;
@@ -357,7 +357,7 @@ class MapView extends WatchUi.View {
         if (_sizeIdx < MARGINS.size() - 1) {
             _sizeIdx++;
         }
-        _sizeAt = System.getTimer();
+        _sizeAt = clock();
     }
 
     // Half the map picture's width in pixels, which is also its size in Static Maps points (it comes at scale=2):
@@ -441,7 +441,7 @@ class MapView extends WatchUi.View {
 
         if (_m.navActive) {
             drawBanner(dc);
-            if (_m.stale(System.getTimer())) {
+            if (_m.stale(clock())) {
                 drawPill(dc, SCREEN * 292 / 390, staleText(), Graphics.FONT_XTINY);
             } else if (_m.eta.length() > 0) {
                 drawPill(dc, SCREEN * 318 / 390, _m.eta, Graphics.FONT_TINY);
@@ -479,7 +479,7 @@ class MapView extends WatchUi.View {
     // A tap on the label or START shows the credit line for 5 seconds, or hides it on a second press.
     function showCredits() as Void {
         if (_img != null) {
-            var now = System.getTimer();
+            var now = clock();
             if (now < _creditsUntil) {
                 _creditsUntil = 0;
             } else {
@@ -491,7 +491,7 @@ class MapView extends WatchUi.View {
 
     private function creditsShow(dc as Graphics.Dc) as Void {
         var img = _img;
-        if (img == null || System.getTimer() >= _creditsUntil) {
+        if (img == null || clock() >= _creditsUntil) {
             return;
         }
         var cw = _m.creditW;
@@ -550,15 +550,15 @@ class MapView extends WatchUi.View {
     (:perfOn) private function perfStart() as Number {
         _perfLap[0] = 0;
         _perfLap[1] = 0;
-        return System.getTimer();
+        return clock();
     }
 
     (:perfOn) private function perfMark(t0 as Number, i as Number) as Void {
-        _perfLap[i] = System.getTimer() - t0;
+        _perfLap[i] = clock() - t0;
     }
 
     (:perfOn) private function perfShow(dc as Graphics.Dc, t0 as Number) as Void {
-        var now = System.getTimer();
+        var now = clock();
         _perfSum[0] += _perfLap[0];
         _perfSum[1] += _perfLap[1] > 0 ? _perfLap[1] - _perfLap[0] : 0;
         _perfSum[2] += now - t0;
@@ -947,7 +947,7 @@ class MapView extends WatchUi.View {
 
     private function drawBanner(dc as Graphics.Dc) as Void {
         // Dark green, and route blue from "turn now" on, so a glance says this is the turn. Grey once it is old.
-        var bg = _m.stale(System.getTimer()) ? 0x555555 : (_m.turnNow ? ROUTE_BLUE : 0x0b3d2e);
+        var bg = _m.stale(clock()) ? 0x555555 : (_m.turnNow ? ROUTE_BLUE : 0x0b3d2e);
         dc.setColor(bg, bg);
         var bh = SCREEN * 128 / 390;
         dc.fillRectangle(0, 0, SCREEN, bh);
@@ -1027,7 +1027,7 @@ class MapView extends WatchUi.View {
         if (_m.navActive) {
             drawArrow(dc, HALF - (SCREEN * 36 / 390), y);
             drawDistance(dc, HALF, y + (SCREEN * 96 / 390), Graphics.TEXT_JUSTIFY_CENTER);
-            if (_m.stale(System.getTimer())) {
+            if (_m.stale(clock())) {
                 dc.drawText(HALF, y + (SCREEN * 134 / 390), Graphics.FONT_XTINY, staleText(),
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             }
@@ -1090,7 +1090,7 @@ class MapDelegate extends WatchUi.BehaviorDelegate {
 
     // Back asks before leaving, so a stray press while riding doesn't close the map.
     function onBack() as Boolean {
-        getApp().askedAt = System.getTimer();
+        getApp().askedAt = clock();
         WatchUi.pushView(new WatchUi.Confirmation("Exit NavMap?"), new ExitDelegate(), WatchUi.SLIDE_IMMEDIATE);
         return true;
     }

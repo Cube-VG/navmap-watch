@@ -8,10 +8,25 @@ import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-const VERSION = "2.6.3";   // on the screen while NavMap waits, so a photo of it says which one it is
+const VERSION = "2.6.4";   // on the screen while NavMap waits, so a photo of it says which one it is
 const TRIAL_DAYS = 7;
 const SECONDS_PER_DAY = 86400;
 const TRIAL_START_KEY = "trial_start";
+
+// Every "how long ago" and "not before" in NavMap goes by clock(), never by System.getTimer() itself: that one turns
+// negative about 25 days after the watch was switched on, for 25 days. "Not before 0" then never came, so NavMap asked
+// the phone nothing, loaded no map and didn't buzz. clock() starts with NavMap, well above 0: the times that start
+// at 0 or below mean "long ago".
+const CLOCK_FROM = 1000000;
+var clockStart as Number = System.getTimer();
+
+function clock() as Number {
+    return clockAt(System.getTimer(), clockStart);
+}
+
+function clockAt(timer as Number, start as Number) as Number {
+    return timer - start + CLOCK_FROM;   // right across the jump from the highest number to the lowest too
+}
 
 // NavMap does one thing: while Google Maps navigates on the phone, it shows the map with the next turn,
 // and closes when the navigation ends. A plain watch app (no activity session): nothing is recorded,
@@ -27,7 +42,7 @@ class NavMapApp extends Application.AppBase {
     // The badge text is drawn every frame; read storage at most once a minute instead.
     private var _trialLabel as String = "";
     private var _trialLabelAt as Number = -1000000;
-    private var _drawAt as Number = -100000;   // System.getTimer() when the last frame was asked for
+    private var _drawAt as Number = -100000;   // clock() when the last frame was asked for
     private var _gpsAt as Number = -100000;    // and of the last GPS event
     private var _helloAt as Number = -100000;
     private var _hellos as Number = 0;
@@ -38,7 +53,7 @@ class NavMapApp extends Application.AppBase {
     private var _view as MapView? = null;
     private var _screenOn as Boolean = true;   // at the last tick
     private var _decodeTimer as Timer.Timer? = null;   // runs while a route line is being decoded
-    var askedAt as Number? = null;   // System.getTimer() when "Exit NavMap?" went up; null when it isn't showing
+    var askedAt as Number? = null;   // clock() when "Exit NavMap?" went up; null when it isn't showing
     private const ASK_MS = 10000;    // unanswered this long, it goes away again
 
     function initialize() {
@@ -109,7 +124,7 @@ class NavMapApp extends Application.AppBase {
 
     /** "TRIAL 3d" on the watch, or "" when unlocked or not started yet. Cached: drawn every frame. */
     function trialLabel() as String {
-        var now = System.getTimer();
+        var now = clock();
         if (now - _trialLabelAt < 60000) {
             return _trialLabel;
         }
@@ -137,7 +152,7 @@ class NavMapApp extends Application.AppBase {
     }
 
     function onStart(state as Dictionary?) as Void {
-        _startedAt = System.getTimer();
+        _startedAt = clock();
         // For NavBridge's log: Garmin closes an app opened from the glance list after a while without a button
         // press, and not one opened from the app list.
         if (state != null && state[:launchedFromGlance] == true) {
@@ -189,7 +204,7 @@ class NavMapApp extends Application.AppBase {
         if (model.phoneAnswered && !link.viaCloud()) {
             // With how long NavMap ran and why it closes: with no "why", the watch closed it, and NavBridge asks it
             // to open NavMap again if Google Maps is still navigating.
-            var bye = {"t" => "bye", "id" => link.session, "up" => (System.getTimer() - _startedAt) / 1000} as Dictionary<String, String or Number>;
+            var bye = {"t" => "bye", "id" => link.session, "up" => (clock() - _startedAt) / 1000} as Dictionary<String, String or Number>;
             var why = closeWhy;
             if (why != null) {
                 bye["why"] = why;
@@ -212,7 +227,7 @@ class NavMapApp extends Application.AppBase {
     }
 
     function onTick() as Void {
-        var now = System.getTimer();
+        var now = clock();
         // Exit confirmed, the navigation ended 5 s ago, or nothing to show for ten minutes: NavMap closes, back to
         // the watch face. "Exit NavMap?" goes first if it is up, then the map a second later.
         var endAt = model.endAt;
@@ -280,7 +295,7 @@ class NavMapApp extends Application.AppBase {
         if (model.trip != null && model.updateLive()) {
             model.alertUser();
         }
-        _gpsAt = System.getTimer();
+        _gpsAt = clock();
         frame();
     }
 
@@ -290,14 +305,14 @@ class NavMapApp extends Application.AppBase {
     // and what comes in between shows with the next fix, within a second. Without GPS events the 1 s timer
     // draws. now is for what can't wait, such as the moment a turn buzzes.
     function redraw(now as Boolean) as Void {
-        var t = System.getTimer();
+        var t = clock();
         if (now || (t - _gpsAt > 1500 && t - _drawAt >= 900)) {
             frame();
         }
     }
 
     private function frame() as Void {
-        _drawAt = System.getTimer();
+        _drawAt = clock();
         WatchUi.requestUpdate();
     }
 
@@ -321,7 +336,7 @@ class NavMapApp extends Application.AppBase {
         if (model.phoneAnswered || link.onIPhone() || !System.getDeviceSettings().phoneConnected) {
             return;
         }
-        var now = System.getTimer();
+        var now = clock();
         if (now - _helloAt < (_hellos < 6 ? 5000 : 30000)) {
             return;
         }

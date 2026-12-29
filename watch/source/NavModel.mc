@@ -42,7 +42,7 @@ class NavModel {
     var arrowHash as Number = 0;
     var route as Array<Number>? = null;        // flat [lat*1e5, lon*1e5, ...]
     var routeVersion as Number = 0;            // NavBridge's number for the route above; 0 = none
-    var endAt as Number? = null;               // System.getTimer() when "end" arrived
+    var endAt as Number? = null;               // clock() when "end" arrived
     var endText as String = "";
     // No turn from the phone for STALE_MS while navigating: the one on screen is marked as old (MapView). 25 s,
     // because far from a turn NavLink asks only every 15 s. For LOST_MS: the session ends, the phone may be gone
@@ -50,7 +50,7 @@ class NavModel {
     private const STALE_MS = 25000;
     private const LOST_MS = 180000;
     private const IDLE_MS = 600000;
-    private var _navAt as Number = 0;         // System.getTimer() of the last turn from the phone, or when NavMap opened
+    private var _navAt as Number = 0;         // clock() of the last turn from the phone, or when NavMap opened
     var realNav as Boolean = false;           // a turn that isn't NavBridge's demo ride has arrived: the trial runs
     var phoneAnswered as Boolean = false;
     var consentNeeded as Boolean = false;     // NavBridge answered {"t":"consent"}: the user hasn't agreed there
@@ -86,7 +86,7 @@ class NavModel {
     private var _buzz as Number = 1;               // the pattern alertUser() plays: 1 coming, 2 now
     private var _buzzAt as Number = -5000;
     private var _odo as Float = 0.0;               // metres travelled, from GPS speed
-    private var _odoAt as Number = 0;              // System.getTimer() of the fix that last added to _odo
+    private var _odoAt as Number = 0;              // clock() of the fix that last added to _odo
     private var _baseOdo as Float = 0.0;           // _odo when Google's distance last changed
     private const MAX_COUNTDOWN = 150;             // never more than this below Google's own figure
     private var _lowQuality as Number = -2;
@@ -101,7 +101,7 @@ class NavModel {
     private var _pLon as Number = 0;   // last GPS quality logged as too low, so the log isn't flooded
 
     function initialize() {
-        _navAt = System.getTimer();
+        _navAt = clock();
         var info = Position.getInfo();
         var pos = info.position;
         var acc = info.accuracy;
@@ -138,7 +138,7 @@ class NavModel {
             speed = info.speed as Float;
         }
         // Standing still, GPS speed jitters around a few tenths of a m/s: that isn't distance travelled.
-        var now = System.getTimer();
+        var now = clock();
         if (_odoAt != 0 && now - _odoAt < 5000 && speed > 1.0) {
             _odo += speed * (now - _odoAt) / 1000.0;
         }
@@ -284,7 +284,7 @@ class NavModel {
         if (tr == null || la == null || lo == null || !hasFix) {
             return;
         }
-        var now = System.getTimer();
+        var now = clock();
         var ms = now - _navAt;
         _navAt = now;
         var state = tr.step(Math.round(la * 100000.0d).toNumber(), Math.round(lo * 100000.0d).toNumber(), speed, heading, ms > 10000 ? 10000 : ms);
@@ -339,7 +339,7 @@ class NavModel {
             return;
         }
         dropSession();
-        endAt = System.getTimer();
+        endAt = clock();
         endText = text;
         light();       // no buzz: "turn now" already announced the arrival
     }
@@ -395,7 +395,7 @@ class NavModel {
             realNav = true;
             getApp().startTrialIfNeeded();
         }
-        _navAt = System.getTimer();
+        _navAt = clock();
         var newMeters = dm != null ? dm : -1;
         if (!navActive || !newInstr.equals(instr) || newHash != arrowHash || jumpedUp(distMeters, newMeters)) {
             _holdStarted = false;   // a new turn gets its own lit time and buzzes
@@ -437,7 +437,7 @@ class NavModel {
     }
 
     private function odoNow() as Float {
-        var ms = System.getTimer() - _odoAt;
+        var ms = clock() - _odoAt;
         return _odo + (hasFix && speed > 1.0 && ms < 2000 ? speed * ms / 1000.0 : 0.0);
     }
 
@@ -473,7 +473,7 @@ class NavModel {
 
     // True if pattern p may play now: not within 5 s of the last buzz.
     private function buzz(p as Number) as Boolean {
-        var now = System.getTimer();
+        var now = clock();
         if (now - _buzzAt < 5000) {
             return false;
         }
@@ -664,7 +664,7 @@ class NavModel {
         if (!navActive || liveMeters < 0 || liveMeters > HOLD_METERS) {
             return;
         }
-        var now = System.getTimer();
+        var now = clock();
         if (!_holdStarted) {
             _holdStarted = true;
             _holdUntil = now + HOLD_MS;
@@ -678,7 +678,7 @@ class NavModel {
         if (!(Attention has :backlight)) {
             return;
         }
-        litAt = System.getTimer();
+        litAt = clock();
         try {
             Attention.backlight(true);
         } catch (e) {

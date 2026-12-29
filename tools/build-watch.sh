@@ -15,6 +15,11 @@ NAME=NavMap
 PERF=0
 PUBLISH=0
 PACKAGE=0
+# The watch's own counter goes negative after 25 days: see clock() in NavMapApp.mc.
+if grep -n 'System\.getTimer()' "$ROOT"/watch/source/*.mc | grep -vE ':[0-9]+: *//|clockStart|session = '; then
+    echo "Use clock() there, not System.getTimer()." >&2
+    exit 1
+fi
 for arg in "$@"; do
     case "$arg" in
         --sim) JUNGLE="$ROOT/watch/sim.jungle"; NAME="$NAME-sim" ;;
