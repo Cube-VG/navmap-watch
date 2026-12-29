@@ -1,6 +1,7 @@
 // The iPhone shortcut behind "Share, then NavMap", as an unsigned file: node tools/make-shortcut.mjs NavMap.shortcut
 // iOS only adds signed ones: `shortcuts sign --mode anyone` on a Mac that is signed in to iCloud, or a signing service.
-// The signed file goes to docs/NavMap.shortcut. iOS names the shortcut after the file. No one's code is in it: iOS asks
+// The signed file, docs/NavMap.shortcut, came from sign.shortcuty.app and was unpacked and compared with this one. After
+// a change here, sign it again. iOS names the shortcut after the file. No one's code is in it: iOS asks
 // for it when the shortcut is added.
 
 import { writeFileSync } from "node:fs";
