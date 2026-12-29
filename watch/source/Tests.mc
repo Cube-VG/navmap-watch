@@ -407,6 +407,40 @@ function testAsksTheCloudWhenThePhoneIsSilent(logger as Test.Logger) as Boolean 
     return ok;
 }
 
+// The watch knows which phone it is on. An iPhone never has a NavBridge; an Android phone may, whoever answered last.
+(:test)
+function testAsksByPhone(logger as Test.Logger) as Boolean {
+    var before = Application.Storage.getValue("via");
+    Application.Storage.setValue("via", "phone");
+    var m = new NavModel();
+    var link = new NavLink(m);
+    link.onPhoneOs(null);
+    var ok = !link.cloud && !link.onIPhone();
+    link.onPhoneOs(2);                            // the answers below are to the next question, 1
+    ok = ok && link.cloud && link.onIPhone() && link.awaitsCode();
+    for (var i = 0; i < 5; i++) {
+        link.onAnswer(1, -300, null);
+        ok = ok && link.cloud;
+    }
+    link.onAnswer(1, 200, {"t" => "pair", "c" => "482913"} as Dictionary);
+    ok = ok && link.cloud && "482913".equals(m.pairCode);
+    link.onAnswer(1, 200, {"t" => "idle"} as Dictionary);
+    ok = ok && link.cloud && link.viaCloud() && !link.awaitsCode() && m.pairCode == null;
+    // The same watch, back on the Android phone.
+    link = new NavLink(new NavModel());
+    ok = ok && link.cloud;
+    link.onPhoneOs(1);
+    ok = ok && !link.cloud && !link.viaCloud();
+    link.onAnswer(1, 200, {"t" => "idle"} as Dictionary);
+    ok = ok && !link.cloud && "phone".equals(Application.Storage.getValue("via"));
+    if (before instanceof String) {
+        Application.Storage.setValue("via", before);
+    } else {
+        Application.Storage.deleteValue("via");
+    }
+    return ok;
+}
+
 (:test)
 module Asks {
     // A link to the cloud bridge that got this answer to a question asked at 0.

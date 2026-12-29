@@ -87,6 +87,7 @@ Connect IQ SDK Manager first.
 - [ ] `dist/NavMap-publish.iq` exists
 - [ ] Built with the release key, not `NAVBRIDGE_WATCH_KEY` pointing at a temporary one
 - [ ] The dashboard upload version is higher than the live 0.16 (use 0.17)
+- [ ] `VERSION` in `watch/source/NavMapApp.mc` matches it: the watch shows it while waiting
 - [ ] The unlock URL answered during the build (the guard did not fire, or was knowingly skipped)
 
 ## 5. Upload

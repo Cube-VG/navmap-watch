@@ -8,6 +8,7 @@ import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
+const VERSION = "2.6.3";   // on the screen while NavMap waits, so a photo of it says which one it is
 const TRIAL_DAYS = 7;
 const SECONDS_PER_DAY = 86400;
 const TRIAL_START_KEY = "trial_start";
@@ -317,7 +318,7 @@ class NavMapApp extends Application.AppBase {
 
     // Called every second. Says hello over Connect IQ until NavBridge answers either way.
     function tickPhone() as Void {
-        if (model.phoneAnswered || !System.getDeviceSettings().phoneConnected) {
+        if (model.phoneAnswered || link.onIPhone() || !System.getDeviceSettings().phoneConnected) {
             return;
         }
         var now = System.getTimer();

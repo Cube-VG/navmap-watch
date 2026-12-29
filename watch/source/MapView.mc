@@ -451,6 +451,12 @@ class MapView extends WatchUi.View {
         } else {
             // Higher than the ETA: the screen is wider there, and "NavBridge not answering" is long.
             drawPill(dc, SCREEN * 292 / 390, waitingText(), Graphics.FONT_XTINY);
+            if (!onMap) {
+                var os = NavLink.phoneOs();
+                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(HALF, SCREEN * 96 / 390, Graphics.FONT_XTINY, "NavMap " + VERSION + (os == 2 ? ", iPhone" : (os == 1 ? ", Android" : "")),
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
         }
         creditsShow(dc);
         perfShow(dc, t0);
@@ -598,7 +604,7 @@ class MapView extends WatchUi.View {
         // The server was asked for a code in vain. The number says why: Toybox.Communications has the list.
         var err = link.cloudError;
         if (err != null) {
-            return err == 0 ? "No answer from phone" : (link.phoneAsleep ? "Open Garmin Connect (" : (err > 0 ? "Server problem (" : "No internet on phone (")) + err + ")";
+            return (err == 0 || link.phoneAsleep ? "Open Garmin Connect (" : (err > 0 ? "Server problem (" : "No internet on phone (")) + err + ")";
         }
         if (link.awaitsCode()) {
             return "Getting your code";
