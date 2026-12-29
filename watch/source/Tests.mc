@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
@@ -349,4 +350,30 @@ function testTripAnswers(logger as Test.Logger) as Boolean {
     ok = ok && m.trip != null && m.trouble.length() == 0;
     ok = ok && distanceText(4, false).equals("0 m") && distanceText(347, false).equals("350 m") && distanceText(996, false).equals("1.0 km") && distanceText(12400, false).equals("12 km");
     return ok && distanceText(100, true).equals("350 ft") && distanceText(1609, true).equals("1.0 mi");
+}
+
+// A watch that NavBridge has answered before, now on an iPhone, where nobody answers NavBridge's question.
+(:test)
+function testAsksTheCloudWhenThePhoneIsSilent(logger as Test.Logger) as Boolean {
+    var before = Application.Storage.getValue("via");
+    Application.Storage.setValue("via", "phone");
+    var link = new NavLink(new NavModel());
+    var ok = !link.cloud && !link.viaCloud() && !link.viaNobody();
+    link.onAnswer(0, -1001, null);
+    link.onAnswer(0, -1001, null);
+    ok = ok && !link.cloud;
+    link.onAnswer(0, -1001, null);
+    ok = ok && link.cloud;
+    // A NavBridge that refuses this watch is there: it is asked again, and nobody else.
+    link = new NavLink(new NavModel());
+    for (var i = 0; i < 20; i++) {
+        link.onAnswer(0, 403, null);
+    }
+    ok = ok && !link.cloud && link.refused;
+    if (before instanceof String) {
+        Application.Storage.setValue("via", before);
+    } else {
+        Application.Storage.deleteValue("via");
+    }
+    return ok;
 }

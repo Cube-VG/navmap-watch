@@ -595,10 +595,10 @@ class MapView extends WatchUi.View {
         if (getApp().link.refused) {
             return "Open NavBridge to pair";
         }
-        if (getApp().link.fails >= 3) {
-            return "NavBridge not answering";
+        if (link.fails >= 3) {
+            return link.viaNobody() ? "No answer from phone" : "NavBridge not answering";
         }
-        return "Waiting for Google Maps";
+        return _m.phoneAnswered ? "Waiting for Google Maps" : "Connecting to phone";
     }
 
     // Neither NavBridge nor the cloud bridge knows this watch yet: what to do on either phone.
