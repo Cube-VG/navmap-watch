@@ -225,7 +225,8 @@ class MapView extends WatchUi.View {
         var need = false;
         var margin = (_imgHalfW < _imgHalfH ? _imgHalfW : _imgHalfH) - HALF;
         if (_img == null || z != _imgZoom) {
-            need = true;
+            // Slowed down, as at every traffic light: the last picture still covers the screen, only coarser.
+            need = _img == null || z != _imgZoom + 1 || now - _lastImageAt >= 25000;
         } else {
             var off = offsetPx(lat, lon, _imgLat, _imgLon, _imgZoom);
             // The screen's centre shows the map MARK_Y - HALF pixels ahead of us: that is what must stay covered.
@@ -331,6 +332,7 @@ class MapView extends WatchUi.View {
                 _retryAt = 0;
                 _mapErr = null;
                 getApp().mapErr = null;
+                getApp().link.radioIsOn(_lastImageAt);
             } catch (e) {
                 stepDown();
                 retryLater();
@@ -366,11 +368,9 @@ class MapView extends WatchUi.View {
 
     // ---- drawing ------------------------------------------------------------
 
+    // Dimmed, or off: with "always on" switched off in the watch's settings the screen goes dark instead.
     private function isLowPower() as Boolean {
-        if (System has :getDisplayMode) {
-            return System.getDisplayMode() == System.DISPLAY_MODE_LOW_POWER;
-        }
-        return false;
+        return !screenOn();
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {

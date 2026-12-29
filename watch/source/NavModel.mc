@@ -81,7 +81,7 @@ class NavModel {
     private const HOLD_MS = 40000;
     private var _holdStarted as Boolean = false;   // for the current turn
     private var _holdUntil as Number = 0;
-    private var _litAt as Number = 0;
+    var litAt as Number = -5000;                  // when NavMap itself last lit the screen
     private var _fired as Number = 0;              // this turn: 1 = "coming" reached, 2 = "now" reached
     private var _buzz as Number = 1;               // the pattern alertUser() plays: 1 coming, 2 now
     private var _buzzAt as Number = -5000;
@@ -669,7 +669,7 @@ class NavModel {
             _holdStarted = true;
             _holdUntil = now + HOLD_MS;
         }
-        if (now < _holdUntil && now - _litAt >= 5000) {
+        if (now < _holdUntil && now - litAt >= 5000) {
             light();
         }
     }
@@ -678,7 +678,7 @@ class NavModel {
         if (!(Attention has :backlight)) {
             return;
         }
-        _litAt = System.getTimer();
+        litAt = System.getTimer();
         try {
             Attention.backlight(true);
         } catch (e) {

@@ -1,5 +1,9 @@
 // Made by tools/make-arrows.mjs; change the shapes there.
 
+// Sent by a watch that has these shapes built in. Add one to it (and to NavLink's ARROW_SET) when they change: an older
+// watch then gets them with the trip again.
+export const ARROW_SET = 1;
+
 export const ARROWS = {
   ARRIVE: "C?@@S[@@Q]@@O_@@N`@@MaA@Lb@@Kc@AKUYcAAJS[dCAJR\\dAAJS[d@AKUYc@@KcA@Lb@@Ma@@N`A@O_A@P^B@Q]A@R\\A@S[A@TZA@UYA@VXC?",
   FERRY: "M?K@N`A?@@Fh@@Gg@@Hf@@Ie@@Jd@@Kc@@Lb@@Ma@@N`@@O_B?C@EiB?",

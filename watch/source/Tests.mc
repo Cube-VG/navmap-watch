@@ -3,6 +3,7 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
 import Toybox.Test;
+import Toybox.WatchUi;
 
 // Unit tests (monkeyc --unit-test; left out of every other build). The decoders are checked against the vectors
 // NavBridge's NavCodecTest uses (android/core/src/test/resources/navcodec/vectors.json, written by
@@ -374,6 +375,95 @@ function testAsksTheCloudWhenThePhoneIsSilent(logger as Test.Logger) as Boolean 
         Application.Storage.setValue("via", before);
     } else {
         Application.Storage.deleteValue("via");
+    }
+    return ok;
+}
+
+(:test)
+module Asks {
+    // A link to the cloud bridge that got this answer to a question asked at 0.
+    function link(m as NavModel, answer as Dictionary) as NavLink {
+        var was = Application.Storage.getValue("via");
+        Application.Storage.setValue("via", "cloud");
+        var link = new NavLink(m);
+        if (was == null) {
+            Application.Storage.deleteValue("via");
+        } else {
+            Application.Storage.setValue("via", was as String);
+        }
+        link.onCloud(200, answer);
+        return link;
+    }
+}
+
+// The iPhone's battery: the watch asks often only after a look at it. On a trip it asks every five minutes, after a look,
+// and along with a map picture.
+(:test)
+function testAsksSeldom(logger as Test.Logger) as Boolean {
+    var m = new NavModel();
+    var link = Asks.link(m, {"t" => "idle"});
+    var t = link.session;
+    var ok = link.cloudWaitMs(t) == CLOUD_IDLE_MS && link.cloudWaitMs(t + LOOK_MS) == CLOUD_DOZE_MS;
+    link.looked(t + 100000);
+    ok = ok && link.cloudWaitMs(t + 101000) == CLOUD_IDLE_MS;
+    logger.debug("waiting " + ok);
+
+    link = Asks.link(m, City.data());
+    ok = ok && m.trip != null && link.cloudParams(CLOUD_TRIP_MS - 1) == null && link.cloudParams(CLOUD_TRIP_MS) != null;
+    link.radioIsOn(TRIP_JOIN_MS - 1);
+    ok = ok && link.cloudParams(TRIP_JOIN_MS) == null;
+    link.radioIsOn(TRIP_JOIN_MS);
+    ok = ok && link.cloudParams(TRIP_JOIN_MS) != null;
+    // A look too soon after the last question isn't lost, only later.
+    link = Asks.link(m, {"t" => "same"});
+    link.looked(1000);
+    ok = ok && link.cloudParams(TRIP_LOOK_MS - 1) == null && link.cloudParams(TRIP_LOOK_MS) != null;
+    logger.debug("on a trip " + ok);
+
+    var waits = [] as Array<Number>;
+    for (var i = 0; i < 5; i++) {
+        link.onCloud(-104, null);
+        waits.add(link.cloudRetryMs());
+    }
+    logger.debug("no answer: " + waits);
+    // On a trip that only wants to know whether there is news, it gives up until the next look.
+    ok = ok && m.trip != null && link.cloudParams(TRIP_LOOK_MS - 1) == null;
+    link = Asks.link(m, {"t" => "same"});
+    link.onCloud(-104, null);
+    ok = ok && link.cloudParams(5000) != null;
+    return ok && waits[0] == 5000 && waits[1] == 10000 && waits[2] == 20000 && waits[4] == 40000;
+}
+
+// Another place shared on the way: the cloud bridge asks where we are, which a trip never tells it, and gets it at once.
+(:test)
+function testAnotherPlace(logger as Test.Logger) as Boolean {
+    var m = new NavModel();
+    m.lat = 12.9767d;
+    m.lon = 77.5713d;
+    var link = Asks.link(m, City.data());
+    var p = link.cloudParams(CLOUD_TRIP_MS);
+    var ok = p != null && !p.hasKey("la");
+    link.onCloud(200, {"t" => "fix", "i" => "Place received"});
+    p = link.cloudParams(2000);
+    ok = ok && m.trip != null && p != null && p.hasKey("la");
+    m.lat = null;
+    return ok && link.cloudParams(2000) == null && link.cloudParams(CLOUD_DOZE_MS) != null;
+}
+
+// The arrows come with the app, not over Bluetooth: the same ones the cloud bridge would send.
+(:test)
+function testOwnArrows(logger as Test.Logger) as Boolean {
+    var data = City.data();
+    var sent = data["A"] as Dictionary<String, String>;
+    data.remove("A");
+    var m = new NavModel();
+    m.onPhoneMessage(data);
+    var tr = m.trip;
+    var own = WatchUi.loadResource(Rez.JsonData.Arrows) as Dictionary;
+    var names = sent.keys();
+    var ok = tr != null && tr.arrowText().equals(sent["UTURN_RIGHT"]);   // drawn only once there is a position
+    for (var i = 0; i < names.size(); i++) {
+        ok = ok && (sent[names[i]] as String).equals(own[names[i]]);
     }
     return ok;
 }

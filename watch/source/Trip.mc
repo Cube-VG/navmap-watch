@@ -1,5 +1,6 @@
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.WatchUi;
 
 enum { TRIP_ON, TRIP_OFF, TRIP_DONE }
 
@@ -49,7 +50,8 @@ class Trip {
     function initialize(data as Dictionary) {
         version = data["rv"] as Number;
         _turns = data["S"] as Array<String>;
-        _arrows = data["A"] as Dictionary;
+        var sent = data["A"];
+        _arrows = sent instanceof Dictionary ? sent : WatchUi.loadResource(Rez.JsonData.Arrows) as Dictionary;
         _start = data["m0"] as Number;
         _joined = _start > 0;
         _toEnd = (data["end"] as Number) == 1;
@@ -64,7 +66,7 @@ class Trip {
             return false;
         }
         if (data["rv"] instanceof Number && data["m0"] instanceof Number && data["tol"] instanceof Number &&
-                data["end"] instanceof Number && data["P"] instanceof String && data["A"] instanceof Dictionary) {
+                data["end"] instanceof Number && data["P"] instanceof String) {
             return true;
         }
         return false;
